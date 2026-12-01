@@ -357,6 +357,7 @@ export const TOPICOS: TopicoDoManual[] = [
       'No cruzado com três grupos ou mais, você escolhe quem enfrenta quem. Todo grupo precisa aparecer em algum cruzamento: um grupo de fora seria um grupo sem jogo nenhum, e o sistema recusa gerar nessa situação.',
       'Nos dois modos a classificação continua separada por grupo — cada equipe soma na tabela do grupo dela.',
       'Depois de gerada, a tabela se ordena sozinha por **data e hora**: o jogo que acontece primeiro aparece primeiro, e a rodada marcada para antes vem antes. Jogo ainda sem data fica no fim da rodada dele.',
+      'A mesma ordem vale no portal público, na arte da rodada, na súmula impressa e no CSV exportado — é a ordem em que os jogos acontecem, em qualquer lugar que mostre a tabela.',
       'A ordem das fases decide o chaveamento: é por ela que o vencedor sabe para onde subir.',
       'Os jogos do mata-mata nascem com o rótulo da vaga. Quem os preenche é "Definir classificados", depois que a fase de grupos acabar.',
       'Encolher um mata-mata corta só jogo ainda não disputado. Remover fase que já tem resultado exige confirmação explícita.',

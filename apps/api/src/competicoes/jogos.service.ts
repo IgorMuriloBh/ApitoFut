@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { urlPublica } from '../arquivos/armazenamento';
+import { ordenarJogos, paraOrdenacao } from '../ordem-dos-jogos';
 import { PrismaService } from '../prisma/prisma.service';
 import { CompeticoesService } from './competicoes.service';
 import {
@@ -211,8 +212,20 @@ export class JogosService {
     return [...porGrupo.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([grupo, doGrupo]) => {
+        /*
+         * A MESMA ordem do painel: data e hora mandam, a ordem do
+         * sorteio é só desempate (`ordem-dos-jogos.ts`). O portal é a
+         * tabela que a torcida lê para saber o que vem primeiro — a
+         * ordem do sorteio respondia outra pergunta.
+         *
+         * As rodadas saem na ordem em que o módulo as devolveu, e não
+         * ordenadas pelo número: é assim que a rodada marcada para
+         * antes aparece antes, e é por isso que o `Map` é alimentado
+         * depois da ordenação, aproveitando que ele preserva a ordem
+         * de inserção.
+         */
         const porRodada = new Map<number, JogoCompleto[]>();
-        for (const jogo of doGrupo) {
+        for (const { jogo } of ordenarJogos(doGrupo.map(paraOrdenacao))) {
           const r = jogo.rodada ?? 0;
           const lista = porRodada.get(r);
           if (lista) lista.push(jogo);
@@ -221,12 +234,10 @@ export class JogosService {
 
         return {
           grupo: grupo || null,
-          rodadas: [...porRodada.entries()]
-            .sort(([a], [b]) => a - b)
-            .map(([rodada, daRodada]) => ({
-              rodada,
-              jogos: daRodada.map((j) => this.paraJogoPublico(j)),
-            })),
+          rodadas: [...porRodada.entries()].map(([rodada, daRodada]) => ({
+            rodada,
+            jogos: daRodada.map((j) => this.paraJogoPublico(j)),
+          })),
         };
       });
   }
@@ -246,10 +257,11 @@ export class JogosService {
         chave,
         nome: daFase[0]?.fases?.nome ?? chave,
         ordem: daFase[0]?.fases?.ordem ?? 0,
-        jogos: daFase
-          .slice()
-          .sort((a, b) => a.ordem - b.ordem)
-          .map((j) => this.paraJogoPublico(j)),
+        // dentro da fase, quem joga primeiro aparece primeiro; a ordem
+        // do chaveamento desempata quem ainda não tem data
+        jogos: ordenarJogos(daFase.map(paraOrdenacao)).map(({ jogo }) =>
+          this.paraJogoPublico(jogo),
+        ),
       }))
       .sort((a, b) => a.ordem - b.ordem);
   }

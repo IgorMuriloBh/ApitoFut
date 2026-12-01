@@ -23,6 +23,10 @@
  * que vem primeiro, que é a única coisa que esta ordem existe para
  * responder. Entre eles, vale a ordem do sorteio.
  *
+ * Vive na raiz de `src/` porque não é do painel nem do portal: as duas
+ * pontas mostram a mesma tabela, e uma ordem diferente em cada uma seria
+ * a mesma competição contando duas histórias.
+ *
  * Módulo puro: a ordem é regra, e regra se testa sem banco.
  */
 
@@ -92,4 +96,35 @@ export function ordenarJogos<T extends JogoOrdenavel>(jogos: T[]): T[] {
     // mesmo horário, ou os dois sem data: a ordem do sorteio
     return a.ordem - b.ordem;
   });
+}
+
+/**
+ * Embrulha um jogo vindo do Prisma para `ordenarJogos`.
+ *
+ * ENVOLVE em vez de sobrescrever: `data` e `hora` saem daqui como texto
+ * e o jogo original — com os `Date` intactos — viaja junto em `jogo`.
+ * Espalhar o objeto trocando esses dois campos compila e quebra depois,
+ * porque quem recebe o jogo adiante chama `toISOString()` neles.
+ *
+ * Mora aqui, e não em cada serviço, porque são cinco lugares que listam
+ * jogos — tela, portal, arte, súmula impressa e CSV — e a mesma rodada
+ * em cinco ordens diferentes seria pior do que nenhuma ordem.
+ */
+export function paraOrdenacao<
+  T extends {
+    fases?: { ordem: number } | null;
+    rodada: number | null;
+    ordem: number;
+    data: Date | null;
+    hora: Date | null;
+  },
+>(jogo: T) {
+  return {
+    jogo,
+    faseOrdem: jogo.fases?.ordem ?? null,
+    rodada: jogo.rodada,
+    ordem: jogo.ordem,
+    data: jogo.data ? jogo.data.toISOString().slice(0, 10) : null,
+    hora: jogo.hora ? jogo.hora.toISOString().slice(11, 16) : null,
+  };
 }

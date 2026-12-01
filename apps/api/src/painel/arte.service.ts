@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { NOME_VALIDO, RAIZ, tipoDaExtensao } from '../arquivos/armazenamento';
+import { ordenarJogos, paraOrdenacao } from '../ordem-dos-jogos';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   Cabecalho,
@@ -196,7 +197,8 @@ export class ArteService {
 
       const competicao = jogos[0].categorias.competicoes;
       const artes: JogoNaArte[] = [];
-      for (const jogo of jogos) {
+      // a arte lista os jogos na ordem em que serão jogados
+      for (const { jogo } of ordenarJogos(jogos.map(paraOrdenacao))) {
         const a = this.paraArte(jogo, competicao);
         a.mandante.escudo = await this.comoDataUri(
           jogo.times_jogos_mandante_idTotimes?.escudo_url ?? null,

@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ClassificacaoService } from '../competicoes/classificacao.service';
+import { ordenarJogos, paraOrdenacao } from '../ordem-dos-jogos';
 import { PrismaService } from '../prisma/prisma.service';
 import { paraCsv } from './csv';
 
@@ -225,7 +226,9 @@ export class ExportacaoService {
             'Visitante',
             'Situação',
           ],
-          jogos.map((j: any) => [
+          // o CSV sai na mesma ordem da tela: quem joga primeiro, primeiro
+          ordenarJogos((jogos as any[]).map((j) => paraOrdenacao(j))).map(
+            ({ jogo: j }) => [
             j.fases?.nome ?? '',
             // char(2) no banco: 'A' vem como 'A ' e o espaço aparece no Excel
             j.grupos?.nome.trim() ?? '',
@@ -243,7 +246,8 @@ export class ExportacaoService {
               : '',
             j.times_jogos_visitante_idTotimes?.nome ?? j.rotulo_visitante ?? '',
             STATUS_JOGO[j.status] ?? j.status,
-          ]),
+          ],
+          ),
         ),
       };
     });

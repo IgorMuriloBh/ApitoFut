@@ -241,9 +241,18 @@ Estas foram validadas no protótipo e várias estão garantidas por constraint/t
   "melhor defesa" nem a "fair play"
 - **CSV do sistema abre no Excel em português**: BOM UTF-8, separador `;` e
   aspas simples em célula que começa com `=`, `+`, `-` ou `@` (fórmula)
+- **A tabela é lida por data e hora em TODA ponta que a mostra** —
+  painel, portal, arte da rodada, súmula impressa e CSV. São caminhos
+  diferentes (`painel/tabela.service` e `competicoes/jogos.service`,
+  entre outros) e a mesma rodada em ordens diferentes seria a mesma
+  competição contando duas histórias. `paraOrdenacao` **envolve** o jogo
+  do Prisma em vez de sobrescrever `data`/`hora`: espalhar o objeto
+  trocando esses campos por texto compila e quebra depois, porque quem
+  recebe o jogo adiante chama `toISOString()` neles
 - **A tabela é lida por data e hora, não pela ordem do sorteio.**
   `rodada`/`ordem` viram critério de desempate: quem manda é quando o
-  jogo acontece (`painel/ordem-dos-jogos.ts`). A rodada **não se parte**
+  jogo acontece (`ordem-dos-jogos.ts`), **no painel e no portal**. A
+  rodada **não se parte**
   — ela é ordenada pelo seu primeiro jogo, e os jogos dentro dela pelo
   horário de cada um. Ordenar a fase inteira por data ignorando a rodada
   é mais literal e lê pior: uma rodada esparramada em dois fins de
@@ -636,6 +645,7 @@ apps/api/          NestJS — a única app existente hoje
   prisma.config.ts   URL de conexão do CLI (o Prisma 7 tirou `url` do schema)
   prisma/schema.prisma  GERADO por `prisma db pull` — não editar
   src/prisma/        PrismaService com driver adapter (obrigatório no Prisma 7)
+  src/ordem-dos-jogos.ts  em que ordem a tabela é lida — painel E portal; puro
   src/competicoes/   visibilidade.ts concentra a regra de status
   src/admin/         área do ADM: só frestas SECURITY DEFINER, nunca comOrganizacao
   src/arquivos/      upload e entrega de imagens; tipo detectado pelos bytes
@@ -644,7 +654,7 @@ apps/api/          NestJS — a única app existente hoje
   src/painel/ficha-atleta.ts  campos que a categoria pede; puro, sem Prisma
   src/carteirinha/   credencial da arbitragem por QR; nunca devolve documento
   src/painel/sumula-impressa.ts  HTML da súmula em branco; não conhece Prisma
-  src/painel/ordem-dos-jogos.ts  em que ordem a tabela é lida; puro
+
   src/painel/inscricao-paga.ts(.service/.controller)  inscrição cobrada da
                      equipe (RF035). Mesmo `pedidos` dos ingressos
   src/painel/premiacoes.ts       RF024, puro; empate volta como empate

@@ -1307,6 +1307,30 @@ vai para o fim da fase: jogo sem data não tem "quando", e pô-lo no meio
 de datas conhecidas atrapalha a única pergunta que esta ordem existe para
 responder.
 
+**O portal ficou para trás na primeira entrega, e isso é o tipo de coisa
+que só aparece olhando.** O painel e o portal leem os jogos por caminhos
+diferentes — `painel/tabela.service` e `competicoes/jogos.service` — e eu
+tinha corrigido só o primeiro. A tabela pública continuava saindo 08:00,
+08:30, 08:15. Lá é pior do que no painel: a torcida abre a tabela
+exatamente para saber o que vem primeiro.
+
+A correção levou o módulo de `painel/` para a raiz de `src/`, porque a
+ordem não é de nenhuma das duas pontas: é da competição, e duas ordens
+seriam a mesma tabela contando duas histórias. Junto vieram os outros
+três lugares que listam jogos — a arte da rodada, a súmula impressa e o
+CSV —, pelo mesmo motivo: a secretaria imprime a pilha de súmulas e a
+leva para a mesa na ordem em que os jogos acontecem.
+
+`paraOrdenacao` **envolve** o jogo do Prisma em vez de sobrescrevê-lo.
+A primeira versão espalhava o objeto trocando `data` e `hora` por texto;
+compilava, e quebraria em produção, porque quem recebe o jogo adiante
+chama `toISOString()` nesses campos. O compilador só não reclamou porque
+eu tinha posto um cast para calá-lo — o cast era o defeito.
+
+A aba **Resultados** do portal melhorou de graça: ela já fazia
+`.reverse()` na lista, o que antes invertia a ordem do sorteio e agora
+inverte a ordem cronológica — que é o que uma lista de resultados quer.
+
 **O rearranjo.** `definirConfronto` sempre recusou a fase de grupos, e
 com razão: mover uma equipe sozinha quebra o "ninguém joga duas vezes na
 mesma rodada" sem avisar. `rearranjarConfrontos` faz outra coisa — ele

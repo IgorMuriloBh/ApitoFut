@@ -368,6 +368,39 @@ describe('a ordem da tabela segue data e hora', () => {
     }
   });
 
+  test('o PORTAL mostra na mesma ordem da tela', async () => {
+    /*
+     * O portal lê por outro caminho — os endpoints públicos — e ficou
+     * para trás na primeira entrega: a tabela aparecia em 08:00, 08:30,
+     * 08:15. A torcida lê a tabela exatamente para saber o que vem
+     * primeiro, então a ordem errada lá é pior do que no painel.
+     */
+    const competicao = await admin.competicoes.findUniqueOrThrow({
+      where: { id: COMP },
+      select: { slug: true, status: true },
+    });
+    const r = await fetch(
+      `${base}/competicoes/${competicao.slug}/categorias/${categoria}/jogos`,
+    );
+    assert.equal(r.status, 200);
+    const corpo = (await r.json()) as any;
+
+    const primeiraRodada = corpo.faseGrupos[0].rodadas[0];
+    assert.equal(primeiraRodada.rodada, 1);
+    assert.deepEqual(
+      primeiraRodada.jogos.map((j: any) => j.hora),
+      ['09:00', '11:00', '13:00'],
+      'o jogo mais cedo vem primeiro também no portal',
+    );
+
+    const ordemDasRodadas = corpo.faseGrupos[0].rodadas.map((r: any) => r.rodada);
+    assert.equal(ordemDasRodadas[1], 3, 'a rodada marcada para antes vem antes');
+    assert.ok(
+      ordemDasRodadas.indexOf(2) > ordemDasRodadas.indexOf(3),
+      'a rodada sem data fica depois das marcadas',
+    );
+  });
+
   test('o mata-mata continua depois da fase de grupos', async () => {
     const r = await api(`/painel/categorias/${categoria}/tabela`);
     const tipos = (r.corpo as any[]).map((j) => j.fase?.tipo);

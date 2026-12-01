@@ -324,6 +324,11 @@ ETAPAS = [
              "A lista <b>se reordena sozinha</b>: o das 9h passa para a "
              "frente. A tabela é lida na ordem em que vai ser jogada, não na "
              "ordem do sorteio."),
+            ("Abra o <b>portal público</b> da competição, aba Tabela, e "
+             "compare com o painel.",
+             "A <b>mesma ordem</b>: o jogo das 9h na frente. Painel, portal, "
+             "arte da rodada, súmula impressa e CSV mostram os jogos na "
+             "ordem em que acontecem."),
             ("Programe a <b>3ª rodada</b> para uma data anterior à da 2ª (que "
              "você deixa sem data).",
              "A 3ª rodada passa a aparecer antes da 2ª, e a 2ª — sem data — "

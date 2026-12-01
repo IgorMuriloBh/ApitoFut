@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { ordenarJogos, paraOrdenacao } from '../ordem-dos-jogos';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   type JogoDaSumula,
@@ -88,8 +89,19 @@ export class ImpressaoService {
       },
     });
 
+    /*
+     * A secretaria imprime a rodada e leva a pilha para a mesa na ordem
+     * em que os jogos acontecem.
+     *
+     * O `as any[]` é por causa do `tx: any` desta função: sem ele o
+     * `.map` devolve `any` e o genérico de `ordenarJogos` não tem o que
+     * inferir — o `jogo` embrulhado some do tipo.
+     */
+    const naFila = (jogos as any[]).map((j) => paraOrdenacao(j));
+
     return Promise.all(
-      jogos.map(async (j: any): Promise<JogoDaSumula> => ({
+      ordenarJogos(naFila).map(
+        async ({ jogo: j }): Promise<JogoDaSumula> => ({
         competicao: j.categorias.competicoes.nome,
         categoria: j.categorias.nome,
         fase: j.fases ? (FASES[j.fases.chave] ?? j.fases.nome) : null,

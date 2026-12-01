@@ -7,7 +7,7 @@ import {
 import { urlPublica } from '../arquivos/armazenamento';
 import { ClassificacaoService } from '../competicoes/classificacao.service';
 import { exigirCampoDaCompeticao } from './mesma-competicao';
-import { ordenarJogos } from './ordem-dos-jogos';
+import { ordenarJogos } from '../ordem-dos-jogos';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   Cruzamento,
