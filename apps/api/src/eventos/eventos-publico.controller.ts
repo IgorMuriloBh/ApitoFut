@@ -87,6 +87,14 @@ export class EventosPublicoController {
       // o percentual em si não sai daqui — é contrato comercial entre a
       // plataforma e o organizador, não assunto de quem compra
       taxaModelo: evento.taxa_modelo,
+      /*
+       * A página mostra o menu de produtos só quando o evento vende.
+       *
+       * O filtro abaixo já bastaria — a chave geral desativa os lotes
+       * do cardápio —, mas a página precisa do campo para saber se
+       * desenha a seção de consumo ou nem menciona o assunto.
+       */
+      vendeProdutos: evento.vende_produtos,
       competicao: evento.competicoes
         ? { nome: evento.competicoes.nome, slug: evento.competicoes.slug }
         : null,

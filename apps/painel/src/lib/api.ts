@@ -1004,8 +1004,23 @@ export interface ClienteDoEvento {
 export interface DetalheDoEvento extends ResumoDoEvento {
   descricao: string | null;
   taxa: TaxaDoEvento;
+  /** Chave geral da venda de ficha neste evento (RF035). */
+  vendeProdutos: boolean;
+  /** Cardápio aplicado; nulo cai na cascata padrão → catálogo. */
+  cardapio: { id: string; nome: string } | null;
+  cardapiosDaConta: { id: string; nome: string; padrao: boolean }[];
   lotes: LoteDoPainel[];
   arrecadadoCentavos: number;
+}
+
+/** O que mudou nos lotes ao aplicar um cardápio. */
+export interface AplicacaoDoCardapio {
+  criados: number;
+  atualizados: number;
+  /** Ficaram com o preço antigo por já terem venda. */
+  preservados: number;
+  desativados: number;
+  removidos: number;
 }
 
 export interface IngressoDoPedido {
@@ -1222,6 +1237,11 @@ export const api = {
      * é o banco, não a tela: `fn_admin_define_taxa` relê o perfil.
      * `null` nos dois campos devolve o evento ao padrão.
      */
+    reaplicarCardapio: (eventoId: string) =>
+      requisitar<AplicacaoDoCardapio>(`/painel/eventos/${eventoId}/cardapio`, {
+        metodo: 'POST',
+      }),
+
     definirTaxa: (
       eventoId: string,
       dados: { percentual: number | null; fixaCentavos: number | null },

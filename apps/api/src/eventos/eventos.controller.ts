@@ -95,6 +95,22 @@ export class EventosController {
   }
 
   /**
+   * POST /painel/eventos/:id/cardapio — reaplica o cardápio.
+   *
+   * Existe porque o cardápio muda DEPOIS de o evento já estar montado:
+   * subiu o preço da cerveja na semana da final. Salvar o evento de novo
+   * também aplicaria, mas obrigaria o organizador a mexer num campo que
+   * ele não queria mexer.
+   */
+  @Post(':eventoId/cardapio')
+  reaplicarCardapio(
+    @Req() req: RequestAutenticado,
+    @Param('eventoId', ParseUUIDPipe) eventoId: string,
+  ) {
+    return this.eventos.reaplicarCardapio(req.sessao.org, eventoId);
+  }
+
+  /**
    * O ajuste comercial da taxa. Só o ADM da plataforma — e quem recusa é
    * o banco, não este controller (ver `definirTaxa`).
    */

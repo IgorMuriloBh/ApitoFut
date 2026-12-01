@@ -72,6 +72,7 @@ export class EventosService {
         include: {
           competicoes: { select: { id: true, nome: true } },
           campos: { select: { id: true, nome: true } },
+          cardapios: { select: { id: true, nome: true } },
           lotes: { select: { id: true } },
         },
       });
@@ -160,6 +161,7 @@ export class EventosService {
         include: {
           competicoes: { select: { id: true, nome: true } },
           campos: { select: { id: true, nome: true } },
+          cardapios: { select: { id: true, nome: true } },
           lotes: {
             orderBy: [{ ordem: 'asc' }, { criado_em: 'asc' }],
             include: {
@@ -222,10 +224,27 @@ export class EventosService {
         padraoFixaCentavos: padrao?.taxa_fixa_centavos ?? 0,
       };
 
+      /*
+       * A tela precisa das três coisas ao mesmo tempo: se vende, qual
+       * cardápio, e quais existem para escolher. Em requisições
+       * separadas, o seletor apareceria vazio por um instante e o
+       * organizador acharia que não tem cardápio nenhum.
+       */
+      const cardapiosDaConta = await tx.cardapios.findMany({
+        where: { ativo: true },
+        select: { id: true, nome: true, padrao: true },
+        orderBy: [{ padrao: 'desc' }, { nome: 'asc' }],
+      });
+
       return {
         ...this.resumoDoEvento(evento),
         descricao: evento.descricao,
         taxa,
+        vendeProdutos: evento.vende_produtos,
+        cardapio: evento.cardapios
+          ? { id: evento.cardapios.id, nome: evento.cardapios.nome }
+          : null,
+        cardapiosDaConta,
         lotes,
         arrecadadoCentavos: lotes.reduce(
           (soma, l) => soma + l.precoCentavos * l.vendidos,
@@ -265,6 +284,28 @@ export class EventosService {
         data.taxa_modelo = modelo as never;
       }
 
+      /*
+       * Venda de produtos no evento (RF035, migration 35).
+       *
+       * `vendeProdutos` liga a oferta; `cardapioId` nulo NÃO é erro —
+       * cai na cascata do banco (padrão da conta, e na falta dele o
+       * catálogo inteiro). É o caso de quem nunca abriu a tela de
+       * cardápios e mesmo assim quer vender o que tem cadastrado.
+       */
+      if ('vendeProdutos' in dados) {
+        data.vende_produtos = Boolean(dados.vendeProdutos);
+      }
+      if ('cardapioId' in dados) {
+        const id = (dados.cardapioId as string) || null;
+        if (id) {
+          // o gatilho `fn_valida_cardapio_do_evento` recusa cardápio de
+          // outra conta; aqui a recusa vira mensagem em vez de erro cru
+          const existe = await tx.cardapios.findUnique({ where: { id } });
+          if (!existe) throw new NotFoundException('Cardápio não encontrado.');
+        }
+        data.cardapios = id ? { connect: { id } } : { disconnect: true };
+      }
+
       if ('status' in dados) {
         const status = dados.status as string;
         exigir(
@@ -288,7 +329,90 @@ export class EventosService {
       }
 
       const salvo = await tx.eventos.update({ where: { id: eventoId }, data });
-      return this.resumoDoEvento({ ...salvo, competicoes: null, campos: null });
+
+      /*
+       * Mexeu na venda de produtos? O cardápio é aplicado na hora.
+       *
+       * Salvar "vende produtos: sim, cardápio Bar da final" e a página
+       * pública continuar vazia seria o tipo de meia-verdade que faz o
+       * organizador achar que o sistema não funcionou. A aplicação é
+       * idempotente e preserva lote vendido — ver a migration 35.
+       */
+      const mexeuNoCardapio =
+        'vendeProdutos' in dados || 'cardapioId' in dados;
+
+      /*
+       * A chave geral espelha no `ativo` dos lotes do cardápio.
+       *
+       * Em vez de inventar uma checagem nova no checkout, a flag usa a
+       * que já existe: `fn_criar_pedido_online` recusa lote inativo
+       * desde a migration 24. Assim "não vende produtos" vale na página
+       * pública, no checkout e em qualquer caminho futuro, sem depender
+       * de ninguém lembrar de conferir mais um campo.
+       *
+       * Desligar não apaga lote nenhum, e lote que o organizador criou
+       * à mão não é tocado — a chave geral é só dos lotes do cardápio.
+       */
+      if ('vendeProdutos' in dados) {
+        await tx.lotes.updateMany({
+          where: { evento_id: eventoId, cardapio_id: { not: null } },
+          data: { ativo: salvo.vende_produtos },
+        });
+      }
+
+      const aplicacao =
+        mexeuNoCardapio && salvo.vende_produtos
+          ? await this.aplicarCardapio(tx, eventoId)
+          : null;
+
+      return {
+        ...this.resumoDoEvento({ ...salvo, competicoes: null, campos: null }),
+        cardapio: aplicacao,
+      };
+    });
+  }
+
+  /**
+   * Aplica o cardápio do evento, criando/ajustando os lotes de ficha.
+   *
+   * A conta inteira mora em `fn_aplica_cardapio_no_evento` (migration
+   * 35) porque é regra de dinheiro: o que preserva preço de lote já
+   * vendido não pode depender de alguém lembrar de checar.
+   */
+  private async aplicarCardapio(tx: Prisma.TransactionClient, eventoId: string) {
+    const [linha] = await tx.$queryRaw<
+      {
+        criados: number;
+        atualizados: number;
+        preservados: number;
+        desativados: number;
+        removidos: number;
+      }[]
+    >`SELECT * FROM fn_aplica_cardapio_no_evento(${eventoId}::uuid)`;
+
+    return {
+      criados: linha?.criados ?? 0,
+      atualizados: linha?.atualizados ?? 0,
+      // os que ficaram com o preço antigo por já terem venda; a tela
+      // diz, senão o organizador acha que o preço novo valeu para todos
+      preservados: linha?.preservados ?? 0,
+      desativados: linha?.desativados ?? 0,
+      removidos: linha?.removidos ?? 0,
+    };
+  }
+
+  /** Reaplica o cardápio — para quando ele mudou depois do evento. */
+  reaplicarCardapio(organizacaoId: string, eventoId: string) {
+    return this.prisma.comOrganizacao(organizacaoId, async (tx) => {
+      const evento = await tx.eventos.findUnique({ where: { id: eventoId } });
+      if (!evento || evento.excluido_em) {
+        throw new NotFoundException('Evento não encontrado.');
+      }
+      exigir(
+        evento.vende_produtos,
+        'Este evento não vende produtos. Ligue a opção antes de aplicar um cardápio.',
+      );
+      return this.aplicarCardapio(tx, eventoId);
     });
   }
 
