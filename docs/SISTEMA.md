@@ -1283,6 +1283,70 @@ classes não decide quem vence — o `w-28` que eu acrescentava era ignorado.
 "Grupo A", "×" e "Grupo B" viravam três linhas, e o par deixava de ser
 legível como par.
 
+### Rearranjar confrontos, e a ordem em que a tabela é lida (migration 33)
+
+Dois pedidos que chegaram juntos e se sustentam um no outro: poder mexer
+nos confrontos de uma rodada já sorteada, e ver a tabela na ordem em que
+ela vai ser jogada.
+
+**A ordem.** A geração numera os jogos pela posição no rodízio — a ordem
+em que foram sorteados. Depois o organizador programa, e o terceiro jogo
+fica para as 9h enquanto o primeiro fica para as 11h; a tela continuava
+mostrando a ordem do sorteio, e quem lia a tabela para saber o que vem
+primeiro lia errado. Agora `rodada`/`ordem` são critério de **desempate**
+e quem manda é data e hora (`painel/ordem-dos-jogos.ts`, puro e testado).
+
+A rodada **não se parte**: ela é ordenada pelo seu primeiro jogo, e os
+jogos dentro dela pelo horário de cada um. Ordenar a fase inteira por
+data ignorando a rodada seria mais literal e leria pior — uma rodada
+esparramada em dois fins de semana apareceria em dois blocos, cada um com
+o título "1ª rodada". Na prática as duas ordens coincidem, porque rodada
+costuma ser um dia só; quando divergem, esta é a que se consegue ler.
+Jogo sem data vai para o fim da rodada dele, e rodada sem data nenhuma
+vai para o fim da fase: jogo sem data não tem "quando", e pô-lo no meio
+de datas conhecidas atrapalha a única pergunta que esta ordem existe para
+responder.
+
+**O rearranjo.** `definirConfronto` sempre recusou a fase de grupos, e
+com razão: mover uma equipe sozinha quebra o "ninguém joga duas vezes na
+mesma rodada" sem avisar. `rearranjarConfrontos` faz outra coisa — ele
+**embaralha** as equipes que já estão na rodada entre os jogos dela.
+Nenhuma entra, nenhuma sai. A invariante do rodízio sobrevive por
+construção, e por isso aqui a fase de grupos é bem-vinda.
+
+A conferência que sustenta tudo é uma comparação de multiconjunto: as
+equipes depois são as mesmas de antes, cada uma uma vez. Uma equipe
+duplicada no pedido não passa — ela sobraria de um lado e faltaria do
+outro. Além disso: um bloco por vez (mesma fase, mesmo grupo, mesma
+rodada — dois blocos juntos passariam na conferência de conjunto e
+moveriam equipe de uma rodada para outra), e nada de jogo fora de
+`agendado`/`adiado` ou com escalação/lance, pela mesma razão de
+`definirConfronto`: a escalação guarda `time_id` e ficaria apontando para
+quem saiu.
+
+**A permissão nasce desligada**, e isso é o ponto. Mexer em confronto
+sorteado é a porta por onde entra o "campeonato arranjado" — a equipe do
+dirigente pegando sempre a mais fraca na estreia. Numa liga séria isso
+precisa ser decisão consciente de quem responde pela competição, não um
+botão que estava lá. Vale também para toda categoria que já existe, que é
+o comportamento de hoje. E **não é replicada** pelo "replicar
+configuração", como `inscricoes_abertas`: ligar a permissão de mexer em
+sorteio em todas as categorias como efeito colateral de replicar
+pontuação é exatamente a surpresa que ela existe para evitar.
+
+Na tela, trocar um lado é sempre uma **troca**: escolher uma equipe que
+já está em outro jogo põe as duas uma no lugar da outra. Pela tela não
+existe estado inválido — a API confere de novo, mas o erro nem chega a
+ser possível.
+
+**O que a tela entregou e nenhum teste pegaria:** depois do primeiro
+rearranjo, a 3ª rodada passou a ter o mesmo Alemanha × Holanda da 1ª. É a
+consequência natural — o rodízio marca cada dupla uma vez, e rearranjar
+quebra isso — mas o organizador não tem como adivinhar. O editor passou a
+listar os confrontos que já acontecem em outra rodada da fase, dizendo
+que alguma dupla vai se enfrentar duas vezes e outra nenhuma. Avisa, não
+impede: às vezes é exatamente o que se quer.
+
 ### Quando o automático não alcança (`PATCH /painel/jogos/:id/confronto`)
 
 Os dois caminhos automáticos — o gatilho e os classificados — dependem do

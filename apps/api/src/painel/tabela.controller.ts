@@ -7,6 +7,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Put,
   Query,
   Req,
   UseGuards,
@@ -81,6 +82,30 @@ export class TabelaController {
     @Body() corpo: OpcoesDeGeracao,
   ) {
     return this.tabela.gerar(req.sessao.org, categoriaId, corpo ?? {});
+  }
+
+  /**
+   * PUT /painel/categorias/:id/confrontos — rearranja os confrontos de
+   * UMA rodada (RF015).
+   *
+   * Recebe a rodada inteira (ou parte dela) já reorganizada. As equipes
+   * precisam ser as mesmas que já estavam ali: isto embaralha, não
+   * substitui. Depende do parâmetro da categoria, que nasce desligado.
+   */
+  @Put('categorias/:categoriaId/confrontos')
+  rearranjar(
+    @Req() req: RequestAutenticado,
+    @Param('categoriaId', ParseUUIDPipe) categoriaId: string,
+    @Body()
+    corpo: {
+      jogos?: { id: string; mandanteId: string | null; visitanteId: string | null }[];
+    },
+  ) {
+    return this.tabela.rearranjarConfrontos(
+      req.sessao.org,
+      categoriaId,
+      corpo?.jogos ?? [],
+    );
   }
 
   /**

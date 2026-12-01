@@ -369,6 +369,36 @@ export function Configuracao({ competicao }: { competicao: CompeticaoDoPainel })
               />
             </div>
           </Cartao>
+
+          <Cartao
+            titulo="🔀 Tabela de jogos"
+            sub="1.3 — o que pode ser mexido depois do sorteio"
+          >
+            <div className="p-5">
+              <Interruptor
+                rotulo="Permitir alterar confrontos gerados automaticamente"
+                valor={cfg.regras.permiteRearranjarConfrontos}
+                aoMudar={(v) =>
+                  mexer({
+                    regras: { ...cfg.regras, permiteRearranjarConfrontos: v },
+                  })
+                }
+              />
+              {/* Dito com todas as letras porque é uma permissão, não um
+                  ajuste: quem liga precisa saber o que está abrindo. */}
+              <p className="mt-2 text-xs text-slate-500">
+                Com isto ligado, a Tabela de jogos ganha o botão{' '}
+                <b>reorganizar</b> em cada rodada. Ele <b>embaralha</b> as
+                equipes daquela rodada entre os jogos dela — nenhuma entra,
+                nenhuma sai, e ninguém passa a jogar duas vezes no mesmo dia.
+              </p>
+              <p className="mt-2 text-xs text-slate-500">
+                Nasce desligado de propósito: mexer em confronto sorteado é
+                decisão de quem responde pela competição. Rodada com jogo já
+                iniciado ou encerrado continua intocável.
+              </p>
+            </div>
+          </Cartao>
         </div>
       )}
 

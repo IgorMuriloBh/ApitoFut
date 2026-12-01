@@ -797,6 +797,8 @@ export interface ConfiguracaoDaCategoria {
     pontosEmpate: number;
     pontosDerrota: number;
     modeloSumula: string;
+    /** Permite reorganizar confrontos de uma rodada já gerada. */
+    permiteRearranjarConfrontos: boolean;
   };
   inscricoes: {
     maxAtletas: number;
@@ -1650,6 +1652,15 @@ export const api = {
   imprimirSumulasDaRodada: (categoriaId: string, rodada: number) =>
     abrirImpressao(
       `/painel/categorias/${categoriaId}/sumulas.html?rodada=${rodada}`,
+    ),
+
+  rearranjarConfrontos: (
+    categoriaId: string,
+    jogos: { id: string; mandanteId: string | null; visitanteId: string | null }[],
+  ) =>
+    requisitar<{ rearranjados: number }>(
+      `/painel/categorias/${categoriaId}/confrontos`,
+      { metodo: 'PUT', corpo: { jogos } },
     ),
 
   configuracao: (categoriaId: string) =>

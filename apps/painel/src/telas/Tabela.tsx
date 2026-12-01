@@ -34,6 +34,14 @@ export function Tabela({
   // os campos da competição, para o editor de programação oferecer o local.
   // Carregados uma vez: a lista muda em Campos e árbitros, não aqui.
   const [campos, setCampos] = useState<CampoDoPainel[]>([]);
+  /*
+   * A permissão de rearranjar vem da configuração da categoria, numa
+   * requisição própria: a listagem da tabela devolve um array de jogos, e
+   * pendurar um campo solto nela mudaria a forma de uma resposta que
+   * várias telas já consomem.
+   */
+  const [podeRearranjar, setPodeRearranjar] = useState(false);
+  const [rodadaEmEdicao, setRodadaEmEdicao] = useState<string | null>(null);
   const [classificados, setClassificados] =
     useState<ResultadoDosClassificados | null>(null);
   // equipes inscritas na categoria, para lançar o confronto do mata-mata
@@ -86,6 +94,14 @@ export function Tabela({
   useEffect(() => {
     setClassificados(null);
     setEquipes(null);
+    setRodadaEmEdicao(null);
+    setPodeRearranjar(false);
+    if (categoriaId) {
+      api
+        .configuracao(categoriaId)
+        .then((c) => setPodeRearranjar(c.regras.permiteRearranjarConfrontos))
+        .catch(() => setPodeRearranjar(false));
+    }
     void carregar(categoriaId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [categoriaId]);
@@ -289,7 +305,46 @@ export function Tabela({
                       🖨 imprimir rodada
                     </button>
                   )}
+                {/* Só onde faz sentido: rodada de verdade, com todos os
+                    jogos ainda agendados. Rodada com jogo iniciado ou
+                    encerrado não se rearranja — reescreveria o que
+                    aconteceu em campo. */}
+                {podeRearranjar &&
+                  lista[0]?.rodada != null &&
+                  lista.length > 1 &&
+                  lista.every(
+                    (j) =>
+                      (j.status === 'agendado' || j.status === 'adiado') &&
+                      j.mandante.id &&
+                      j.visitante.id,
+                  ) && (
+                    <button
+                      onClick={() =>
+                        setRodadaEmEdicao(rodadaEmEdicao === titulo ? null : titulo)
+                      }
+                      className="normal-case tracking-normal text-slate-500 hover:text-slate-900"
+                      title="Reorganizar os confrontos desta rodada"
+                    >
+                      {rodadaEmEdicao === titulo ? '✕ cancelar' : '🔀 reorganizar'}
+                    </button>
+                  )}
                 </div>
+                {rodadaEmEdicao === titulo ? (
+                  <EditorDaRodada
+                    jogos={lista}
+                    daFase={(jogos ?? []).filter(
+                      (x) => x.fase?.id === lista[0].fase?.id,
+                    )}
+                    categoriaId={categoriaId}
+                    aoFechar={() => setRodadaEmEdicao(null)}
+                    aoSalvar={async () => {
+                      setRodadaEmEdicao(null);
+                      await carregar();
+                    }}
+                    aoFalhar={setErro}
+                  />
+                ) : (
+                  <>
                 {lista.map((j) => (
                   <LinhaDeJogo
                     key={j.id}
@@ -312,6 +367,8 @@ export function Tabela({
                     aoFalhar={setErro}
                   />
                 ))}
+                  </>
+                )}
               </div>
             ))}
           </div>
@@ -956,6 +1013,169 @@ function EditorDeCruzamentos({
           sem jogo nenhum.
         </p>
       )}
+    </div>
+  );
+}
+
+/**
+ * Reorganizar os confrontos de uma rodada (RF015).
+ *
+ * ── TROCAR UM LADO É SEMPRE UMA TROCA ────────────────────────────────
+ * Cada posição vira um select com as equipes DA RODADA. Escolher uma
+ * equipe que já está em outro jogo não a duplica: as duas trocam de
+ * lugar. É isso que torna impossível, pela tela, produzir uma rodada
+ * com alguém jogando duas vezes — a API confere de novo, mas aqui o
+ * estado inválido nem chega a existir.
+ *
+ * Por isso também não há "adicionar" nem "remover" jogo: o rearranjo
+ * embaralha quem já está, e quem quer outra equipe gera a tabela de
+ * novo.
+ */
+function EditorDaRodada({
+  jogos,
+  daFase,
+  categoriaId,
+  aoFechar,
+  aoSalvar,
+  aoFalhar,
+}: {
+  jogos: JogoDaTabela[];
+  /** Todos os jogos da MESMA fase — para avisar de confronto repetido. */
+  daFase: JogoDaTabela[];
+  categoriaId: string;
+  aoFechar: () => void;
+  aoSalvar: () => Promise<void>;
+  aoFalhar: (m: string) => void;
+}) {
+  /** O par de cada jogo, na ordem em que a rodada é exibida. */
+  const [pares, setPares] = useState<[string, string][]>(() =>
+    jogos.map((j) => [j.mandante.id!, j.visitante.id!]),
+  );
+  const [salvando, setSalvando] = useState(false);
+
+  const nomeDe = new Map<string, string>();
+  for (const j of jogos) {
+    if (j.mandante.id) nomeDe.set(j.mandante.id, j.mandante.nome);
+    if (j.visitante.id) nomeDe.set(j.visitante.id, j.visitante.nome);
+  }
+  const daRodada = [...nomeDe.keys()];
+
+  /** Põe `timeId` na posição (linha, lado), trocando com onde ele estava. */
+  const trocar = (linha: number, lado: 0 | 1, timeId: string) => {
+    const copia = pares.map((p) => [...p] as [string, string]);
+    const atual = copia[linha][lado];
+    if (atual === timeId) return;
+
+    // onde o escolhido está hoje
+    for (let i = 0; i < copia.length; i++) {
+      for (const l of [0, 1] as const) {
+        if (copia[i][l] === timeId) {
+          copia[i][l] = atual;
+        }
+      }
+    }
+    copia[linha][lado] = timeId;
+    setPares(copia);
+  };
+
+  const mudou = pares.some(
+    (p, i) => p[0] !== jogos[i].mandante.id || p[1] !== jogos[i].visitante.id,
+  );
+
+  /*
+   * O aviso que a tela deve ao organizador.
+   *
+   * O rodízio garante que cada dupla se enfrenta uma vez só. Rearranjar
+   * uma rodada quebra essa garantia em silêncio: o confronto que entra
+   * pode já existir em outra rodada, e o que saiu pode não acontecer
+   * nunca. Não é motivo para impedir — às vezes é exatamente o que se
+   * quer —, mas é motivo para dizer.
+   */
+  const chaveDoPar = (a: string, b: string) => [a, b].sort().join('|');
+  const naRodada = new Set(jogos.map((j) => j.id));
+  const noutraRodada = new Set(
+    daFase
+      .filter((j) => !naRodada.has(j.id) && j.mandante.id && j.visitante.id)
+      .map((j) => chaveDoPar(j.mandante.id!, j.visitante.id!)),
+  );
+  const repetidos = pares
+    .filter(([m, v]) => noutraRodada.has(chaveDoPar(m, v)))
+    .map(([m, v]) => `${nomeDe.get(m)} × ${nomeDe.get(v)}`);
+
+  return (
+    <div className="px-5 py-4 bg-amber-50/60 border-y border-amber-200 space-y-3">
+      <p className="text-xs text-amber-900">
+        Escolher uma equipe que já está em outro jogo <b>troca as duas de
+        lugar</b> — nenhuma entra, nenhuma sai da rodada.
+      </p>
+
+      {pares.map((par, i) => (
+        <div key={jogos[i].id} className="flex flex-wrap items-center gap-2">
+          <select
+            className={`${classeEntrada} !w-52`}
+            value={par[0]}
+            onChange={(e) => trocar(i, 0, e.target.value)}
+          >
+            {daRodada.map((t) => (
+              <option key={t} value={t}>
+                {nomeDe.get(t)}
+              </option>
+            ))}
+          </select>
+          <span className="text-slate-400 text-sm">×</span>
+          <select
+            className={`${classeEntrada} !w-52`}
+            value={par[1]}
+            onChange={(e) => trocar(i, 1, e.target.value)}
+          >
+            {daRodada.map((t) => (
+              <option key={t} value={t}>
+                {nomeDe.get(t)}
+              </option>
+            ))}
+          </select>
+        </div>
+      ))}
+
+      {repetidos.length > 0 && (
+        <p className="text-xs text-amber-900">
+          ⚠️ {repetidos.length === 1 ? 'Este confronto já acontece' : 'Estes confrontos já acontecem'}{' '}
+          em outra rodada desta fase: <b>{repetidos.join(', ')}</b>. O rodízio
+          marca cada dupla uma vez só — rearranjando, alguma dupla se enfrenta
+          duas vezes e outra não se enfrenta nenhuma.
+        </p>
+      )}
+
+      <div className="flex gap-2 pt-1">
+        <Botao
+          disabled={salvando || !mudou}
+          onClick={async () => {
+            setSalvando(true);
+            try {
+              await api.rearranjarConfrontos(
+                categoriaId,
+                pares.map(([m, v], i) => ({
+                  id: jogos[i].id,
+                  mandanteId: m,
+                  visitanteId: v,
+                })),
+              );
+              await aoSalvar();
+            } catch (e) {
+              aoFalhar(
+                e instanceof Error ? e.message : 'Falha ao reorganizar a rodada.',
+              );
+            } finally {
+              setSalvando(false);
+            }
+          }}
+        >
+          {salvando ? 'Salvando…' : 'Salvar confrontos'}
+        </Botao>
+        <Botao variante="neutro" onClick={aoFechar}>
+          Cancelar
+        </Botao>
+      </div>
     </div>
   );
 }

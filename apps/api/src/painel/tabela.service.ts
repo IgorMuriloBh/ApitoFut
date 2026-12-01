@@ -7,6 +7,7 @@ import {
 import { urlPublica } from '../arquivos/armazenamento';
 import { ClassificacaoService } from '../competicoes/classificacao.service';
 import { exigirCampoDaCompeticao } from './mesma-competicao';
+import { ordenarJogos } from './ordem-dos-jogos';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   Cruzamento,
@@ -421,10 +422,19 @@ export class TabelaService {
             select: { id: true, nome: true, escudo_url: true },
           },
         },
+        // a ordem do sorteio é o CRITÉRIO DE DESEMPATE, não a ordem de
+        // leitura: quem manda é data e hora (ver `ordem-dos-jogos.ts`)
         orderBy: [{ rodada: 'asc' }, { ordem: 'asc' }],
       });
 
-      return jogos.map((j) => ({
+      return ordenarJogos(
+        jogos.map((j) => ({
+          ...j,
+          faseOrdem: j.fases?.ordem ?? null,
+          data: j.data ? j.data.toISOString().slice(0, 10) : null,
+          hora: j.hora ? j.hora.toISOString().slice(11, 16) : null,
+        })),
+      ).map((j) => ({
         id: j.id,
         // `ordem` vai junto porque a tela precisa saber se o jogo é
         // alimentado por uma fase anterior de mata-mata — é o caso em que
@@ -441,8 +451,8 @@ export class TabelaService {
         grupo: j.grupos?.nome.trim() ?? null,
         rodada: j.rodada,
         ordem: j.ordem,
-        data: j.data ? j.data.toISOString().slice(0, 10) : null,
-        hora: j.hora ? j.hora.toISOString().slice(11, 16) : null,
+        data: j.data,
+        hora: j.hora,
         campo: j.campos,
         status: j.status,
         // o escudo acompanha o nome em toda tela que mostra equipe; a vaga
@@ -597,7 +607,10 @@ export class TabelaService {
    *
    * O que ele recusa, de propósito:
    *  - fase de grupos. Lá o confronto vem do rodízio, e mover uma equipe
-   *    quebra o "ninguém joga duas vezes na mesma rodada" sem avisar;
+   *    quebra o "ninguém joga duas vezes na mesma rodada" sem avisar.
+   *    Para reorganizar uma rodada de grupos existe `rearranjarConfrontos`,
+   *    que embaralha as equipes que já estão nela e preserva a invariante
+   *    por construção;
    *  - jogo fora de `agendado`/`adiado` — mesma postura de
    *    `definirClassificados`;
    *  - jogo que já tem escalação ou lance, ainda que agendado: os dois
@@ -710,6 +723,154 @@ export class TabelaService {
           atualizado.visitante_rotulo,
         ),
       };
+    });
+  }
+
+  /**
+   * Rearranja os confrontos de UMA rodada (RF015).
+   *
+   * ── POR QUE NÃO É O `definirConfronto` ───────────────────────────
+   * Aquele troca uma equipe por outra qualquer, e por isso recusa a
+   * fase de grupos: mover uma equipe sozinha quebra o "ninguém joga
+   * duas vezes na mesma rodada" sem avisar. Este faz outra coisa —
+   * EMBARALHA as equipes que já estão na rodada entre os jogos dela.
+   * Nenhuma entra, nenhuma sai. A invariante do rodízio sobrevive por
+   * construção, e é por isso que aqui a fase de grupos é bem-vinda.
+   *
+   * Pedido real: o sorteio pôs Alemanha × Brasil na estreia, e o
+   * organizador queria guardar esse jogo. Antes, a única saída era
+   * regerar a tabela inteira — que apaga tudo e sorteia de novo, sem
+   * garantia de melhorar.
+   *
+   * ── O QUE RECUSA ─────────────────────────────────────────────────
+   *  - categoria sem o parâmetro ligado. Nasce desligado (migration
+   *    33): mexer em confronto sorteado é a porta do "campeonato
+   *    arranjado", e precisa ser decisão consciente de quem responde
+   *    pela competição;
+   *  - jogos de rodadas diferentes, ou de grupos diferentes. Cada
+   *    bloco da tela é uma rodada de um grupo, e é esse o escopo;
+   *  - conjunto de equipes diferente do atual. É a conferência que
+   *    sustenta tudo: mesmas equipes, cada uma uma vez;
+   *  - jogo fora de `agendado`/`adiado`, ou com escalação/lance —
+   *    mesma postura de `definirConfronto`, e pelo mesmo motivo: a
+   *    escalação guarda `time_id` e ficaria apontando para quem saiu.
+   *
+   * No mata-mata o gatilho continua mandando: encerrar o jogo da fase
+   * anterior sobrescreve a vaga com o vencedor, rearranjo ou não.
+   */
+  rearranjarConfrontos(
+    organizacaoId: string,
+    categoriaId: string,
+    jogos: { id: string; mandanteId: string | null; visitanteId: string | null }[],
+  ) {
+    exigir(Array.isArray(jogos) && jogos.length > 0, 'Informe os jogos da rodada.');
+    exigir(
+      new Set(jogos.map((j) => j.id)).size === jogos.length,
+      'O mesmo jogo veio duas vezes.',
+    );
+
+    return this.prisma.comOrganizacao(organizacaoId, async (tx) => {
+      const categoria = await tx.categorias.findUnique({
+        where: { id: categoriaId },
+        include: { categoria_regras: true },
+      });
+      if (!categoria) throw new NotFoundException('Categoria não encontrada.');
+
+      if (!categoria.categoria_regras?.permite_rearranjar_confrontos) {
+        throw new ConflictException(
+          'Esta categoria não permite alterar confrontos gerados. ' +
+            'Ligue a opção na configuração da categoria.',
+        );
+      }
+
+      const atuais = await tx.jogos.findMany({
+        where: { id: { in: jogos.map((j) => j.id) }, categoria_id: categoriaId },
+      });
+      exigir(
+        atuais.length === jogos.length,
+        'Jogo não encontrado nesta categoria.',
+      );
+
+      // todos do mesmo bloco: uma rodada de um grupo de uma fase. Dois
+      // blocos juntos passariam na conferência de conjunto e moveriam
+      // equipe de uma rodada para outra
+      const bloco = (j: (typeof atuais)[number]) =>
+        `${j.fase_id ?? ''}|${j.grupo_id ?? ''}|${j.rodada ?? ''}`;
+      exigir(
+        new Set(atuais.map(bloco)).size === 1,
+        'Os jogos precisam ser todos da mesma rodada.',
+      );
+
+      for (const j of atuais) {
+        if (j.status !== 'agendado' && j.status !== 'adiado') {
+          throw new ConflictException(
+            'Há jogo nesta rodada que já saiu do agendado. ' +
+              'Rearranjar reescreveria o que já aconteceu em campo.',
+          );
+        }
+      }
+
+      const [escalados, lances] = await Promise.all([
+        tx.jogo_escalacoes.count({ where: { jogo_id: { in: atuais.map((j) => j.id) } } }),
+        tx.jogo_eventos.count({ where: { jogo_id: { in: atuais.map((j) => j.id) } } }),
+      ]);
+      if (escalados > 0 || lances > 0) {
+        throw new ConflictException(
+          'Há jogo nesta rodada com escalação ou lance registrado. ' +
+            'Apague-os antes — eles ficariam vinculados a quem saiu do jogo.',
+        );
+      }
+
+      /*
+       * A conferência que sustenta tudo: as equipes DEPOIS são as mesmas
+       * de ANTES, cada uma uma vez.
+       *
+       * `sort().join()` compara o conjunto sem depender da ordem — e é
+       * uma comparação de multiconjunto, então uma equipe duplicada no
+       * pedido também não passa: ela sobraria de um lado e faltaria do
+       * outro.
+       */
+      const antes = atuais
+        .flatMap((j) => [j.mandante_id, j.visitante_id])
+        .filter((t): t is string => Boolean(t))
+        .sort();
+      const depois = jogos
+        .flatMap((j) => [j.mandanteId, j.visitanteId])
+        .filter((t): t is string => Boolean(t))
+        .sort();
+
+      exigir(
+        antes.length === depois.length && antes.every((t, i) => t === depois[i]),
+        'O rearranjo precisa usar as mesmas equipes da rodada — nenhuma ' +
+          'entra, nenhuma sai. Para trocar de equipe, use o confronto do ' +
+          'mata-mata ou gere a tabela de novo.',
+      );
+
+      for (const j of jogos) {
+        exigir(
+          !j.mandanteId || !j.visitanteId || j.mandanteId !== j.visitanteId,
+          'Uma equipe não joga contra ela mesma.',
+        );
+      }
+
+      /*
+       * Uma UPDATE por jogo, com os dois lados juntos.
+       *
+       * Não há constraint que impeça uma equipe de aparecer em dois
+       * jogos da mesma rodada, então o estado intermediário entre as
+       * UPDATEs não é recusado pelo banco — e nem precisa ser: tudo
+       * roda na mesma transação, e ou as três gravam ou nenhuma grava.
+       * Os dois lados numa UPDATE só porque inverter mandante e
+       * visitante passaria por um estado que viola `ck_adversarios`.
+       */
+      for (const j of jogos) {
+        await tx.jogos.update({
+          where: { id: j.id },
+          data: { mandante_id: j.mandanteId, visitante_id: j.visitanteId },
+        });
+      }
+
+      return { rearranjados: jogos.length };
     });
   }
 

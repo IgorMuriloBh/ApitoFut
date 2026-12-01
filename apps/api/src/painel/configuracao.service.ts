@@ -98,6 +98,11 @@ export interface ConfiguracaoDaCategoria {
     pontosVitoria?: number;
     pontosEmpate?: number;
     pontosDerrota?: number;
+    /**
+     * Permite reorganizar os confrontos de uma rodada já gerada.
+     * Nasce desligado — ver a migration 33.
+     */
+    permiteRearranjarConfrontos?: boolean;
   };
   inscricoes?: {
     maxAtletas?: number;
@@ -189,6 +194,8 @@ export class ConfiguracaoService {
           pontosEmpate: regras?.pontos_empate ?? 1,
           pontosDerrota: regras?.pontos_derrota ?? 0,
           modeloSumula: regras?.modelo_sumula ?? 'modelo1',
+          permiteRearranjarConfrontos:
+            regras?.permite_rearranjar_confrontos ?? false,
         },
         inscricoes: {
           maxAtletas: inscricoes?.max_atletas ?? 20,
@@ -267,6 +274,9 @@ export class ConfiguracaoService {
           }),
           ...(r.pontosDerrota !== undefined && {
             pontos_derrota: inteiro(r.pontosDerrota, 0, 'Pontos por derrota'),
+          }),
+          ...(r.permiteRearranjarConfrontos !== undefined && {
+            permite_rearranjar_confrontos: r.permiteRearranjarConfrontos,
           }),
         },
       });
@@ -483,6 +493,11 @@ export class ConfiguracaoService {
         pontosVitoria: regras.pontos_vitoria,
         pontosEmpate: regras.pontos_empate,
         pontosDerrota: regras.pontos_derrota,
+        // `permite_rearranjar_confrontos` fica de fora de propósito, como
+        // `inscricoes_abertas`: é autorização, não regra de jogo. Ligar a
+        // permissão de mexer em sorteio em todas as categorias da
+        // competição como efeito colateral de replicar pontuação é
+        // exatamente o tipo de surpresa que ela existe para evitar
       },
       inscricoes: {
         maxAtletas: inscricoes.max_atletas,

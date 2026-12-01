@@ -147,18 +147,19 @@ model categoria_inscricao_config {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model categoria_regras {
-  categoria_id           String     @id @db.Uuid
-  suspensao_ativa        Boolean    @default(false)
-  num_amarelos           Int        @default(3)
-  jogos_por_amarelo      Int        @default(1)
-  jogos_por_vermelho     Int        @default(1)
-  acumular_dois_amarelos Boolean    @default(false)
-  pontos_vitoria         Int        @default(3)
-  pontos_empate          Int        @default(1)
-  pontos_derrota         Int        @default(0)
-  modelo_sumula          String     @default("modelo1")
-  coluna_extra_rotulo    String     @default("Coluna Extra")
-  categorias             categorias @relation(fields: [categoria_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  categoria_id                  String     @id @db.Uuid
+  suspensao_ativa               Boolean    @default(false)
+  num_amarelos                  Int        @default(3)
+  jogos_por_amarelo             Int        @default(1)
+  jogos_por_vermelho            Int        @default(1)
+  acumular_dois_amarelos        Boolean    @default(false)
+  pontos_vitoria                Int        @default(3)
+  pontos_empate                 Int        @default(1)
+  pontos_derrota                Int        @default(0)
+  modelo_sumula                 String     @default("modelo1")
+  coluna_extra_rotulo           String     @default("Coluna Extra")
+  permite_rearranjar_confrontos Boolean    @default(false)
+  categorias                    categorias @relation(fields: [categoria_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 }
 
 model categoria_times {

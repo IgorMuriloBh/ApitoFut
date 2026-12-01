@@ -356,6 +356,7 @@ export const TOPICOS: TopicoDoManual[] = [
       'Com dois grupos ou mais, o sistema pergunta **como são os confrontos**. "Dentro do grupo" é o clássico: cada grupo joga todos contra todos entre si. "Grupo contra grupo" é o cruzado — cada equipe enfrenta as do grupo adversário e nenhuma do próprio grupo, que é como funciona quando os grupos são divisão de horário ou de ginásio.',
       'No cruzado com três grupos ou mais, você escolhe quem enfrenta quem. Todo grupo precisa aparecer em algum cruzamento: um grupo de fora seria um grupo sem jogo nenhum, e o sistema recusa gerar nessa situação.',
       'Nos dois modos a classificação continua separada por grupo — cada equipe soma na tabela do grupo dela.',
+      'Depois de gerada, a tabela se ordena sozinha por **data e hora**: o jogo que acontece primeiro aparece primeiro, e a rodada marcada para antes vem antes. Jogo ainda sem data fica no fim da rodada dele.',
       'A ordem das fases decide o chaveamento: é por ela que o vencedor sabe para onde subir.',
       'Os jogos do mata-mata nascem com o rótulo da vaga. Quem os preenche é "Definir classificados", depois que a fase de grupos acabar.',
       'Encolher um mata-mata corta só jogo ainda não disputado. Remover fase que já tem resultado exige confirmação explícita.',
@@ -363,6 +364,24 @@ export const TOPICOS: TopicoDoManual[] = [
     ],
     palavras:
       'gerar tabela jogos confrontos rodadas turno returno chaveamento fases mata mata grupos sortear nao gera tabela equipe pendente inscricao pendente trava grupo contra grupo confronto cruzado dentro do grupo quem enfrenta quem cruzamento entre grupos a contra b',
+    onde: ['painel'],
+    destino: { painel: { tela: 'competicao', secao: 'tabela' } },
+    acao: 'Ir para Tabela de jogos',
+  },
+  {
+    id: 'rearranjar-confrontos',
+    titulo: 'Mudar os confrontos de uma rodada',
+    resumo: 'Embaralhar as equipes de uma rodada já sorteada.',
+    corpo: [
+      'O sorteio é correto, não conveniente: ele pode pôr na estreia justamente o clássico que você queria guardar. Dá para reorganizar uma rodada sem regerar a tabela inteira.',
+      'Isso **não vem ligado**. Em Configurações da categoria, aba Regras, ligue "Permitir alterar confrontos gerados automaticamente". Mexer em confronto sorteado é decisão de quem responde pela competição, e por isso é uma escolha explícita — e vale só para aquela categoria.',
+      'Com a opção ligada, cada rodada da Tabela de jogos ganha o botão **reorganizar**. Escolher uma equipe que já está em outro jogo da rodada **troca as duas de lugar**: nenhuma entra, nenhuma sai, e ninguém passa a jogar duas vezes no mesmo dia.',
+      'A tela avisa quando o novo confronto já acontece em outra rodada. O rodízio marca cada dupla uma vez só — rearranjando, alguma dupla se enfrenta duas vezes e outra não se enfrenta nenhuma. Não é proibido; é para você saber.',
+      'Rodada com jogo já iniciado, encerrado, ou com escalação e lances registrados **não é rearranjada** — isso reescreveria o que já aconteceu em campo.',
+      'Para trocar por uma equipe de fora da rodada, o caminho é outro: gerar a tabela de novo, ou, no mata-mata, lançar o confronto à mão.',
+    ],
+    palavras:
+      'mudar confronto trocar confronto rearranjar reorganizar rodada alterar jogo gerado sorteio nao gostei do sorteio trocar adversario embaralhar rodada permitir alterar confrontos',
     onde: ['painel'],
     destino: { painel: { tela: 'competicao', secao: 'tabela' } },
     acao: 'Ir para Tabela de jogos',

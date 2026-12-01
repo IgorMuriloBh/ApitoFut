@@ -318,6 +318,40 @@ ETAPAS = [
              "escudo aparece com o círculo de iniciais."),
             ("No cabeçalho cinza da rodada, clique em <b>arte da rodada</b>.",
              "Uma imagem só com todos os jogos daquela rodada."),
+            ("Programe <b>três jogos da mesma rodada</b> para o mesmo dia, "
+             "mas fora de ordem: o último da lista às 9h, o primeiro às 11h "
+             "e o do meio às 13h.",
+             "A lista <b>se reordena sozinha</b>: o das 9h passa para a "
+             "frente. A tabela é lida na ordem em que vai ser jogada, não na "
+             "ordem do sorteio."),
+            ("Programe a <b>3ª rodada</b> para uma data anterior à da 2ª (que "
+             "você deixa sem data).",
+             "A 3ª rodada passa a aparecer antes da 2ª, e a 2ª — sem data — "
+             "vai para o fim. A rodada nunca se parte em dois blocos."),
+            ("Procure o botão <b>reorganizar</b> no cabeçalho de uma rodada.",
+             "<b>Não existe ainda.</b> Mexer em confronto sorteado nasce "
+             "desligado."),
+            ("Vá em <b>Configurações → Regras</b> e ligue "
+             "<b>“Permitir alterar confrontos gerados automaticamente”</b>. "
+             "Volte à Tabela de jogos.",
+             "Agora cada rodada tem <b>🔀 reorganizar</b>. A opção é por "
+             "categoria: a outra categoria continua sem ela."),
+            ("Clique em <b>reorganizar</b> na 1ª rodada e, no primeiro jogo, "
+             "troque o visitante por uma equipe que está em outro jogo da "
+             "mesma rodada.",
+             "As duas <b>trocam de lugar</b>. Nenhuma equipe entra, nenhuma "
+             "sai, e ninguém fica jogando duas vezes no mesmo dia."),
+            ("Repare no aviso em amarelo antes de salvar.",
+             "Se o novo confronto já acontece em outra rodada, a tela diz "
+             "qual. O rodízio marca cada dupla uma vez só — rearranjando, "
+             "alguma se enfrenta duas vezes e outra nenhuma."),
+            ("Salve e confira a tabela.",
+             "Os confrontos da rodada mudaram; as datas e os horários que "
+             "você já tinha programado continuam onde estavam."),
+            ("Encerre um jogo de uma rodada (operando a súmula) e tente "
+             "<b>reorganizar</b> aquela rodada.",
+             "O botão <b>some</b> naquela rodada: rearranjar reescreveria o "
+             "que já aconteceu em campo."),
         ],
     },
     {

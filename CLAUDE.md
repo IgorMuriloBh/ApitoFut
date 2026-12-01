@@ -71,6 +71,7 @@ instanciação do Nest deixa a suíte inteira muda. São tropeços já conhecido
 - `db/30-produtos.sql` — catálogo de produtos da conta (cardápio)
 - `db/31-lote-de-ficha.sql` — o lote de ficha aponta para um produto
 - `db/32-inscricao-paga.sql` — inscrição cobrada da equipe; `pedidos` ganha a âncora de categoria (RF035)
+- `db/33-rearranjo-de-confrontos.sql` — permissão, por categoria, de mexer em confronto sorteado (RF015)
 
 ## Banco de dados
 
@@ -240,6 +241,31 @@ Estas foram validadas no protótipo e várias estão garantidas por constraint/t
   "melhor defesa" nem a "fair play"
 - **CSV do sistema abre no Excel em português**: BOM UTF-8, separador `;` e
   aspas simples em célula que começa com `=`, `+`, `-` ou `@` (fórmula)
+- **A tabela é lida por data e hora, não pela ordem do sorteio.**
+  `rodada`/`ordem` viram critério de desempate: quem manda é quando o
+  jogo acontece (`painel/ordem-dos-jogos.ts`). A rodada **não se parte**
+  — ela é ordenada pelo seu primeiro jogo, e os jogos dentro dela pelo
+  horário de cada um. Ordenar a fase inteira por data ignorando a rodada
+  é mais literal e lê pior: uma rodada esparramada em dois fins de
+  semana apareceria em dois blocos com o mesmo título. Jogo sem data vai
+  para o fim
+- **Rearranjar confronto sorteado depende de permissão por categoria**
+  (`categoria_regras.permite_rearranjar_confrontos`, migration 33), que
+  **nasce desligada**, inclusive nas categorias que já existem. É a
+  porta do "campeonato arranjado", e precisa ser decisão de quem
+  responde pela competição — não um botão que estava lá. A permissão
+  **não é replicada** pelo "replicar configuração", como
+  `inscricoes_abertas`: autorização não viaja junto com regra de jogo
+- **O rearranjo embaralha, não substitui.** `rearranjarConfrontos` exige
+  o MESMO conjunto de equipes da rodada, cada uma uma vez — é isso que
+  preserva o "ninguém joga duas vezes na mesma rodada" por construção, e
+  é por isso que aqui a fase de grupos é aceita enquanto
+  `definirConfronto` continua recusando-a. Rodada com jogo fora de
+  `agendado`/`adiado`, ou com escalação/lance, é recusada
+- **Rearranjar quebra o "cada dupla uma vez" do rodízio, e a tela diz
+  isso.** O confronto que entra pode já existir em outra rodada e o que
+  saiu pode não acontecer nunca. Não é motivo para impedir — às vezes é
+  o que se quer —, mas é motivo para avisar
 - **O confronto da fase de grupos tem dois modos** (RF015): `grupo`
   (todos contra todos dentro de cada grupo, o de sempre) e `cruzado`
   (grupo contra grupo). No cruzado o jogo **não pertence a grupo
@@ -618,6 +644,7 @@ apps/api/          NestJS — a única app existente hoje
   src/painel/ficha-atleta.ts  campos que a categoria pede; puro, sem Prisma
   src/carteirinha/   credencial da arbitragem por QR; nunca devolve documento
   src/painel/sumula-impressa.ts  HTML da súmula em branco; não conhece Prisma
+  src/painel/ordem-dos-jogos.ts  em que ordem a tabela é lida; puro
   src/painel/inscricao-paga.ts(.service/.controller)  inscrição cobrada da
                      equipe (RF035). Mesmo `pedidos` dos ingressos
   src/painel/premiacoes.ts       RF024, puro; empate volta como empate
