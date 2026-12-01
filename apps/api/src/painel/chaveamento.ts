@@ -106,12 +106,24 @@ export function paresPrimeiraFase(numGrupos: number, numClassificados: number): 
 
 export interface JogoDeGrupo {
   rodada: number;
-  grupoIndice: number;
-  grupo: string;
+  /**
+   * O grupo a que o JOGO pertence. Nulo no confronto cruzado: ali o
+   * jogo é de dois grupos ao mesmo tempo, e eleger um deles poria
+   * "Grupo A" num jogo que metade das equipes disputa pelo B.
+   *
+   * A classificação não se abala com isso — `v_classificacao` tira o
+   * grupo do VÍNCULO da equipe (`categoria_times.grupo_id`), nunca do
+   * jogo. Cada equipe segue somando na tabela do grupo dela.
+   */
+  grupoIndice: number | null;
+  grupo: string | null;
   mandante: string;
   visitante: string;
   ordem: number;
 }
+
+/** Um grupo contra outro, pelos índices da lista de grupos. */
+export type Cruzamento = [number, number];
 
 export interface JogoDeMata {
   fase: FaseMata;
@@ -150,6 +162,105 @@ export function montarFaseDeGrupos(
   });
 
   return jogos;
+}
+
+/**
+ * Confronto CRUZADO: cada equipe de um grupo enfrenta as do outro.
+ *
+ * ── POR QUE ISTO EXISTE ──────────────────────────────────────────────
+ * Dois grupos nem sempre significam dois mini-campeonatos. Em muita
+ * competição de base os grupos são divisões logísticas — manhã e tarde,
+ * ginásio A e ginásio B — e o que se joga é A contra B. Sem esta opção,
+ * a única saída era montar a tabela à mão, jogo por jogo.
+ *
+ * ── COMO AS RODADAS SAEM SEM NINGUÉM JOGAR DUAS VEZES ────────────────
+ * Para um par de grupos é um quadrado latino: com N = max(|A|,|B|), na
+ * rodada `r` a equipe `A[i]` pega `B[(i + r) % N]`. Cada combinação
+ * aparece exatamente uma vez (dado (i,j), existe um único r que o
+ * produz) e, dentro de uma rodada, cada equipe aparece no máximo uma
+ * vez. Grupos de tamanhos diferentes funcionam: as posições que não
+ * existem viram folga.
+ *
+ * ── E QUANDO UM GRUPO ENTRA EM DOIS CRUZAMENTOS ──────────────────────
+ * Com três grupos não há como emparelhar todos de uma vez, e A×B + A×C
+ * é um pedido legítimo. Só que aí A jogaria duas vezes na mesma rodada.
+ * Por isso cada cruzamento começa na primeira rodada em que **os dois
+ * grupos estão livres**: pares disjuntos correm em paralelo (o caso
+ * comum, e o que dá menos rodadas) e pares que compartilham um grupo
+ * entram em fila. Ninguém joga duas vezes no mesmo dia.
+ */
+export function montarConfrontoCruzado(
+  grupos: string[][],
+  cruzamentos: Cruzamento[],
+  turnoReturno: boolean,
+): JogoDeGrupo[] {
+  const jogos: JogoDeGrupo[] = [];
+  /** Primeira rodada livre de cada grupo. */
+  const livreEm = new Map<number, number>();
+
+  for (const [ga, gb] of cruzamentos) {
+    const a = grupos[ga] ?? [];
+    const b = grupos[gb] ?? [];
+    if (!a.length || !b.length) continue;
+
+    const n = Math.max(a.length, b.length);
+    let rodadas: [string, string][][] = [];
+
+    for (let r = 0; r < n; r++) {
+      const daRodada: [string, string][] = [];
+      for (let i = 0; i < n; i++) {
+        const casa = a[i];
+        const fora = b[(i + r) % n];
+        if (casa == null || fora == null) continue;
+        // o mando alterna por rodada, como no rodízio: sem isso o
+        // grupo A jogaria o campeonato inteiro em casa
+        daRodada.push(r % 2 === 0 ? [casa, fora] : [fora, casa]);
+      }
+      if (daRodada.length) rodadas.push(daRodada);
+    }
+
+    if (turnoReturno) {
+      rodadas = rodadas.concat(
+        rodadas.map((r) => r.map(([m, v]) => [v, m] as [string, string])),
+      );
+    }
+
+    const inicio = Math.max(livreEm.get(ga) ?? 0, livreEm.get(gb) ?? 0);
+    rodadas.forEach((daRodada, ri) => {
+      daRodada.forEach(([m, v], idx) => {
+        jogos.push({
+          rodada: inicio + ri + 1,
+          grupoIndice: null,
+          grupo: null,
+          mandante: m,
+          visitante: v,
+          ordem: idx,
+        });
+      });
+    });
+
+    const fim = inicio + rodadas.length;
+    livreEm.set(ga, fim);
+    livreEm.set(gb, fim);
+  }
+
+  // rodadas de cruzamentos diferentes se misturam; ordenar deixa a
+  // tabela sair na ordem em que será jogada
+  return jogos.sort((x, y) => x.rodada - y.rodada || x.ordem - y.ordem);
+}
+
+/**
+ * O emparelhamento que a tela oferece pronto: A×B, C×D, E×F…
+ *
+ * Com número ímpar de grupos sobra um, e o que sobra é emparelhado com
+ * o primeiro — senão as equipes dele não teriam jogo nenhum, que é o
+ * tipo de buraco que só aparece no dia da partida.
+ */
+export function cruzamentosPadrao(numGrupos: number): Cruzamento[] {
+  const pares: Cruzamento[] = [];
+  for (let g = 0; g + 1 < numGrupos; g += 2) pares.push([g, g + 1]);
+  if (numGrupos % 2 === 1 && numGrupos > 1) pares.push([numGrupos - 1, 0]);
+  return pares;
 }
 
 /** Monta o chaveamento a partir da fase inicial escolhida. */

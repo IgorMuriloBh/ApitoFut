@@ -1230,6 +1230,59 @@ então pedido de inscrição simplesmente não produz e-mail (sem erro).
 Também fora: emissão fiscal e chargeback. Não são decisão de código — mas
 com a plataforma como lojista, a responsabilidade é dela.
 
+### Grupo contra grupo (RF015)
+
+Até aqui, "dois grupos" significava necessariamente dois mini-campeonatos
+paralelos. Numa parte da base isso é falso: os grupos são divisão de
+logística — manhã e tarde, ginásio A e ginásio B — e o que se joga é A
+contra B. Sem o modo cruzado, a única saída era montar a tabela à mão,
+jogo por jogo.
+
+A tela de geração passou a perguntar **o formato do confronto** quando a
+categoria tem dois grupos ou mais. Com dois, a pergunta para aí — A×B é a
+única resposta possível e oferecer um editor seria dar trabalho sem dar
+escolha. De três em diante, quem decide o emparelhamento é o organizador.
+
+**O jogo cruzado não pertence a grupo nenhum.** `jogos.grupo_id` fica
+nulo, e isso é a resposta certa: eleger um dos dois grupos poria "Grupo A"
+num jogo que metade das equipes disputa pelo B. A descoberta que fez essa
+decisão ser barata foi `v_classificacao` — ela tira o grupo do **vínculo
+da equipe** (`categoria_times.grupo_id`), com o comentário "do vínculo;
+jogo pode nem existir ainda". Ou seja: a classificação já estava pronta
+para isto desde a migration 04, e cada equipe continua somando na tabela
+do grupo dela sem uma linha de SQL nova.
+
+**As rodadas saem de um quadrado latino.** Com N = max(|A|,|B|), na rodada
+`r` a equipe `A[i]` pega `B[(i + r) % N]`: cada combinação aparece
+exatamente uma vez e, dentro de uma rodada, nenhuma equipe aparece duas
+vezes. Grupos de tamanhos diferentes funcionam — as posições que não
+existem viram folga.
+
+**Cruzamento que compartilha grupo entra em fila.** Com três grupos não há
+emparelhamento disjunto, e A×B + C×A é pedido legítimo; em paralelo, o A
+jogaria duas vezes no mesmo dia. Cada cruzamento começa na primeira rodada
+em que os dois grupos estão livres, então pares disjuntos continuam
+correndo juntos (o caso comum, e o que dá menos rodadas) e pares que
+compartilham um grupo se enfileiram.
+
+**Grupo de fora é recusado, pelo nome.** Um grupo que não aparece em
+cruzamento nenhum é um grupo cujas equipes não têm jogo — e isso não
+aparece na hora de gerar: a tabela sai, parece completa, e o buraco só é
+descoberto quando quatro equipes chegam ao campo sem partida marcada. A
+tela avisa em vermelho e desabilita o botão; a API recusa de novo, com o
+nome do grupo na mensagem.
+
+Essa validação acontece **antes** de a tabela existente ser apagada. A
+transação desfaria a exclusão de qualquer forma — `comOrganizacao` é um
+`$transaction` —, mas contar com o rollback para validar entrada é apostar
+que ninguém vai mexer na ordem das operações depois.
+
+**Um defeito que só a tela entregou:** o editor de cruzamentos saiu
+empilhado. `classeEntrada` começa com `w-full` e, no Tailwind, a ordem das
+classes não decide quem vence — o `w-28` que eu acrescentava era ignorado.
+"Grupo A", "×" e "Grupo B" viravam três linhas, e o par deixava de ser
+legível como par.
+
 ### Quando o automático não alcança (`PATCH /painel/jogos/:id/confronto`)
 
 Os dois caminhos automáticos — o gatilho e os classificados — dependem do

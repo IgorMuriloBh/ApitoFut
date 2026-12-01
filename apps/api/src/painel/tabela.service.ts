@@ -9,10 +9,13 @@ import { ClassificacaoService } from '../competicoes/classificacao.service';
 import { exigirCampoDaCompeticao } from './mesma-competicao';
 import { PrismaService } from '../prisma/prisma.service';
 import {
+  Cruzamento,
   FaseMata,
   NOME_DA_FASE,
   ORDEM_FASES,
+  cruzamentosPadrao,
   distribuirEmGrupos,
+  montarConfrontoCruzado,
   montarFaseDeGrupos,
   montarMataMata,
 } from './chaveamento';
@@ -50,10 +53,92 @@ export interface OpcoesDeGeracao {
   campoIds?: string[];
   /** obrigatório quando a categoria já tem jogos */
   substituir?: boolean;
+
+  /**
+   * Como os confrontos da fase de grupos são montados.
+   *
+   * `grupo` (padrão) é o que sempre existiu: todos contra todos DENTRO
+   * de cada grupo. `cruzado` é grupo contra grupo — em muita competição
+   * de base os grupos são divisão logística (manhã e tarde, ginásio A e
+   * B) e o que se joga é A contra B.
+   *
+   * Só faz sentido com dois grupos ou mais; com um, é ignorado.
+   */
+  confronto?: 'grupo' | 'cruzado';
+
+  /**
+   * Quais grupos se enfrentam, por índice (0 = A, 1 = B…). Só é lido
+   * quando `confronto` é `cruzado`. Com dois grupos é sempre [[0, 1]] e
+   * a tela nem pergunta; com três ou mais, quem decide é o organizador.
+   */
+  cruzamentos?: Cruzamento[];
 }
 
 function exigir(cond: unknown, mensagem: string): asserts cond {
   if (!cond) throw new BadRequestException(mensagem);
+}
+
+const letraDoGrupo = (i: number) => String.fromCharCode(65 + i);
+
+/**
+ * Os cruzamentos pedidos, conferidos.
+ *
+ * A regra que esta função existe para garantir é a última: **todo grupo
+ * precisa entrar em pelo menos um cruzamento**. Um grupo de fora é um
+ * grupo cujas equipes não têm jogo nenhum — e isso não aparece na hora
+ * de gerar: a tabela sai, parece completa, e o buraco só é descoberto
+ * quando quatro equipes chegam ao campo sem partida marcada.
+ *
+ * Com dois grupos a resposta é única e a tela não chega a perguntar;
+ * por isso a lista vazia cai no emparelhamento padrão em vez de ser
+ * recusada.
+ */
+function normalizarCruzamentos(
+  pedidos: Cruzamento[] | undefined,
+  numGrupos: number,
+): Cruzamento[] {
+  const bruto =
+    pedidos && pedidos.length ? pedidos : cruzamentosPadrao(numGrupos);
+
+  const vistos = new Set<string>();
+  const pares: Cruzamento[] = [];
+
+  for (const par of bruto) {
+    const a = Number(par?.[0]);
+    const b = Number(par?.[1]);
+
+    exigir(
+      Number.isInteger(a) && Number.isInteger(b) &&
+        a >= 0 && b >= 0 && a < numGrupos && b < numGrupos,
+      `Cruzamento inválido: esta categoria tem ${numGrupos} grupo(s).`,
+    );
+    exigir(
+      a !== b,
+      `O grupo ${letraDoGrupo(a)} não enfrenta a si mesmo — ` +
+        `para isso, escolha "dentro do grupo".`,
+    );
+
+    // A×B e B×A são o mesmo cruzamento; gerar os dois duplicaria a
+    // tabela inteira sem ninguém pedir
+    const chave = [a, b].sort((x, y) => x - y).join('-');
+    if (vistos.has(chave)) continue;
+    vistos.add(chave);
+    pares.push([a, b]);
+  }
+
+  exigir(pares.length, 'Escolha ao menos um cruzamento entre grupos.');
+
+  const dentro = new Set(pares.flat());
+  const fora = Array.from({ length: numGrupos }, (_, i) => i).filter(
+    (g) => !dentro.has(g),
+  );
+  exigir(
+    !fora.length,
+    `O grupo ${fora.map(letraDoGrupo).join(', ')} ficaria sem jogo nenhum. ` +
+      `Todo grupo precisa enfrentar algum outro.`,
+  );
+
+  return pares;
 }
 
 @Injectable()
@@ -116,6 +201,22 @@ export class TabelaService {
         );
       }
 
+      /*
+       * Dentro do grupo ou grupo contra grupo (RF015).
+       *
+       * Conferido AQUI, antes de apagar o que existe. A transação já
+       * desfaria a exclusão se a recusa viesse depois — mas contar com
+       * o rollback para validar entrada é apostar que ninguém vai mexer
+       * na ordem das operações depois. Pedido inválido não chega perto
+       * da parte destrutiva.
+       */
+      const numGrupos =
+        categoria.formato === 'pontos_mata' ? 1 : Math.max(1, categoria.num_grupos);
+      const cruzado = opcoes.confronto === 'cruzado' && numGrupos > 1;
+      const cruzamentos = cruzado
+        ? normalizarCruzamentos(opcoes.cruzamentos, numGrupos)
+        : [];
+
       // Refazer a tabela apaga os jogos — e com eles os lances já lançados.
       const existentes = await tx.jogos.count({ where: { categoria_id: categoriaId } });
       if (existentes > 0) {
@@ -136,9 +237,6 @@ export class TabelaService {
       }
 
       // --- grupos: recria conforme o formato ---------------------------
-      const numGrupos =
-        categoria.formato === 'pontos_mata' ? 1 : Math.max(1, categoria.num_grupos);
-
       const equipes = categoria.categoria_times
         .map((v) => v.times)
         .sort((a, b) => a.nome.localeCompare(b.nome));
@@ -196,7 +294,9 @@ export class TabelaService {
         },
       });
 
-      const jogosDeGrupo = montarFaseDeGrupos(distribuidos, categoria.turno_returno);
+      const jogosDeGrupo = cruzado
+        ? montarConfrontoCruzado(distribuidos, cruzamentos, categoria.turno_returno)
+        : montarFaseDeGrupos(distribuidos, categoria.turno_returno);
       const jogosDeMata = montarMataMata(faseInicial, numGrupos);
 
       const fasesMata = new Map<string, string>();
@@ -249,7 +349,9 @@ export class TabelaService {
         data: jogosDeGrupo.map((j) => ({
           categoria_id: categoriaId,
           fase_id: faseGrupos.id,
-          grupo_id: grupoIdPorIndice[j.grupoIndice],
+          // nulo no cruzado: o jogo é de dois grupos ao mesmo tempo
+          grupo_id:
+            j.grupoIndice === null ? null : grupoIdPorIndice[j.grupoIndice],
           rodada: j.rodada,
           ordem: j.ordem,
           mandante_id: j.mandante,

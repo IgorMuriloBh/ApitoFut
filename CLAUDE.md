@@ -240,6 +240,22 @@ Estas foram validadas no protótipo e várias estão garantidas por constraint/t
   "melhor defesa" nem a "fair play"
 - **CSV do sistema abre no Excel em português**: BOM UTF-8, separador `;` e
   aspas simples em célula que começa com `=`, `+`, `-` ou `@` (fórmula)
+- **O confronto da fase de grupos tem dois modos** (RF015): `grupo`
+  (todos contra todos dentro de cada grupo, o de sempre) e `cruzado`
+  (grupo contra grupo). No cruzado o jogo **não pertence a grupo
+  nenhum** — `jogos.grupo_id` fica nulo, porque eleger um dos dois poria
+  "Grupo A" num jogo que metade das equipes disputa pelo B. A
+  classificação não se abala: `v_classificacao` tira o grupo do
+  **vínculo** da equipe (`categoria_times.grupo_id`), nunca do jogo
+- **No cruzado, todo grupo precisa enfrentar algum outro.** Grupo fora
+  dos cruzamentos é grupo cujas equipes não têm jogo — e isso não
+  aparece ao gerar: a tabela sai, parece completa, e o buraco só é
+  descoberto quando as equipes chegam ao campo. A recusa nomeia o grupo,
+  e acontece **antes** de a tabela existente ser apagada
+- **Cruzamento que compartilha grupo entra em fila, não em paralelo.**
+  Com três grupos (A×B e C×A) o A jogaria duas vezes na mesma rodada; a
+  montagem começa cada cruzamento na primeira rodada em que os dois
+  grupos estão livres. Pares disjuntos continuam correndo juntos
 - **A ordem das fases decide o chaveamento**: `trg_avanca_mata_mata` usa
   `fases.ordem` para saber onde o vencedor entra. E `uq_fase_ordem` não é
   DEFERRABLE — reordenar exige passar por uma faixa temporária antes de

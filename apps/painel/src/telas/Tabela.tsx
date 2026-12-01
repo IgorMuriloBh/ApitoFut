@@ -145,6 +145,11 @@ export function Tabela({
       {gerando && (
         <FormularioDeGeracao
           categoriaId={categoriaId}
+          numGrupos={
+            categoriaAtual?.formato === 'pontos_mata'
+              ? 1
+              : Math.max(1, categoriaAtual?.numGrupos ?? 1)
+          }
           temJogos={(jogos?.length ?? 0) > 0}
           dataDaCompeticao={competicao.dataInicio}
           aoFechar={() => setGerando(false)}
@@ -646,18 +651,40 @@ function LinhaDeJogo({
 
 function FormularioDeGeracao({
   categoriaId,
+  numGrupos,
   temJogos,
   dataDaCompeticao,
   aoFechar,
   aoGerar,
 }: {
   categoriaId: string;
+  numGrupos: number;
   temJogos: boolean;
   dataDaCompeticao: string;
   aoFechar: () => void;
   aoGerar: () => void;
 }) {
   const [modo, setModo] = useState<'simples' | 'completa'>('completa');
+  const [confronto, setConfronto] = useState<'grupo' | 'cruzado'>('grupo');
+  const [cruzamentos, setCruzamentos] = useState<[number, number][]>(() =>
+    cruzamentosPadrao(numGrupos),
+  );
+
+  /*
+   * Emparelhamento incompleto não vira requisição.
+   *
+   * A API recusa do mesmo jeito — e é ela quem decide —, mas oferecer o
+   * botão para depois voltar com erro é pior do que não oferecer: com
+   * tabela existente, o caminho do erro passa pelo "substituir", e o
+   * organizador lê "substituirá toda a tabela" quando o problema era
+   * outro.
+   */
+  const grupoSemJogo =
+    numGrupos > 1 &&
+    confronto === 'cruzado' &&
+    (!cruzamentos.length ||
+      cruzamentos.some(([a, b]) => a === b) ||
+      new Set(cruzamentos.flat()).size < numGrupos);
   const [dataInicio, setDataInicio] = useState(dataDaCompeticao);
   const [intervaloDias, setIntervaloDias] = useState(7);
   const [primeiroHorario, setPrimeiroHorario] = useState('09:00');
@@ -672,6 +699,10 @@ function FormularioDeGeracao({
     try {
       await api.gerarTabela(categoriaId, {
         simples: modo === 'simples',
+        ...(numGrupos > 1 && {
+          confronto,
+          ...(confronto === 'cruzado' && { cruzamentos }),
+        }),
         ...(modo === 'completa' && {
           dataInicio,
           intervaloDias,
@@ -705,6 +736,45 @@ function FormularioDeGeracao({
         {erro && (
           <div className="mb-4">
             <Alerta tom={precisaConfirmar ? 'aviso' : 'erro'}>{erro}</Alerta>
+          </div>
+        )}
+
+        {numGrupos > 1 && (
+          <div className="mb-5">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">
+              Confrontos da fase de grupos
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Botao
+                variante={confronto === 'grupo' ? 'primario' : 'neutro'}
+                onClick={() => setConfronto('grupo')}
+              >
+                Dentro do grupo
+              </Botao>
+              <Botao
+                variante={confronto === 'cruzado' ? 'primario' : 'neutro'}
+                onClick={() => setConfronto('cruzado')}
+              >
+                Grupo contra grupo
+              </Botao>
+            </div>
+
+            <p className="mt-2 text-xs text-slate-500">
+              {confronto === 'grupo'
+                ? `Cada um dos ${numGrupos} grupos joga todos contra todos entre si.`
+                : 'Cada equipe enfrenta as do grupo adversário — e não as do próprio grupo. A classificação continua separada por grupo.'}
+            </p>
+
+            {/* Com dois grupos a resposta é única (A × B) e perguntar
+                seria dar trabalho sem dar escolha. De três em diante o
+                emparelhamento é decisão do organizador. */}
+            {confronto === 'cruzado' && numGrupos > 2 && (
+              <EditorDeCruzamentos
+                numGrupos={numGrupos}
+                cruzamentos={cruzamentos}
+                aoMudar={setCruzamentos}
+              />
+            )}
           </div>
         )}
 
@@ -776,7 +846,7 @@ function FormularioDeGeracao({
         <Botao
           variante={precisaConfirmar ? 'perigo' : 'primario'}
           onClick={() => gerar(precisaConfirmar)}
-          disabled={enviando}
+          disabled={enviando || grupoSemJogo}
         >
           {enviando
             ? 'Gerando…'
@@ -786,5 +856,106 @@ function FormularioDeGeracao({
         </Botao>
       </footer>
     </Cartao>
+  );
+}
+
+/** A × B, C × D… — o mesmo padrão que a API aplica quando nada é dito. */
+function cruzamentosPadrao(numGrupos: number): [number, number][] {
+  const pares: [number, number][] = [];
+  for (let g = 0; g + 1 < numGrupos; g += 2) pares.push([g, g + 1]);
+  // número ímpar: o que sobra volta ao primeiro, senão fica sem jogo
+  if (numGrupos % 2 === 1 && numGrupos > 1) pares.push([numGrupos - 1, 0]);
+  return pares;
+}
+
+const letraDoGrupo = (i: number) => String.fromCharCode(65 + i);
+
+/**
+ * Quem enfrenta quem, com três grupos ou mais.
+ *
+ * O aviso de grupo sem jogo fica aqui em cima, e não só na resposta da
+ * API: um grupo de fora significa equipes que chegam ao campo sem
+ * partida marcada, e descobrir isso depois de gerar é tarde. A API
+ * recusa do mesmo jeito — esta é a primeira barreira, não a única.
+ */
+function EditorDeCruzamentos({
+  numGrupos,
+  cruzamentos,
+  aoMudar,
+}: {
+  numGrupos: number;
+  cruzamentos: [number, number][];
+  aoMudar: (c: [number, number][]) => void;
+}) {
+  const indices = Array.from({ length: numGrupos }, (_, i) => i);
+  const dentro = new Set(cruzamentos.flat());
+  const deFora = indices.filter((g) => !dentro.has(g));
+
+  const trocar = (linha: number, lado: 0 | 1, valor: number) => {
+    const copia = cruzamentos.map((p) => [...p] as [number, number]);
+    copia[linha][lado] = valor;
+    aoMudar(copia);
+  };
+
+  return (
+    <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+      <p className="text-xs font-medium text-slate-600">Quem enfrenta quem</p>
+
+      {cruzamentos.map((par, i) => (
+        <div key={i} className="flex flex-wrap items-center gap-2">
+          <select
+            className={`${classeEntrada} !w-32`}
+            value={par[0]}
+            onChange={(e) => trocar(i, 0, +e.target.value)}
+          >
+            {indices.map((g) => (
+              <option key={g} value={g}>
+                Grupo {letraDoGrupo(g)}
+              </option>
+            ))}
+          </select>
+          <span className="text-slate-400">×</span>
+          <select
+            className={`${classeEntrada} !w-32`}
+            value={par[1]}
+            onChange={(e) => trocar(i, 1, +e.target.value)}
+          >
+            {indices.map((g) => (
+              <option key={g} value={g}>
+                Grupo {letraDoGrupo(g)}
+              </option>
+            ))}
+          </select>
+          {par[0] === par[1] && (
+            <span className="text-xs text-red-600">
+              um grupo não enfrenta a si mesmo
+            </span>
+          )}
+          <button
+            type="button"
+            className="text-xs text-slate-500 hover:text-red-600"
+            onClick={() => aoMudar(cruzamentos.filter((_, j) => j !== i))}
+          >
+            remover
+          </button>
+        </div>
+      ))}
+
+      <button
+        type="button"
+        className="text-xs font-medium text-sky-700 hover:underline"
+        onClick={() => aoMudar([...cruzamentos, [0, Math.min(1, numGrupos - 1)]])}
+      >
+        + adicionar cruzamento
+      </button>
+
+      {deFora.length > 0 && (
+        <p className="text-xs text-red-600">
+          {deFora.length === 1 ? 'O grupo' : 'Os grupos'}{' '}
+          <b>{deFora.map(letraDoGrupo).join(', ')}</b> {deFora.length === 1 ? 'ficaria' : 'ficariam'}{' '}
+          sem jogo nenhum.
+        </p>
+      )}
+    </div>
   );
 }

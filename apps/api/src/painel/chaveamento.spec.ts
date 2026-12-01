@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import {
+  cruzamentosPadrao,
   distribuirEmGrupos,
+  montarConfrontoCruzado,
   montarFaseDeGrupos,
   montarMataMata,
   paresPrimeiraFase,
@@ -160,5 +162,145 @@ describe('chaveamento do mata-mata', () => {
   test('a estreia usa os rótulos de classificação, não "vencedor de"', () => {
     const jogos = montarMataMata('semi', 2);
     assert.match(jogos[0].mandanteRotulo, /Grupo/);
+  });
+});
+
+describe('confronto cruzado — grupo contra grupo', () => {
+  const g = (prefixo: string, n: number) =>
+    Array.from({ length: n }, (_, i) => `${prefixo}${i + 1}`);
+
+  /** Ninguém pode aparecer duas vezes na mesma rodada. */
+  const semRepetirNaRodada = (jogos: ReturnType<typeof montarConfrontoCruzado>) => {
+    const porRodada = new Map<number, string[]>();
+    for (const j of jogos) {
+      const lista = porRodada.get(j.rodada) ?? [];
+      lista.push(j.mandante, j.visitante);
+      porRodada.set(j.rodada, lista);
+    }
+    for (const [rodada, nomes] of porRodada) {
+      assert.equal(
+        new Set(nomes).size,
+        nomes.length,
+        `equipe repetida na rodada ${rodada}: ${nomes.join(', ')}`,
+      );
+    }
+  };
+
+  test('4 × 4: todos de A contra todos de B, em 4 rodadas', () => {
+    const jogos = montarConfrontoCruzado([g('a', 4), g('b', 4)], [[0, 1]], false);
+
+    assert.equal(jogos.length, 16, '4 × 4 = 16 confrontos');
+    assert.equal(new Set(jogos.map((j) => j.rodada)).size, 4);
+
+    const confrontos = jogos.map((j) => [j.mandante, j.visitante].sort().join('×'));
+    assert.equal(new Set(confrontos).size, 16, 'nenhum confronto se repete');
+    semRepetirNaRodada(jogos);
+  });
+
+  test('nenhuma equipe enfrenta alguém do próprio grupo', () => {
+    const jogos = montarConfrontoCruzado([g('a', 4), g('b', 4)], [[0, 1]], false);
+    for (const j of jogos) {
+      assert.notEqual(
+        j.mandante[0],
+        j.visitante[0],
+        `${j.mandante} × ${j.visitante} é confronto interno`,
+      );
+    }
+  });
+
+  test('grupos de tamanhos diferentes: as sobras viram folga, não erro', () => {
+    const jogos = montarConfrontoCruzado([g('a', 3), g('b', 5)], [[0, 1]], false);
+    assert.equal(jogos.length, 15, '3 × 5 = 15 confrontos');
+    assert.equal(new Set(jogos.map((j) => j.rodada)).size, 5);
+    semRepetirNaRodada(jogos);
+  });
+
+  test('o mando alterna — ninguém joga tudo em casa', () => {
+    const jogos = montarConfrontoCruzado([g('a', 4), g('b', 4)], [[0, 1]], false);
+    const emCasa = jogos.filter((j) => j.mandante.startsWith('a')).length;
+    assert.equal(emCasa, 8, 'metade dos jogos com o grupo A mandante');
+  });
+
+  test('turno e returno dobra os jogos e inverte o mando', () => {
+    const jogos = montarConfrontoCruzado([g('a', 3), g('b', 3)], [[0, 1]], true);
+    assert.equal(jogos.length, 18, '3 × 3 × 2');
+    const pares = jogos.map((j) => `${j.mandante}>${j.visitante}`);
+    assert.equal(new Set(pares).size, 18, 'ida e volta são jogos distintos');
+    semRepetirNaRodada(jogos);
+  });
+
+  test('o jogo cruzado não pertence a grupo nenhum', () => {
+    const jogos = montarConfrontoCruzado([g('a', 2), g('b', 2)], [[0, 1]], false);
+    assert.ok(jogos.every((j) => j.grupoIndice === null && j.grupo === null));
+  });
+
+  test('dois cruzamentos disjuntos correm em paralelo', () => {
+    // A×B e C×D não compartilham equipe: não há razão para esperar
+    const jogos = montarConfrontoCruzado(
+      [g('a', 3), g('b', 3), g('c', 3), g('d', 3)],
+      [
+        [0, 1],
+        [2, 3],
+      ],
+      false,
+    );
+    assert.equal(jogos.length, 18);
+    assert.equal(new Set(jogos.map((j) => j.rodada)).size, 3, 'três rodadas, não seis');
+    semRepetirNaRodada(jogos);
+  });
+
+  test('cruzamentos que compartilham um grupo entram em fila', () => {
+    // com três grupos não há emparelhamento disjunto: A joga nos dois
+    // cruzamentos, e em paralelo jogaria duas vezes no mesmo dia
+    const jogos = montarConfrontoCruzado(
+      [g('a', 2), g('b', 2), g('c', 2)],
+      [
+        [0, 1],
+        [0, 2],
+      ],
+      false,
+    );
+    assert.equal(jogos.length, 8);
+    assert.equal(new Set(jogos.map((j) => j.rodada)).size, 4);
+    semRepetirNaRodada(jogos);
+  });
+
+  test('grupo vazio não derruba a geração', () => {
+    const jogos = montarConfrontoCruzado([g('a', 3), []], [[0, 1]], false);
+    assert.equal(jogos.length, 0);
+  });
+
+  test('as rodadas saem numeradas na ordem em que serão jogadas', () => {
+    const jogos = montarConfrontoCruzado(
+      [g('a', 2), g('b', 2), g('c', 2)],
+      [
+        [0, 1],
+        [0, 2],
+      ],
+      false,
+    );
+    const rodadas = jogos.map((j) => j.rodada);
+    assert.deepEqual(rodadas, [...rodadas].sort((x, y) => x - y));
+    assert.equal(Math.min(...rodadas), 1, 'a primeira rodada é a 1, não a 0');
+  });
+});
+
+describe('emparelhamento padrão dos grupos', () => {
+  test('número par: A×B, C×D', () => {
+    assert.deepEqual(cruzamentosPadrao(4), [
+      [0, 1],
+      [2, 3],
+    ]);
+  });
+
+  test('número ímpar: o que sobra volta ao primeiro, para não ficar sem jogo', () => {
+    assert.deepEqual(cruzamentosPadrao(3), [
+      [0, 1],
+      [2, 0],
+    ]);
+  });
+
+  test('um grupo só não tem cruzamento', () => {
+    assert.deepEqual(cruzamentosPadrao(1), []);
   });
 });

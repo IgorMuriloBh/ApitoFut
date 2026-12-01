@@ -213,7 +213,14 @@ export interface CompeticaoDoPainel {
   cor: string;
   dominioPersonalizado: string | null;
   logoUrl: string | null;
-  categorias: { id: string; nome: string }[];
+  categorias: {
+    id: string;
+    nome: string;
+    /** `pontos_corridos`, `grupos`, `pontos_mata`… */
+    formato: string;
+    /** Quantos grupos a categoria terá ao gerar a tabela. */
+    numGrupos: number;
+  }[];
   totais: { equipes: number; jogos: number; atletas: number };
 }
 

@@ -131,7 +131,13 @@ export class PainelController {
       const lista = await tx.competicoes.findMany({
         orderBy: { criado_em: 'desc' },
         include: {
-          categorias: { select: { id: true, nome: true }, orderBy: { ordem: 'asc' } },
+          categorias: {
+            // `formato` e `num_grupos` vão junto porque a tela da tabela
+            // precisa saber a FORMA da categoria antes de gerar — é o que
+            // decide se ela pergunta o tipo de confronto (RF015)
+            select: { id: true, nome: true, formato: true, num_grupos: true },
+            orderBy: { ordem: 'asc' },
+          },
           // contagens que o painel do protótipo mostra nos cartões
           _count: { select: { times: true } },
         },
@@ -179,7 +185,12 @@ export class PainelController {
           cor: c.cor_primaria,
           dominioPersonalizado: c.dominio_personalizado,
           logoUrl: urlPublica(c.logo_url),
-          categorias: c.categorias,
+          categorias: c.categorias.map((k) => ({
+            id: k.id,
+            nome: k.nome,
+            formato: k.formato,
+            numGrupos: k.num_grupos,
+          })),
           totais: {
             equipes: c._count.times,
             jogos: somaPorCompeticao(jogos, ids),

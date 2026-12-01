@@ -264,10 +264,36 @@ ETAPAS = [
              "Abre um diálogo com duas opções: <b>Com programação</b> (o sistema "
              "distribui datas e horários sozinho, a partir da data que você informar) "
              "e <b>Somente confrontos</b> (você programa depois, jogo a jogo)."),
-            ("Escolha uma das duas e confirme.",
+            ("Antes de confirmar, repare em <b>Confrontos da fase de grupos</b>: "
+             "como a Sub-13 tem dois grupos, o sistema pergunta se o jogo é "
+             "<b>dentro do grupo</b> ou <b>grupo contra grupo</b>.",
+             "Com dois grupos ele não pergunta <i>quem</i> enfrenta <i>quem</i> — "
+             "A × B é a única resposta possível. A explicação embaixo dos botões "
+             "muda conforme a escolha."),
+            ("Deixe em <b>Dentro do grupo</b>, escolha um dos dois modos de "
+             "programação e confirme.",
              "Os confrontos da fase de grupos aparecem organizados por rodada — e os "
              "jogos do mata-mata aparecem com o <b>rótulo da vaga</b> (“1º Grupo A”, "
              "“Vencedor Semifinal 1”), ainda sem equipe."),
+            ("Gere a tabela de novo, agora marcando <b>Grupo contra grupo</b> "
+             "(confirme a substituição).",
+             "Toda equipe do grupo A enfrenta todas as do B, e <b>nenhuma</b> joga "
+             "contra alguém do próprio grupo. Nenhuma equipe aparece duas vezes na "
+             "mesma rodada. O jogo cruzado não mostra “Grupo A” nem “Grupo B” no "
+             "cabeçalho — ele é dos dois."),
+            ("Abra a <b>Classificação</b> da Sub-13.",
+             "Continua <b>separada por grupo</b>, com as equipes de cada um na sua "
+             "tabela. O que define o grupo da equipe é a inscrição dela, não o jogo."),
+            ("Em <b>Categorias</b>, crie uma categoria de teste com <b>3 grupos</b>, "
+             "vincule 6 equipes a ela e abra <b>Gerar tabela → Grupo contra "
+             "grupo</b>.",
+             "Com três grupos aparece o quadro <b>Quem enfrenta quem</b>, já "
+             "preenchido com A × B e C × A — porque todo grupo precisa enfrentar "
+             "algum outro."),
+            ("Clique em <b>remover</b> no cruzamento C × A.",
+             "Aparece em vermelho <b>“O grupo C ficaria sem jogo nenhum”</b> e o "
+             "botão <b>Gerar tabela</b> fica desabilitado. Grupo de fora é grupo "
+             "cujas equipes chegariam ao campo sem partida marcada."),
             ("Tente <b>mudar o formato ou o número de equipes</b> da categoria agora, "
              "em Categorias.",
              "<b>Recusado</b>, porque a tabela já existe. Mudar deixaria a tabela "

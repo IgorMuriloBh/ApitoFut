@@ -353,13 +353,16 @@ export const TOPICOS: TopicoDoManual[] = [
     corpo: [
       'Com as equipes inscritas, gere a tabela em Tabela de jogos. O sistema monta o turno (e o returno, se configurado) e distribui as rodadas.',
       'Em formato com grupos, as equipes são distribuídas e o mata-mata vem depois, conforme as fases definidas.',
+      'Com dois grupos ou mais, o sistema pergunta **como são os confrontos**. "Dentro do grupo" é o clássico: cada grupo joga todos contra todos entre si. "Grupo contra grupo" é o cruzado — cada equipe enfrenta as do grupo adversário e nenhuma do próprio grupo, que é como funciona quando os grupos são divisão de horário ou de ginásio.',
+      'No cruzado com três grupos ou mais, você escolhe quem enfrenta quem. Todo grupo precisa aparecer em algum cruzamento: um grupo de fora seria um grupo sem jogo nenhum, e o sistema recusa gerar nessa situação.',
+      'Nos dois modos a classificação continua separada por grupo — cada equipe soma na tabela do grupo dela.',
       'A ordem das fases decide o chaveamento: é por ela que o vencedor sabe para onde subir.',
       'Os jogos do mata-mata nascem com o rótulo da vaga. Quem os preenche é "Definir classificados", depois que a fase de grupos acabar.',
       'Encolher um mata-mata corta só jogo ainda não disputado. Remover fase que já tem resultado exige confirmação explícita.',
       'Se a categoria cobra inscrição, a tabela só é gerada depois que ninguém estiver pendente. A recusa diz quais equipes faltam: confirme o pagamento ou libere em Inscrições.',
     ],
     palavras:
-      'gerar tabela jogos confrontos rodadas turno returno chaveamento fases mata mata grupos sortear nao gera tabela equipe pendente inscricao pendente trava',
+      'gerar tabela jogos confrontos rodadas turno returno chaveamento fases mata mata grupos sortear nao gera tabela equipe pendente inscricao pendente trava grupo contra grupo confronto cruzado dentro do grupo quem enfrenta quem cruzamento entre grupos a contra b',
     onde: ['painel'],
     destino: { painel: { tela: 'competicao', secao: 'tabela' } },
     acao: 'Ir para Tabela de jogos',
