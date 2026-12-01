@@ -72,6 +72,7 @@ instanciação do Nest deixa a suíte inteira muda. São tropeços já conhecido
 - `db/31-lote-de-ficha.sql` — o lote de ficha aponta para um produto
 - `db/32-inscricao-paga.sql` — inscrição cobrada da equipe; `pedidos` ganha a âncora de categoria (RF035)
 - `db/33-rearranjo-de-confrontos.sql` — permissão, por categoria, de mexer em confronto sorteado (RF015)
+- `db/34-cardapios.sql` — cardápio: recorte do catálogo com preço próprio (RF035)
 
 ## Banco de dados
 
@@ -522,6 +523,30 @@ do código — é o único lugar que resiste a duas requisições simultâneas:
   entrada responde "pode entrar?"; quem está no bar, "o que eu
   entrego?". Deixar o portão queimar uma ficha é o cliente perder a
   cerveja para entrar num evento em que já estava
+- **O cardápio é um MOLDE, não uma venda** (migration 34). Ele agrupa
+  produtos do catálogo e pode redefinir o preço de cada um; quem vende
+  continua sendo o LOTE. É por isso que nada do que vem depois da venda
+  — estoque, balcão, relatório, e-mail — precisou mudar
+- **Preço do item do cardápio nulo = siga o catálogo.** A mesma cerveja
+  custa R$ 8 na cantina e R$ 12 na final; quem não quer dois preços não
+  mantém dois números em sincronia. `fn_itens_do_cardapio` devolve o
+  preço **já resolvido** — não há como alguém esquecer o COALESCE e
+  cobrar errado
+- **Evento sem cardápio não fica sem nada para vender.** A resolução é
+  em cascata, dentro de `fn_itens_do_cardapio`: o cardápio escolhido →
+  o `padrao` da organização → o catálogo ativo inteiro. O último degrau
+  é o que mantém o comportamento de quem nunca abrir a tela de cardápios
+- **Um cardápio padrão por organização** (`uq_cardapio_padrao`), e
+  marcar um novo **desmarca** o anterior. O índice é a garantia; o
+  desmarcar é a cortesia, senão o organizador leva erro de banco por ter
+  marcado uma caixa
+- **Item de cardápio só aceita produto da MESMA organização** —
+  `fn_valida_item_do_cardapio`. O RLS não fecha essa porta: a conferência
+  de chave estrangeira roda com os privilégios do dono da tabela e
+  enxerga a base inteira. Mesma porta lateral que `fn_valida_lote_do_pedido`
+- **Tirar o produto do catálogo tira do cardápio** (CASCADE), mas **não**
+  apaga a venda: `lotes.produto_id` é SET NULL e o lote guarda nome e
+  preço próprios. O cardápio é o presente; o lote vendido é o passado
 - **O catálogo de produtos é da ORGANIZAÇÃO, não do evento.** A mesma
   cerveja aparece no festival de julho e na final de novembro; amarrar
   ao evento obrigaria a redigitar o cardápio a cada edição. O grupo é
@@ -672,7 +697,9 @@ apps/api/          NestJS — a única app existente hoje
                      renderiza SVG) — leva o código e o link
     clientes.service.ts  a base de clientes; CONSULTA sobre pedidos,
                      não uma tabela nova
-    produtos.service.ts  o cardápio da conta (ficha de consumo)
+    produtos.service.ts  o CATÁLOGO da conta (ficha de consumo)
+    cardapios.service.ts o cardápio: recorte do catálogo com preço próprio;
+                     a cascata cardápio → padrão → catálogo mora no banco
     dia-do-evento.ts que dia é hoje NO FUSO DO EVENTO — o servidor é UTC
     portaria.service.ts  a leitura do portão; responde sempre o mesmo formato
     balcao.service.ts    a leitura do balcão; responde O QUE entregar
@@ -695,7 +722,8 @@ apps/painel/       React 19 + Vite 8 + Tailwind 4 — SPA do organizador
                      Categorias · AoVivo · BaseDeAtletas · RankingGeral ·
                      ConfigurarFases (modal da tabela de jogos) ·
                      Inscricoes (RF035 — cobrança da equipe, por categoria) ·
-                     Eventos/Evento, Portao, Clientes e Produtos (RF035) —
+                     Eventos/Evento, Portao, Clientes, Produtos e Cardapios
+                     (RF035) —
                      telas da CONTA, fora do menu da competição
 apps/portal/       Next.js 16 (App Router) — portal público SSR
   lib/api.ts         cliente dos endpoints públicos (o portal nunca autentica)

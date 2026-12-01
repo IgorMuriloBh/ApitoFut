@@ -1216,6 +1216,60 @@ o pedido já existe no mesmo lugar. Também não há e-mail de cobrança de
 inscrição: `fn_pedido_para_email` é do ingresso e tem `JOIN eventos`,
 então pedido de inscrição simplesmente não produz e-mail (sem erro).
 
+### Cardápio: o catálogo agrupado e com preço próprio (migration 34)
+
+A migration 30 criou o CATÁLOGO — tudo que a organização vende, alguma
+vez, em algum evento. Isso resolveu o cadastro e não resolveu a montagem:
+para vender no evento, o organizador ainda criava um lote de ficha por
+produto, à mão, toda vez. Num bar de dez itens são dez formulários por
+evento, com o preço redigitado em cada um.
+
+**O cardápio é um molde.** Um conjunto nomeado de produtos do catálogo —
+"Bar da final", "Cantina do sub-11" —, com preço próprio quando for o
+caso. Ele não vende nada sozinho: quem vende continua sendo o lote, e é
+por isso que nada do que existe depois da venda (estoque, balcão,
+relatório, e-mail) precisou mudar. A migration 35 é que vai aplicá-lo a
+um evento, virando os lotes de ficha daquela edição.
+
+**O preço do item nasce nulo, e nulo significa "siga o catálogo".** A
+mesma cerveja custa R$ 8 na cantina e R$ 12 na final; não é produto
+diferente, é preço de ocasião. Quem não quer dois preços não precisa
+manter dois números em sincronia. E `fn_itens_do_cardapio` devolve o
+preço **já resolvido** — quem chama não precisa saber que existe um
+preço sobrepondo outro, então não há como alguém esquecer o COALESCE e
+cobrar errado.
+
+**A cascata é a resposta ao pedido "evento sem cardápio não fica sem
+nada para vender":**
+
+1. o cardápio que o evento escolheu;
+2. senão, o cardápio `padrao` da organização;
+3. senão, o catálogo ativo inteiro.
+
+O terceiro degrau é o que mantém o comportamento de quem nunca abrir
+esta tela. A função devolve de onde veio (`cardapio` / `padrao` /
+`catalogo`), e a tela diz isso: sem essa informação o organizador não
+entende por que apareceu o que apareceu.
+
+**Duas travas no banco, e uma delas o RLS não cobriria.**
+`uq_cardapio_padrao` garante um padrão por organização — a API desmarca
+o anterior antes de marcar o novo, porque o índice sozinho entregaria um
+erro de banco a quem apenas marcou uma caixa. E
+`fn_valida_item_do_cardapio` recusa produto de outra conta: a
+conferência de chave estrangeira roda com os privilégios do dono da
+tabela e enxerga a base inteira, então um `produto_id` alheio passaria
+pela FK sem a política ser consultada. É a mesma porta lateral que
+`fn_valida_lote_do_pedido` fecha nos ingressos.
+
+**Os itens são gravados de uma vez**, apagando e regravando na mesma
+transação. A tela edita a lista inteira; mandar item a item daria
+estados intermediários visíveis para quem estivesse montando um evento
+ao mesmo tempo.
+
+Na tela, o **preço do catálogo fica sempre à vista** ao lado do campo.
+Sem ele, quem deixa o campo vazio não sabe por quanto vai vender, e quem
+preenche não sabe de quanto está mudando.
+
 ### O que falta (fases seguintes)
 
 | fase | o que entra | depende de |

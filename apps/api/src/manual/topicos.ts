@@ -723,6 +723,23 @@ export const TOPICOS: TopicoDoManual[] = [
   },
 
   {
+    id: 'cardapios',
+    titulo: 'Cardápios',
+    resumo: 'Recortes do catálogo, prontos para usar no evento.',
+    corpo: [
+      'Em **Produtos** você cadastra tudo que a conta vende, alguma vez. Em **Cardápios** você monta recortes desse catálogo: "Bar da final", "Cantina do sub-11".',
+      'O cardápio pode **redefinir o preço** de um produto. Deixe o campo em branco para seguir o preço do catálogo; preencha só quando o item custar outra coisa naquele cardápio. O preço do catálogo aparece ao lado, sempre.',
+      'Um cardápio pode ser o **padrão da conta**: é o que os eventos usam quando não escolhem nenhum. Marcar um novo padrão desmarca o anterior — só existe um por conta.',
+      'Se a conta não tiver cardápio nenhum, os eventos vendem o **catálogo inteiro**. Ninguém fica sem nada para vender por não ter aberto esta tela.',
+      'Tirar um produto do catálogo tira ele dos cardápios. As vendas já feitas não se mexem: o que foi vendido guarda nome e preço próprios.',
+    ],
+    palavras:
+      'cardapio cardapios menu do bar lista de produtos do evento recorte do catalogo preco diferente por evento preco do cardapio padrao da conta bar da final cantina',
+    onde: ['painel'],
+    destino: { painel: { tela: 'cardapios' } },
+    acao: 'Ir para Cardápios',
+  },
+  {
     id: 'ficha-consumo',
     titulo: 'Vender ficha e entregar no balcão',
     resumo: 'O cliente compra a cerveja antes e retira com o QR.',

@@ -5,6 +5,8 @@ import { EventosPublicoController } from './eventos-publico.controller';
 import { EventosService } from './eventos.service';
 import { ClientesService } from './clientes.service';
 import { EmailService } from './email';
+import { CardapiosService } from './cardapios.service';
+import { CardapiosController } from './cardapios.controller';
 import { ProdutosService } from './produtos.service';
 import { ProdutosController } from './produtos.controller';
 import { BalcaoService } from './balcao.service';
@@ -24,6 +26,7 @@ import { PortariaService } from './portaria.service';
     CheckoutController,
     WebhookController,
     ProdutosController,
+    CardapiosController,
     BalcaoController,
   ],
   providers: [
@@ -34,6 +37,7 @@ import { PortariaService } from './portaria.service';
     ClientesService,
     EmailService,
     ProdutosService,
+    CardapiosService,
     BalcaoService,
   ],
 })

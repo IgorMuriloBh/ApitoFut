@@ -695,6 +695,18 @@ ETAPAS = [
              "<b>JÁ FOI ENTREGUE</b>, com a hora. Cada ficha vale uma "
              "entrega e acabou — diferente do ingresso, que entra uma vez "
              "por dia."),
+            ("Vá em <b>Ficha e consumo → Cardápios</b> e crie um cardápio "
+             "chamado “Bar da final”, marcando-o como <b>padrão da conta</b>.",
+             "Ele abre já com o catálogo todo listado por grupo, cada item "
+             "com o preço do catálogo à direita."),
+            ("Marque dois ou três produtos e, num deles, digite um preço "
+             "diferente (ex.: a cerveja por 12,00). Salve.",
+             "Os marcados entram no cardápio. Quem ficou em branco <b>segue o "
+             "catálogo</b> — o preço não é copiado, é seguido: mudar no "
+             "catálogo muda no cardápio."),
+            ("Crie um segundo cardápio e marque <b>ele</b> como padrão.",
+             "O primeiro deixa de ser padrão sozinho. Só existe um padrão por "
+             "conta."),
             ("Tente ler a ficha no <b>Portão</b>, e o ingresso no "
              "<b>Balcão</b>.",
              "Cada tela recusa o código da outra e diz para onde ir. É o "

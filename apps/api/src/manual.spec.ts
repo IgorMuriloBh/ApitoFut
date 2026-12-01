@@ -17,7 +17,7 @@ import { TOPICOS } from './manual/topicos';
 
 /** Telas e seções que o painel realmente tem (App.tsx e Competicao.tsx). */
 const TELAS = new Set(['painel', 'wizard', 'base', 'ranking', 'ajuda',
-  'equipe', 'eventos', 'portao', 'clientes', 'produtos', 'balcao',
+  'equipe', 'eventos', 'portao', 'clientes', 'produtos', 'cardapios', 'balcao',
   'competicao',
   'admin:plataforma', 'admin:usuarios', 'admin:competicoes']);
 const SECOES = new Set(['visao', 'categorias', 'equipes', 'atletas', 'tabela',

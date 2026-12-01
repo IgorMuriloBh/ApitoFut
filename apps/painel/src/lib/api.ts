@@ -594,6 +594,48 @@ export interface FaseParaSalvar {
   numJogos?: number;
 }
 
+// ------------------------------------------------- cardápios (RF035)
+
+export interface CardapioDaLista {
+  id: string;
+  nome: string;
+  descricao: string | null;
+  padrao: boolean;
+  ativo: boolean;
+  itens: number;
+}
+
+export interface ItemDoCardapio {
+  produtoId: string;
+  grupo: string;
+  nome: string;
+  imagemUrl: string | null;
+  /** O preço do catálogo — a referência ao lado do redefinido. */
+  precoDoCatalogo: number;
+  /** Nulo quando o cardápio não redefine. */
+  precoCentavos: number | null;
+  /** O que de fato será cobrado. */
+  precoEfetivo: number;
+  ordem: number;
+  ativo: boolean;
+}
+
+export interface CardapioCompleto {
+  id: string;
+  nome: string;
+  descricao: string | null;
+  padrao: boolean;
+  ativo: boolean;
+  itens: ItemDoCardapio[];
+  catalogo: {
+    id: string;
+    grupo: string;
+    nome: string;
+    precoCentavos: number;
+    imagemUrl: string | null;
+  }[];
+}
+
 // ------------------------------------------------- inscrição paga (RF035)
 
 export interface EquipeDaInscricao {
@@ -1543,6 +1585,35 @@ export const api = {
     ),
 
   // ------------------------------------------- inscrição paga (RF035)
+
+  // ------------------------------------------------- cardápios (RF035)
+
+  cardapios: () => requisitar<CardapioDaLista[]>('/painel/cardapios'),
+
+  cardapio: (id: string) =>
+    requisitar<CardapioCompleto>(`/painel/cardapios/${id}`),
+
+  salvarCardapio: (dados: Record<string, unknown>) =>
+    requisitar<{ id: string; nome: string; padrao: boolean }>(
+      '/painel/cardapios',
+      { metodo: 'POST', corpo: dados },
+    ),
+
+  salvarItensDoCardapio: (
+    id: string,
+    itens: {
+      produtoId: string;
+      precoCentavos?: number | null;
+      ordem?: number;
+    }[],
+  ) =>
+    requisitar<{ itens: number }>(`/painel/cardapios/${id}/itens`, {
+      metodo: 'PUT',
+      corpo: { itens },
+    }),
+
+  removerCardapio: (id: string) =>
+    requisitar(`/painel/cardapios/${id}`, { metodo: 'DELETE' }),
 
   inscricao: (categoriaId: string) =>
     requisitar<InscricaoDaCategoria>(

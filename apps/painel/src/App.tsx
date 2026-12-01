@@ -20,6 +20,7 @@ import { Eventos } from './telas/Eventos';
 import { Portao } from './telas/Portao';
 import { Clientes } from './telas/Clientes';
 import { Produtos } from './telas/Produtos';
+import { Cardapios } from './telas/Cardapios';
 import { Balcao } from './telas/Balcao';
 import { podeEscrever } from './lib/permissoes';
 import { TrocarSenha } from './telas/TrocarSenha';
@@ -36,6 +37,7 @@ type Tela =
   | { nome: 'portao' }
   | { nome: 'clientes' }
   | { nome: 'produtos' }
+  | { nome: 'cardapios' }
   | { nome: 'balcao' }
   | { nome: 'admin'; aba: AbaDoAdm };
 
@@ -102,7 +104,10 @@ function navGlobal(ehDono: boolean): SecaoDoMenu[] {
             titulo: 'Ficha e consumo',
             itens: [
               ...(podeEscrever('evento')
-                ? [{ chave: 'produtos', icone: '🍺', rotulo: 'Produtos' }]
+                ? [
+                    { chave: 'produtos', icone: '🍺', rotulo: 'Produtos' },
+                    { chave: 'cardapios', icone: '📋', rotulo: 'Cardápios' },
+                  ]
                 : []),
               ...(podeEscrever('balcao')
                 ? [{ chave: 'balcao', icone: '🧾', rotulo: 'Balcão' }]
@@ -304,6 +309,7 @@ export function App() {
                     | 'portao'
                     | 'clientes'
                     | 'produtos'
+                    | 'cardapios'
                     | 'balcao',
                 });
               }
@@ -349,6 +355,7 @@ export function App() {
                   | 'portao'
                   | 'clientes'
                   | 'produtos'
+                  | 'cardapios'
                   | 'balcao'
                   | 'wizard',
               });
@@ -385,6 +392,7 @@ export function App() {
                   | 'portao'
                   | 'clientes'
                   | 'produtos'
+                  | 'cardapios'
                   | 'balcao',
               });
             }
@@ -397,6 +405,7 @@ export function App() {
       {tela.nome === 'portao' && <Portao />}
       {tela.nome === 'clientes' && <Clientes />}
       {tela.nome === 'produtos' && <Produtos />}
+      {tela.nome === 'cardapios' && <Cardapios />}
       {tela.nome === 'balcao' && <Balcao />}
       {tela.nome === 'base' && <BaseDeAtletas />}
       {tela.nome === 'ranking' && <RankingGeral />}
