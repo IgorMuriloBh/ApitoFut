@@ -4,6 +4,7 @@ import { SeletorDeCidade } from '../componentes/SeletorDeCidade';
 import {
   api,
   portalUrl,
+  type AplicacaoDoCardapio,
   type DetalheDoEvento,
   type Estado,
   type LoteDoPainel,
@@ -641,6 +642,15 @@ export function Evento({
         )}
       </Cartao>
 
+      {/* ------------------------------------------ venda de produtos */}
+      {podeMexer && (
+        <VendaDeProdutos
+          evento={evento}
+          aoAplicar={carregar}
+          aoFalhar={setErro}
+        />
+      )}
+
       {/* ------------------------------------------------------- taxa */}
       {podeMexer && (
         <Cartao
@@ -1104,6 +1114,179 @@ export function Evento({
             </p>
           )}
         </Cartao>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------------------- venda de produtos (RF035) */
+
+/**
+ * Liga a ficha de consumo no evento e escolhe o cardápio.
+ *
+ * ── POR QUE A APLICAÇÃO APARECE NA TELA ──────────────────────────────
+ * Aplicar um cardápio não é só gravar um vínculo: cria, atualiza e
+ * desativa lotes de ficha. O organizador precisa ver o que aconteceu —
+ * e principalmente ver os **preservados**, que são os itens já vendidos
+ * e que por isso NÃO receberam o preço novo. Sem esse número, quem sobe
+ * a cerveja de R$ 8 para R$ 12 acha que subiu para todos.
+ *
+ * ── CARDÁPIO EM BRANCO NÃO É ERRO ────────────────────────────────────
+ * É a cascata do banco: o padrão da conta, e na falta dele o catálogo
+ * ativo inteiro. A tela diz isso com todas as letras, senão a opção
+ * "nenhum" parece desligar a venda.
+ */
+function VendaDeProdutos({
+  evento,
+  aoAplicar,
+  aoFalhar,
+}: {
+  evento: DetalheDoEvento;
+  aoAplicar: () => Promise<void>;
+  aoFalhar: (m: string) => void;
+}) {
+  const [salvando, setSalvando] = useState(false);
+  const [conta, setConta] = useState<AplicacaoDoCardapio | null>(null);
+
+  const fichas = evento.lotes.filter((l) => l.especie === 'ficha');
+
+  const gravar = async (dados: {
+    vendeProdutos?: boolean;
+    cardapioId?: string | null;
+  }) => {
+    setSalvando(true);
+    setConta(null);
+    try {
+      const r = await api.eventos.atualizar(evento.id, dados);
+      setConta(r.cardapio);
+      await aoAplicar();
+    } catch (e) {
+      aoFalhar(e instanceof Error ? e.message : 'Falha ao salvar.');
+    } finally {
+      setSalvando(false);
+    }
+  };
+
+  return (
+    <Cartao
+      titulo="🍺 Venda de produtos"
+      sub="A ficha de consumo deste evento: o que o balcão entrega."
+    >
+      <div className="p-5 space-y-4">
+        <label className="flex items-start gap-3">
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={evento.vendeProdutos}
+            disabled={salvando}
+            onChange={(e) => void gravar({ vendeProdutos: e.target.checked })}
+          />
+          <span className="text-sm">
+            <b>Vender produtos neste evento</b>
+            <span className="block text-slate-500">
+              Desligar não apaga nada: as fichas deixam de ser oferecidas na
+              página pública e de ser vendidas, e voltam quando você religar.
+            </span>
+          </span>
+        </label>
+
+        {evento.vendeProdutos && (
+          <>
+            <label className="block text-sm">
+              <span className="block mb-1 font-medium">Cardápio</span>
+              <select
+                className={`${classeEntrada} sm:max-w-80`}
+                value={evento.cardapio?.id ?? ''}
+                disabled={salvando}
+                onChange={(e) =>
+                  void gravar({ cardapioId: e.target.value || null })
+                }
+              >
+                <option value="">
+                  Usar o padrão da conta
+                </option>
+                {evento.cardapiosDaConta.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nome}
+                    {c.padrao ? ' (padrão)' : ''}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <p className="text-xs text-slate-500">
+              {evento.cardapio
+                ? `Os itens de "${evento.cardapio.nome}" viram os lotes de ficha deste evento.`
+                : 'Sem cardápio escolhido vale o padrão da conta — e, se não houver nenhum cadastrado, o catálogo de produtos inteiro.'}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <Botao
+                variante="neutro"
+                disabled={salvando}
+                onClick={async () => {
+                  setSalvando(true);
+                  setConta(null);
+                  try {
+                    setConta(await api.eventos.reaplicarCardapio(evento.id));
+                    await aoAplicar();
+                  } catch (e) {
+                    aoFalhar(
+                      e instanceof Error ? e.message : 'Falha ao aplicar.',
+                    );
+                  } finally {
+                    setSalvando(false);
+                  }
+                }}
+              >
+                {salvando ? 'Aplicando…' : '⟳ Aplicar o cardápio de novo'}
+              </Botao>
+              <span className="text-xs text-slate-500">
+                {fichas.length} ficha(s) à venda neste evento
+              </span>
+            </div>
+
+            {conta && <ContaDaAplicacao conta={conta} />}
+          </>
+        )}
+      </div>
+    </Cartao>
+  );
+}
+
+/** O que a aplicação do cardápio fez com os lotes. */
+function ContaDaAplicacao({ conta }: { conta: AplicacaoDoCardapio }) {
+  const linhas = [
+    [conta.criados, 'criado(s)'],
+    [conta.atualizados, 'com preço atualizado'],
+    [conta.desativados, 'desativado(s) — saíram do cardápio depois de vendidos'],
+    [conta.removidos, 'removido(s) — saíram do cardápio sem ter vendido'],
+  ].filter(([n]) => Number(n) > 0) as [number, string][];
+
+  if (!linhas.length && !conta.preservados) {
+    return <Alerta tom="info">O evento já estava igual ao cardápio.</Alerta>;
+  }
+
+  return (
+    <div className="space-y-2">
+      {linhas.length > 0 && (
+        <Alerta tom="info">
+          {linhas.map(([n, texto]) => (
+            <span key={texto} className="block">
+              {n} item {texto}
+            </span>
+          ))}
+        </Alerta>
+      )}
+
+      {/* o número que mais importa: preço de item já vendido não muda, e
+          quem subiu o preço precisa saber que não valeu para esses */}
+      {conta.preservados > 0 && (
+        <Alerta tom="aviso">
+          {conta.preservados} item com venda já feita <b>manteve o preço antigo</b>.
+          Quem comprou pagou aquele valor, e o relatório deste evento precisa
+          continuar dizendo isso.
+        </Alerta>
       )}
     </div>
   );

@@ -1225,9 +1225,15 @@ export const api = {
         estado: string | null;
         status: string;
         taxaModelo: string;
+        /** Liga a venda de ficha de consumo neste evento (RF035). */
+        vendeProdutos: boolean;
+        /** Nulo cai na cascata: padrão da conta, e na falta dele o catálogo. */
+        cardapioId: string | null;
       }>,
     ) =>
-      requisitar<ResumoDoEvento>(`/painel/eventos/${eventoId}`, {
+      /* a resposta traz `cardapio` quando a venda de produtos foi mexida:
+         é a conta do que a aplicação criou, atualizou e preservou */
+      requisitar<ResumoDoEvento & { cardapio: AplicacaoDoCardapio | null }>(`/painel/eventos/${eventoId}`, {
         metodo: 'PATCH',
         corpo: dados,
       }),

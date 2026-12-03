@@ -1270,6 +1270,21 @@ Na tela, o **preço do catálogo fica sempre à vista** ao lado do campo.
 Sem ele, quem deixa o campo vazio não sabe por quanto vai vender, e quem
 preenche não sabe de quanto está mudando.
 
+### A tela do vínculo evento ↔ cardápio
+
+O cartão "Venda de produtos" na tela do evento fecha o que a migration 35
+havia deixado inerte: liga a chave geral, escolhe o cardápio e mostra o
+que a aplicação fez com os lotes.
+
+O número que a tela existe para mostrar é **preservados**: os itens que
+já têm venda e por isso NÃO receberam o preço novo. Sem ele, quem sobe a
+cerveja de R$ 8 para R$ 12 sai achando que subiu para todos, e só
+descobre no relatório. Ele aparece em âmbar, separado do resto da conta.
+
+Cardápio em branco não é erro, e a tela diz isso: é a cascata do banco —
+o padrão da conta, e na falta dele o catálogo ativo inteiro. Sem a
+frase, a opção "usar o padrão da conta" pareceria desligar a venda.
+
 ### O que falta (fases seguintes)
 
 | fase | o que entra | depende de |

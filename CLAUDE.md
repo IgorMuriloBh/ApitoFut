@@ -73,6 +73,7 @@ instanciação do Nest deixa a suíte inteira muda. São tropeços já conhecido
 - `db/32-inscricao-paga.sql` — inscrição cobrada da equipe; `pedidos` ganha a âncora de categoria (RF035)
 - `db/33-rearranjo-de-confrontos.sql` — permissão, por categoria, de mexer em confronto sorteado (RF015)
 - `db/34-cardapios.sql` — cardápio: recorte do catálogo com preço próprio (RF035)
+- `db/35-cardapio-do-evento.sql` — o cardápio aplicado ao evento vira lote de ficha (RF035)
 
 ## Banco de dados
 
@@ -547,6 +548,18 @@ do código — é o único lugar que resiste a duas requisições simultâneas:
 - **Tirar o produto do catálogo tira do cardápio** (CASCADE), mas **não**
   apaga a venda: `lotes.produto_id` é SET NULL e o lote guarda nome e
   preço próprios. O cardápio é o presente; o lote vendido é o passado
+- **O cardápio aplicado ao evento vira LOTE** (migration 35), porque o
+  lote é quem vende desde a migration 23: ele tem estoque, o ingresso
+  aponta para ele, o balcão lê e o relatório soma. `lotes.cardapio_id`
+  marca quem nasceu da aplicação — ela mexe só nos dela e **nunca** toca
+  em lote criado à mão
+- **A aplicação não mexe em lote já vendido.** Quem comprou a R$ 12
+  comprou a R$ 12. Item vendido que sai do cardápio é DESATIVADO, não
+  apagado. A tela mostra quantos foram **preservados**: sem esse número,
+  quem sobe o preço acha que subiu para todos
+- **`eventos.vende_produtos` espelha no `ativo` dos lotes do cardápio.**
+  É assim que a chave geral vale no checkout sem checagem nova:
+  `fn_criar_pedido_online` já recusa lote inativo desde a migration 24
 - **O catálogo de produtos é da ORGANIZAÇÃO, não do evento.** A mesma
   cerveja aparece no festival de julho e na final de novembro; amarrar
   ao evento obrigaria a redigitar o cardápio a cada edição. O grupo é
