@@ -8,8 +8,9 @@ import {
   type JogoDaTabela,
   type ResultadoDosClassificados,
 } from '../lib/api';
-import { formataData } from '../lib/dominio';
-import { EquipeComEscudo } from '../componentes/Escudo';
+
+import { Confronto } from '../componentes/Confronto';
+import { Vazio } from '../componentes/Vazio';
 import { ConfigurarFases } from './ConfigurarFases';
 import { podeEscrever } from '../lib/permissoes';
 import { arteDaRodada, arteDoJogo } from '../lib/arte';
@@ -255,18 +256,15 @@ export function Tabela({
         {jogos === null ? (
           <p className="p-8 text-center text-sm text-slate-500">Carregando…</p>
         ) : jogos.length === 0 ? (
-          <div className="p-10 text-center">
-            <p className="font-medium">Nenhum jogo ainda</p>
-            <p className="text-sm text-slate-500 mt-1">
-              Vincule as equipes à categoria e gere a tabela automaticamente.
-            </p>
-          </div>
+          <Vazio titulo="Nenhum jogo ainda">
+            Vincule as equipes à categoria e gere a tabela automaticamente.
+          </Vazio>
         ) : (
           <div>
             {porBloco.map(({ titulo, lista }) => (
               <div key={titulo}>
-                <div className="px-5 py-1.5 bg-slate-50 text-xs uppercase tracking-wide text-slate-600 flex items-center gap-2">
-                  <span className="flex-1">{titulo}</span>
+                <div className="px-5 py-1.5 bg-slate-50 text-xs uppercase tracking-wide text-slate-600 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+                  <span className="sm:flex-1">{titulo}</span>
                   {/* o uso real da secretaria é imprimir a rodada inteira na
                       véspera, não jogo a jogo */}
                   {/* a arte sai com o que houver: jogos programados viram
@@ -519,34 +517,11 @@ function LinhaDeJogo({
 
   return (
     <div className="px-5 py-2.5 border-t border-slate-100 text-sm">
-      <div className="flex flex-wrap items-center gap-3">
-        <EquipeComEscudo
-          nome={j.mandante.nome}
-          url={j.mandante.escudoUrl}
-          className="flex-1 min-w-52 justify-end text-right"
-        />
-        <span
-          className={`px-2.5 py-0.5 rounded-lg font-bold text-xs ${
-            j.placar ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-500'
-          }`}
-        >
-          {j.placar ? `${j.placar.mandante} × ${j.placar.visitante}` : (j.hora ?? '—')}
-        </span>
-        <EquipeComEscudo
-          nome={j.visitante.nome}
-          url={j.visitante.escudoUrl}
-          className="flex-1 min-w-52"
-        />
+      <Confronto jogo={j} />
 
-        <span className="text-xs text-slate-500 text-right">
-          {j.data ? formataData(j.data) : 'sem data'}
-          {j.campo && (
-            <span className="block text-[11px] text-slate-400">
-              📍 {j.campo.nome}
-            </span>
-          )}
-        </span>
-
+      {/* os comandos do jogo, abaixo do confronto: no celular eles
+          ficariam espremidos ao lado do marcador */}
+      <div className="flex flex-wrap items-center gap-3 mt-1">
         {podeEscrever('tabela') && (
           <button
             onClick={() => setEditando((v) => !v)}

@@ -1823,6 +1823,52 @@ quem já usa o sistema. As tabelas continuam rolando de lado dentro do
 cartão — virar lista é fase 3. E a linha de jogo continua se partindo em
 duas no celular; o componente `Confronto` é fase 2.
 
+### Auditoria de uso no celular — fase 2 (dezembro/2026)
+
+**A navegação.** `MenuLateral` passou a ter duas formas. No computador,
+a lateral de sempre, intocada. No celular, barra inferior fixa com
+quatro destinos e um "Mais" que abre o menu inteiro numa folha.
+
+O resultado medido: no painel da conta, o conteúdo começava a 531 px de
+rolagem e passou a começar em **81 px**. Dentro da competição, a tira do
+cabeçalho (voltar, nome, cidade) ocupa 207 px — e isso é informação, não
+parede: perder o nome da competição ao trocar de tela desorienta.
+
+Os quatro destinos da barra são **declarados por quem monta o menu**,
+não escolhidos pelo componente. Globalmente: campeonatos, eventos,
+portão, atletas. Na competição: visão geral, tabela, ao vivo,
+classificação — o dia de jogo. `ItemDoMenu.curto` existe porque o slot
+tem ~75 px e "Meus campeonatos" truncava para "Meus camp…", que não
+ajuda ninguém.
+
+**O confronto.** A linha `mandante — placar — visitante` tinha
+`min-w-52` nos dois lados: 416 px de mínimo numa tela de 375. Quebrava
+com o placar colado no mandante e o visitante sozinho embaixo. Abaixo de
+640 px ele agora é um **marcador**: equipes empilhadas, gols numa coluna
+à direita, vencedor em negrito. Não há par para quebrar, e o resultado
+se lê num relance.
+
+As duas formas vivem no DOM e se alternam por `hidden`, que também as
+tira da árvore de acessibilidade — o leitor de tela anuncia uma só.
+
+**O vazio e a confirmação.** `Vazio` padroniza a forma que a Central ao
+vivo já acertava sozinha: o que não há, por quê, e o próximo passo.
+`BarraDeAcao` traz o salvar para junto do dedo em formulário longo, e
+**só aparece quando há mudança pendente** — barra sempre presente vira
+paisagem.
+
+**Uma correção à auditoria.** Eu havia afirmado "nove telas sem estado
+vazio". O número veio de procurar as palavras "Nenhum/Nenhuma", e por
+isso contou errado: a Ajuda tem um vazio bom que não usa essas palavras,
+e Login, Wizard e ConfigurarFases não têm lista que possa esvaziar. O
+que de fato precisava de trabalho era menos — o Ranking dizia "Nada
+registrado ainda" sem explicar o que o enche. Padronizei o componente e
+adotei onde valia, em vez de inventar vazio onde não havia lista.
+
+**O que ficou para a fase 3.** As tabelas continuam rolando na
+horizontal dentro do cartão; virar lista com colunas essenciais
+declaradas é a fase estrutural.
+
 ## 7. Testes
 
 572 testes em 39 arquivos, ~40s, **sem nenhuma dependência de teste**. Runner

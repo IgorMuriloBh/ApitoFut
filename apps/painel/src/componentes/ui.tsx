@@ -14,13 +14,19 @@ export function Cartao({
 }) {
   return (
     <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      {/*
+        `flex-col sm:flex-row`: no celular o título caía numa coluna de
+        60 px ao dividir a linha com dois botões — "Tabela de jogos"
+        virava "Tabela / de / jogos". Empilhar devolve a largura ao
+        título e põe as ações embaixo, onde o polegar as alcança.
+      */}
       {titulo && (
-        <header className="flex items-center gap-3 px-5 py-3 border-b border-slate-200">
-          <div className="flex-1">
+        <header className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 px-5 py-3 border-b border-slate-200">
+          <div className="flex-1 min-w-0">
             <h2 className="text-sm font-semibold">{titulo}</h2>
             {sub && <p className="text-xs text-slate-500 mt-0.5">{sub}</p>}
           </div>
-          {acao}
+          {acao && <div className="flex flex-wrap items-center gap-2">{acao}</div>}
         </header>
       )}
       {children}

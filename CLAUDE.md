@@ -581,6 +581,35 @@ toda tela nova:
   que estejam dentro de um `<label>` — o alvo é o rótulo. Auditoria que
   mede só o `<input>` acusa falso positivo
 
+### Navegação e confronto no celular (fase 2 da auditoria)
+
+- **`MenuLateral` tem duas formas.** No computador, a lateral de sempre.
+  No celular, **barra inferior fixa** com até quatro destinos + "Mais",
+  que abre o menu inteiro numa folha. A grade que quebrava linha resolvia
+  o problema de esconder item e criava o de enterrar a tela: eram 420 px
+  de parede antes do conteúdo, em toda navegação
+- **Quem monta o menu declara os `destaques`** — é decisão de produto,
+  não palpite do componente. Sem eles, a barra cai nos quatro primeiros
+  da lista. `ItemDoMenu.curto` existe porque o slot tem ~75 px: "Meus
+  campeonatos" vira "Campeonatos", não "Meus camp…"
+- **Toda tela com barra inferior precisa de `pb-20`/`pb-24`**, senão o
+  último cartão fica embaixo dela
+- **`Confronto` é o componente do jogo**, e tem duas formas pelo mesmo
+  motivo. Em linha acima de 640 px; abaixo, um MARCADOR — equipes
+  empilhadas, gols numa coluna à direita, vencedor em negrito. A linha
+  com `min-w-52` dos dois lados não cabia em 375 px e quebrava com o
+  placar colado no mandante
+- **`Vazio` diz três coisas**: o que não há, por quê, e o próximo passo.
+  O modelo é a Central ao vivo ("Nenhuma partida agendada. Gere a tabela
+  de jogos primeiro"). `acao` é opcional: há vazio sem próximo passo
+  nesta tela
+- **`BarraDeAcao` só aparece quando há o que salvar**, e só no celular.
+  Barra sempre presente vira paisagem e deixa de ser vista. Fica em
+  `bottom-14`, encaixada acima da barra de navegação
+- **Cabeçalho com título e ações empilha abaixo de 640 px** — no `Cartao`
+  e nos cabeçalhos de rodada. Dividindo a linha com dois botões, o título
+  cai numa coluna de 60 px e "Tabela de jogos" vira três linhas
+
 E as que vieram das telas:
 
 - **A tela do portão é um semáforo, não um formulário.** Três respostas —
@@ -735,6 +764,9 @@ apps/painel/       React 19 + Vite 8 + Tailwind 4 — SPA do organizador
   src/lib/arte.ts    SVG da API → PNG pelo canvas do navegador (RF033)
   src/lib/leitor-qr.ts  câmera → código: BarcodeDetector quando existe, jsQR
                      quando não (o Safari do iPhone não tem o nativo)
+  src/componentes/Confronto.tsx    o jogo: linha no computador, marcador no celular
+  src/componentes/Vazio.tsx        o estado vazio: o que falta e o próximo passo
+  src/componentes/BarraDeAcao.tsx  confirmação fixa no celular, só quando há o que salvar
   src/componentes/Escudo.tsx       escudo + nome; sem imagem, iniciais coloridas
   src/componentes/Timeline.tsx     cronologia da súmula, com correção de lance
   src/componentes/MenuLateral.tsx  navegação por seções, como o protótipo

@@ -54,8 +54,8 @@ function navGlobal(ehDono: boolean): SecaoDoMenu[] {
     {
       titulo: 'Minha conta',
       itens: [
-        { chave: 'painel', icone: '⌂', rotulo: 'Meus campeonatos' },
-        { chave: 'base', icone: '👥', rotulo: 'Base de atletas' },
+        { chave: 'painel', icone: '⌂', rotulo: 'Meus campeonatos', curto: 'Campeonatos' },
+        { chave: 'base', icone: '👥', rotulo: 'Base de atletas', curto: 'Atletas' },
         { chave: 'ranking', icone: '📊', rotulo: 'Ranking da plataforma' },
         // só o responsável gerencia a equipe (migration 22). Para os
         // demais o item nem aparece: oferecer e responder 403 é pior que
@@ -291,6 +291,10 @@ export function App() {
             secoes={
               ehAdm ? [...navGlobal(ehDono), NAV_ADMIN] : navGlobal(ehDono)
             }
+            /* O que se usa em dia de evento, na barra inferior do celular.
+               Não é palpite do componente: é o produto dizendo o que vem
+               primeiro. Tudo o mais continua a um toque, em "Mais". */
+            destaques={['painel', 'eventos', 'portao', 'base']}
             atual={
               tela.nome === 'admin' ? `admin:${tela.aba}` : tela.nome
             }
@@ -317,7 +321,9 @@ export function App() {
           />
         )}
 
-        <div className="flex-1 min-w-0">
+        {/* `pb-20` dá lugar à barra inferior fixa do celular; sem
+            isso o último cartão fica embaixo dela */}
+        <div className="flex-1 min-w-0 pb-20 lg:pb-0">
       {tela.nome === 'painel' && (
         <Painel
           recarregarEm={versao}

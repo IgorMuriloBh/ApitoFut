@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alerta, Botao, Cartao, classeEntrada } from '../componentes/ui';
+import { BarraDeAcao } from '../componentes/BarraDeAcao';
 import { api, type ConfiguracaoDaCategoria, type CompeticaoDoPainel } from '../lib/api';
 import { podeEscrever } from '../lib/permissoes';
 
@@ -117,14 +118,19 @@ function Numero({
   aoMudar: (v: number) => void;
 }) {
   return (
-    <label className="flex items-center gap-3 py-2 border-b border-slate-100 last:border-0">
-      <span className="text-sm flex-1">{rotulo}</span>
+    /*
+     * Empilha no celular. Com o campo de 96 px ao lado, sobravam ~160 px
+     * para o rótulo, e "Jogos suspensos por vermelho" virava quatro
+     * linhas enquanto o número ficava sozinho na primeira.
+     */
+    <label className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3 py-2 border-b border-slate-100 last:border-0">
+      <span className="text-sm sm:flex-1">{rotulo}</span>
       <input
         type="number"
         min={minimo}
         value={valor}
         onChange={(e) => aoMudar(Number(e.target.value))}
-        className={`${classeEntrada} w-24 text-center`}
+        className={`${classeEntrada} sm:w-24 text-center`}
       />
     </label>
   );
@@ -289,6 +295,20 @@ export function Configuracao({ competicao }: { competicao: CompeticaoDoPainel })
           </Botao>
         </div>
       </Cartao>
+
+      {/* no celular o botão do topo fica a duas telas de distância depois
+          que a pessoa desce o formulário; esta barra traz a confirmação
+          para onde o dedo está */}
+      <BarraDeAcao
+        visivel={sujo && podeEscrever('estrutura')}
+        acao={
+          <Botao disabled={salvando} onClick={salvar}>
+            {salvando ? 'Salvando…' : 'Salvar'}
+          </Botao>
+        }
+      >
+        Alterações não salvas
+      </BarraDeAcao>
 
       {erro && <Alerta tom="erro">{erro}</Alerta>}
       {aviso && <Alerta tom="info">{aviso}</Alerta>}

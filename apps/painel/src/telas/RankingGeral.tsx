@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Alerta, Cartao } from '../componentes/ui';
+import { Vazio } from '../componentes/Vazio';
 import { api, type AtletaNoRanking, type RankingGeral as Dados } from '../lib/api';
 
 /**
@@ -39,9 +40,10 @@ function Lista({
   return (
     <Cartao titulo={titulo} sub={sub}>
       {lista.length === 0 ? (
-        <p className="px-5 py-8 text-center text-sm text-slate-500">
-          Nada registrado ainda.
-        </p>
+        <Vazio titulo="Ainda sem ranking">
+          Este quadro enche sozinho conforme as súmulas são lançadas. Enquanto
+          nenhum jogo for encerrado, não há o que ordenar.
+        </Vazio>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">

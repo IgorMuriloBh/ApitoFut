@@ -54,8 +54,8 @@ const SECOES: SecaoDoMenu[] = [
   {
     titulo: 'Operação',
     itens: [
-      { chave: 'tabela', icone: '📅', rotulo: 'Tabela de jogos' },
-      { chave: 'aovivo', icone: '🔴', rotulo: 'Central ao vivo' },
+      { chave: 'tabela', icone: '📅', rotulo: 'Tabela de jogos', curto: 'Tabela' },
+      { chave: 'aovivo', icone: '🔴', rotulo: 'Central ao vivo', curto: 'Ao vivo' },
       { chave: 'classificacao', icone: '📈', rotulo: 'Classificação' },
       { chave: 'estatisticas', icone: '🥇', rotulo: 'Estatísticas' },
       { chave: 'suspensoes', icone: '🚫', rotulo: 'Suspensões' },
@@ -195,6 +195,9 @@ export function Competicao({
       <MenuLateral
         secoes={menuDaCompeticao()}
         atual={aba}
+        /* O dia de jogo: abrir a competição, ver os confrontos, operar a
+           partida, conferir a tabela. O resto fica em "Mais". */
+        destaques={['visao', 'tabela', 'aovivo', 'classificacao']}
         aoEscolher={(chave) => {
           // `conta:` sai da competição; o resto é aba daqui de dentro
           if (chave.startsWith('conta:')) aoVoltar(chave.slice(6));
@@ -229,7 +232,8 @@ export function Competicao({
         }
       />
 
-      <main className="flex-1 min-w-0 p-5 lg:p-6 max-w-6xl">
+      {/* `pb-24` dá lugar à barra inferior fixa do celular */}
+      <main className="flex-1 min-w-0 p-5 lg:p-6 pb-24 lg:pb-6 max-w-6xl">
         <header className="flex flex-wrap items-end gap-3 mb-5">
           <div className="flex-1 min-w-60">
             <h1 className="text-xl font-bold">
