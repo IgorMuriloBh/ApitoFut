@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alerta, Botao, classeEntrada } from '../componentes/ui';
+import { Alerta, Botao, classeAcao, classeEntrada } from '../componentes/ui';
 import { api, type FaseDaCategoria } from '../lib/api';
 
 /**
@@ -159,7 +159,7 @@ export function ConfigurarFases({
           </div>
           <button
             onClick={aoFechar}
-            className="text-slate-400 hover:text-slate-700 text-lg leading-none"
+            className={`${classeAcao} text-slate-400 hover:text-slate-700 text-lg leading-none`}
           >
             ✕
           </button>

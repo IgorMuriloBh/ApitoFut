@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alerta, Botao, Campo, Cartao, classeEntrada } from '../componentes/ui';
+import { Alerta, Botao, Campo, Cartao, classeAcao, classeEntrada } from '../componentes/ui';
 import {
   ErroDaApi,
   api,
@@ -147,7 +147,7 @@ export function Tabela({
           <button
             key={k.id}
             onClick={() => setCategoriaId(k.id)}
-            className={`px-4 py-1.5 rounded-full text-sm border ${
+            className={`inline-flex items-center min-h-11 px-4 py-1.5 rounded-full text-sm border ${
               categoriaId === k.id
                 ? 'bg-marca text-white border-marca'
                 : 'bg-white border-slate-200 text-slate-600'
@@ -299,7 +299,7 @@ export function Tabela({
                           .imprimirSumulasDaRodada(categoriaId, lista[0].rodada!)
                           .catch(() => {})
                       }
-                      className="normal-case tracking-normal text-slate-500 hover:text-slate-900"
+                      className={`${classeAcao} normal-case tracking-normal text-slate-500 hover:text-slate-900`}
                       title="Imprimir as súmulas desta rodada"
                     >
                       🖨 imprimir rodada
@@ -322,7 +322,7 @@ export function Tabela({
                       onClick={() =>
                         setRodadaEmEdicao(rodadaEmEdicao === titulo ? null : titulo)
                       }
-                      className="normal-case tracking-normal text-slate-500 hover:text-slate-900"
+                      className={`${classeAcao} normal-case tracking-normal text-slate-500 hover:text-slate-900`}
                       title="Reorganizar os confrontos desta rodada"
                     >
                       {rodadaEmEdicao === titulo ? '✕ cancelar' : '🔀 reorganizar'}
@@ -422,7 +422,7 @@ function BotaoDeArte({
           setGerando(false);
         }
       }}
-      className="normal-case tracking-normal text-slate-500 hover:text-slate-900 disabled:opacity-50"
+      className={`${classeAcao} normal-case tracking-normal text-slate-500 hover:text-slate-900 disabled:opacity-50`}
     >
       {gerando ? 'gerando…' : rotulo}
     </button>
@@ -550,7 +550,7 @@ function LinhaDeJogo({
         {podeEscrever('tabela') && (
           <button
             onClick={() => setEditando((v) => !v)}
-            className="text-xs text-slate-500 hover:text-slate-900"
+            className={`${classeAcao} text-xs text-slate-500 hover:text-slate-900`}
           >
             programar
           </button>
@@ -560,7 +560,7 @@ function LinhaDeJogo({
         {podeEscrever('tabela') && podeTrocarConfronto && (
           <button
             onClick={() => void abrirConfronto()}
-            className="text-xs text-slate-500 hover:text-slate-900"
+            className={`${classeAcao} text-xs text-slate-500 hover:text-slate-900`}
             title="Lançar ou trocar as equipes deste jogo"
           >
             {j.mandante.id && j.visitante.id ? 'trocar equipes' : '⚔ definir equipes'}
@@ -570,7 +570,7 @@ function LinhaDeJogo({
             "operar súmula" é a digitação depois do jogo */}
         <button
           onClick={() => void api.imprimirSumula(j.id).catch(() => {})}
-          className="text-xs text-slate-500 hover:text-slate-900"
+          className={`${classeAcao} text-xs text-slate-500 hover:text-slate-900`}
           title="Imprimir súmula em branco"
         >
           🖨 súmula
@@ -639,7 +639,7 @@ function LinhaDeJogo({
           {/* a recusa precisa aparecer AQUI: o `erro` é compartilhado com o
               editor de programar, e lá ele só é renderizado quando aquele
               editor está aberto — a mensagem morria sem ninguém ver */}
-          {erro && <p className="text-xs text-red-600">{erro}</p>}
+          {erro && <Alerta tom="erro">{erro}</Alerta>}
           {equipes === null && (
             <p className="text-xs text-slate-500">Carregando as equipes…</p>
           )}
@@ -699,7 +699,9 @@ function LinhaDeJogo({
           <Botao variante="neutro" onClick={() => setEditando(false)}>
             Cancelar
           </Botao>
-          {erro && <span className="text-xs text-red-600">{erro}</span>}
+          {/* o componente, como nas outras 30 telas: recusa que some no meio
+              de uma barra de botões é recusa que ninguém lê */}
+          {erro && <Alerta tom="erro">{erro}</Alerta>}
         </div>
       )}
     </div>
@@ -990,7 +992,7 @@ function EditorDeCruzamentos({
           )}
           <button
             type="button"
-            className="text-xs text-slate-500 hover:text-red-600"
+            className={`${classeAcao} text-xs text-slate-500 hover:text-red-600`}
             onClick={() => aoMudar(cruzamentos.filter((_, j) => j !== i))}
           >
             remover
@@ -1000,7 +1002,7 @@ function EditorDeCruzamentos({
 
       <button
         type="button"
-        className="text-xs font-medium text-sky-700 hover:underline"
+        className={`${classeAcao} text-xs font-medium text-sky-700 hover:underline`}
         onClick={() => aoMudar([...cruzamentos, [0, Math.min(1, numGrupos - 1)]])}
       >
         + adicionar cruzamento

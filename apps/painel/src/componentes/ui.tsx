@@ -44,7 +44,13 @@ export function Botao({
   return (
     <button
       {...props}
-      className={`px-4 py-2 rounded-lg text-sm font-medium transition disabled:opacity-50 disabled:cursor-not-allowed ${estilos} ${props.className ?? ''}`}
+      /*
+       * `min-h-11` são 44 px — o mínimo de alvo de toque das diretrizes
+       * da Apple, e o piso abaixo do qual o dedo erra a linha. O padding
+       * continua o mesmo: em telas largas nada muda visualmente, porque
+       * o texto já ocupava essa altura com a borda.
+       */
+      className={`inline-flex items-center justify-center min-h-11 px-4 py-2 rounded-lg text-sm font-medium transition disabled:opacity-50 disabled:cursor-not-allowed ${estilos} ${props.className ?? ''}`}
     >
       {children}
     </button>
@@ -74,8 +80,24 @@ export function Campo({
   );
 }
 
+/**
+ * Comando discreto — o "programar", "súmula", "remover" que vivem dentro
+ * de uma linha ou de um cabeçalho.
+ *
+ * Eles eram texto puro, com 16 px de altura: metade do mínimo que um
+ * dedo acerta. A aparência continua a mesma — texto, sem moldura —, o
+ * que muda é a área clicável, que passa a ter 44 px e um respiro
+ * lateral. `-mx-2` devolve esse respiro ao layout, para o comando não
+ * empurrar os vizinhos agora que é maior por dentro.
+ */
+export const classeAcao =
+  'inline-flex items-center gap-1 min-h-11 px-2 -mx-2 rounded-lg ' +
+  'transition hover:bg-slate-100 disabled:opacity-50 disabled:hover:bg-transparent';
+
 export const classeEntrada =
-  'w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-marca/30 focus:border-marca';
+  // `min-h-11` são os mesmos 44 px do botão: campo e comando precisam
+  // do mesmo piso, senão o formulário fica com dois tamanhos de alvo
+  'w-full min-h-11 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-marca/30 focus:border-marca';
 
 export function Selo({ status }: { status: string }) {
   const s = STATUS[status];

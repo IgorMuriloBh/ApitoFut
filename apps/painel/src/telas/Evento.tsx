@@ -1,12 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  Alerta,
-  Botao,
-  Campo,
-  Cartao,
-  SeloDoEvento,
-  classeEntrada,
-} from '../componentes/ui';
+import { Alerta, Botao, Campo, Cartao, classeAcao, classeEntrada, SeloDoEvento } from '../componentes/ui';
 import { SeletorDeCidade } from '../componentes/SeletorDeCidade';
 import {
   api,
@@ -294,7 +287,7 @@ export function Evento({
     <div className="max-w-5xl mx-auto p-5 space-y-4">
       <button
         onClick={aoVoltar}
-        className="text-sm text-slate-500 hover:text-marca"
+        className={`${classeAcao} text-sm text-slate-500 hover:text-marca`}
       >
         ← Todos os eventos
       </button>
@@ -476,7 +469,7 @@ export function Evento({
                 <div className="flex gap-2">
                   <button
                     onClick={() => setLote(doLote(l))}
-                    className="text-sm text-slate-500 hover:text-marca"
+                    className={`${classeAcao} text-sm text-slate-500 hover:text-marca`}
                   >
                     editar
                   </button>

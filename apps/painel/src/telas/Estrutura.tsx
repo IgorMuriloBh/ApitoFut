@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alerta, Botao, Campo, Cartao, classeEntrada } from '../componentes/ui';
+import { Alerta, Botao, Campo, Cartao, classeAcao, classeEntrada } from '../componentes/ui';
 import {
   api,
   type ArbitroDoPainel,
@@ -100,7 +100,7 @@ export function Estrutura({ competicao }: { competicao: CompeticaoDoPainel }) {
                 <button
                   disabled={ocupado}
                   onClick={() => agir(() => api.removerCampo(f.id))}
-                  className="text-sm text-slate-400 hover:text-red-600 disabled:opacity-40"
+                  className={`${classeAcao} text-sm text-slate-400 hover:text-red-600 disabled:opacity-40`}
                   title={
                     f.jogos
                       ? 'Campo em uso: reprograme os jogos antes de excluir'
@@ -190,7 +190,7 @@ export function Estrutura({ competicao }: { competicao: CompeticaoDoPainel }) {
                 <button
                   disabled={ocupado}
                   onClick={() => agir(() => api.removerArbitro(a.id))}
-                  className="text-sm text-slate-400 hover:text-red-600 disabled:opacity-40"
+                  className={`${classeAcao} text-sm text-slate-400 hover:text-red-600 disabled:opacity-40`}
                   title={
                     a.jogos
                       ? 'Árbitro escalado: troque a escalação antes de excluir'

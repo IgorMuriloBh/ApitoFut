@@ -90,7 +90,7 @@ export function EnvioDeImagem({
               type="button"
               onClick={() => entrada.current?.click()}
               disabled={enviando}
-              className="px-3 py-1.5 rounded-lg text-sm border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50"
+              className="inline-flex items-center justify-center min-h-11 px-3 py-1.5 rounded-lg text-sm border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50"
             >
               {enviando ? 'Enviando…' : previa ? 'Trocar' : 'Escolher imagem'}
             </button>

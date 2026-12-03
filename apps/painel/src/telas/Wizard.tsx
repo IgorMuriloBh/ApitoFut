@@ -158,7 +158,7 @@ export function Wizard({
                 />
               </Campo>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <Campo rotulo="País">
                   <select className={classeEntrada} value={pais} onChange={(e) => setPais(e.target.value)}>
                     {PAISES.map((p) => <option key={p}>{p}</option>)}
@@ -187,7 +187,7 @@ export function Wizard({
                 </Campo>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Campo rotulo="Data de início" obrigatorio>
                   <input type="date" className={classeEntrada} value={dataInicio} onChange={(e) => setDataInicio(e.target.value)} />
                 </Campo>
@@ -206,7 +206,7 @@ export function Wizard({
                     type="color"
                     value={cor}
                     onChange={(e) => setCor(e.target.value.toUpperCase())}
-                    className="w-12 h-9 rounded-lg border border-slate-300 cursor-pointer bg-white"
+                    className="w-12 h-11 rounded-lg border border-slate-300 cursor-pointer bg-white"
                     aria-label="Seletor de cor"
                   />
                   <input

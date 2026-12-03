@@ -72,7 +72,7 @@ export function MenuLateral({
                   key={item.chave}
                   onClick={() => aoEscolher(item.chave)}
                   aria-current={atual === item.chave ? 'page' : undefined}
-                  className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm whitespace-nowrap transition lg:w-full ${
+                  className={`flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-lg text-sm whitespace-nowrap transition lg:w-full ${
                     atual === item.chave
                       ? 'bg-green-50 text-marca font-semibold'
                       : 'text-slate-600 hover:bg-slate-50'

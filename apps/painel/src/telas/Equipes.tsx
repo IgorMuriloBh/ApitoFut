@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alerta, Botao, Campo, Cartao, classeEntrada } from '../componentes/ui';
+import { Alerta, Botao, Campo, Cartao, classeAcao, classeEntrada } from '../componentes/ui';
 import { EnvioDeImagem } from '../componentes/EnvioDeImagem';
 import { Escudo } from '../componentes/Escudo';
 import { api, type CompeticaoDoPainel, type EquipeDoPainel, portalUrl } from '../lib/api';
@@ -86,7 +86,8 @@ export function Equipes({ competicao }: { competicao: CompeticaoDoPainel }) {
             </p>
           </div>
         ) : (
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
             <thead>
               <tr className="text-xs uppercase text-slate-500 border-b border-slate-200">
                 <th className="text-left px-5 py-2">Equipe</th>
@@ -131,7 +132,7 @@ export function Equipes({ competicao }: { competicao: CompeticaoDoPainel }) {
                             key={k.id}
                             onClick={() => alternarCategoria(t, k.id)}
                             title={v ? 'Clique para desvincular' : 'Clique para vincular'}
-                            className={`text-xs px-2.5 py-1 rounded-full border ${
+                            className={`inline-flex items-center min-h-11 text-xs px-2.5 py-1 rounded-full border ${
                               v
                                 ? 'bg-green-50 border-green-300 text-green-800'
                                 : 'bg-white border-slate-200 text-slate-400'
@@ -147,13 +148,13 @@ export function Equipes({ competicao }: { competicao: CompeticaoDoPainel }) {
                   <td className="px-5 py-3 text-right whitespace-nowrap">
                     <button
                       onClick={() => setEditando(t)}
-                      className="text-slate-500 hover:text-slate-900 text-sm mr-3"
+                      className={`${classeAcao} text-slate-500 hover:text-slate-900 text-sm mr-3`}
                     >
                       editar
                     </button>
                     <button
                       onClick={() => remover(t)}
-                      className="text-slate-400 hover:text-red-600 text-sm"
+                      className={`${classeAcao} text-slate-400 hover:text-red-600 text-sm`}
                     >
                       excluir
                     </button>
@@ -161,7 +162,8 @@ export function Equipes({ competicao }: { competicao: CompeticaoDoPainel }) {
                 </tr>
               ))}
             </tbody>
-          </table>
+            </table>
+          </div>
         )}
       </Cartao>
     </div>
@@ -334,7 +336,7 @@ function ConviteDeEquipes({ slug }: { slug: string }) {
           href={link}
           target="_blank"
           rel="noreferrer"
-          className="px-4 py-2 rounded-lg text-sm font-medium bg-white border border-slate-300 hover:bg-slate-50"
+          className="inline-flex items-center justify-center min-h-11 px-4 py-2 rounded-lg text-sm font-medium bg-white border border-slate-300 hover:bg-slate-50"
         >
           Abrir ↗
         </a>

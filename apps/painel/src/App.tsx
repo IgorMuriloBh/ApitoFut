@@ -228,7 +228,7 @@ export function App() {
         <div className="h-14 flex items-center gap-4 px-5">
           <button
             onClick={() => setTela({ nome: 'painel' })}
-            className="font-bold text-marca"
+            className="inline-flex items-center min-h-11 -mx-2 px-2 rounded-lg font-bold text-marca transition hover:bg-slate-100"
           >
             ⚽ ApitoFut
           </button>
@@ -248,7 +248,7 @@ export function App() {
               setAtual(null);
               setTela({ nome: 'painel' });
             }}
-            className="text-sm text-slate-500 hover:text-red-600"
+            className="inline-flex items-center min-h-11 -mx-2 px-2 rounded-lg text-sm text-slate-500 transition hover:bg-slate-100 hover:text-red-600"
           >
             Sair
           </button>

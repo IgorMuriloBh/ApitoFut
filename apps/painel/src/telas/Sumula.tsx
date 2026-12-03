@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Escudo } from '../componentes/Escudo';
 import { Timeline } from '../componentes/Timeline';
-import { Alerta, Botao, Cartao, classeEntrada } from '../componentes/ui';
+import { Alerta, Botao, Cartao, classeAcao, classeEntrada } from '../componentes/ui';
 import {
   api,
   type AtletaInscrito,
@@ -122,7 +122,7 @@ export function Sumula({
 
   return (
     <div className="max-w-4xl mx-auto p-6">
-      <button onClick={aoVoltar} className="text-sm text-slate-500 hover:text-slate-900">
+      <button onClick={aoVoltar} className={`${classeAcao} text-sm text-slate-500 hover:text-slate-900`}>
         ← Tabela
       </button>
 

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Alerta, Botao, Cartao, classeEntrada } from '../componentes/ui';
+import { Alerta, Botao, Cartao, classeAcao, classeEntrada } from '../componentes/ui';
 import type { TopicoDoManual } from '../lib/api';
 import { api } from '../lib/api';
 
@@ -178,7 +178,7 @@ function TopicoCartao({
         onClick={aoAlternar}
         className="w-full text-left px-5 py-4 hover:bg-slate-50"
       >
-        <h3 className="font-semibold text-sm">{topico.titulo}</h3>
+        <h3 className={`${classeAcao} font-semibold text-sm`}>{topico.titulo}</h3>
         <p className="text-xs text-slate-500 mt-0.5">{topico.resumo}</p>
       </button>
 

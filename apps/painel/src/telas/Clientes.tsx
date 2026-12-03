@@ -184,7 +184,7 @@ export function Clientes() {
                     <td className="px-3 py-2.5">
                       <a
                         href={`mailto:${c.email}`}
-                        className="text-marca hover:underline"
+                        className="inline-flex items-center min-h-11 text-marca hover:underline"
                       >
                         {c.email}
                       </a>

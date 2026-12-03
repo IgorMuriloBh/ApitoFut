@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alerta, Botao, Campo, Cartao, classeEntrada } from '../componentes/ui';
+import { Alerta, Botao, Campo, Cartao, classeAcao, classeEntrada } from '../componentes/ui';
 import { api, type CompeticaoDoPainel, type DadosDaCategoria } from '../lib/api';
 import { FORMATOS, GENEROS, MODALIDADES, TIPOS } from '../lib/dominio';
 import { podeEscrever } from '../lib/permissoes';
@@ -76,7 +76,7 @@ export function Categorias({
                 <span className="flex-1 min-w-40 font-medium">{k.nome}</span>
                 <button
                   onClick={() => setEditando(editando === k.id ? null : k.id)}
-                  className="text-xs text-slate-500 hover:text-slate-900"
+                  className={`${classeAcao} text-xs text-slate-500 hover:text-slate-900`}
                 >
                   ✎ editar
                 </button>

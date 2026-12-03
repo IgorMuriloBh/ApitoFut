@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alerta, Botao, Cartao, classeEntrada } from '../componentes/ui';
+import { Alerta, Botao, Cartao, classeAcao, classeEntrada } from '../componentes/ui';
 import { Escudo } from '../componentes/Escudo';
 import {
   api,
@@ -636,7 +636,7 @@ function FormularioDeLiberacao({
           <button
             key={s}
             type="button"
-            className="rounded-full border border-slate-300 px-3 py-1 text-xs hover:bg-white"
+            className={`${classeAcao} rounded-full border border-slate-300 px-3 py-1 text-xs hover:bg-white`}
             onClick={() => setMotivo(s)}
           >
             {s}

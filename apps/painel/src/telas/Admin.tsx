@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alerta, Botao, Cartao, Selo } from '../componentes/ui';
+import { Alerta, Botao, Cartao, classeAcao, Selo } from '../componentes/ui';
 import {
   api,
   type CompeticaoDaPlataforma,
@@ -226,7 +226,7 @@ export function Admin({
               acao={
                 <button
                   onClick={() => aoTrocarAba('usuarios')}
-                  className="text-sm text-marca font-medium"
+                  className={`${classeAcao} text-sm text-marca font-medium`}
                 >
                   Gerenciar
                 </button>
@@ -258,7 +258,7 @@ export function Admin({
               acao={
                 <button
                   onClick={() => aoTrocarAba('competicoes')}
-                  className="text-sm text-marca font-medium"
+                  className={`${classeAcao} text-sm text-marca font-medium`}
                 >
                   Ver todas
                 </button>

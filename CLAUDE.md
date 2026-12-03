@@ -557,6 +557,30 @@ do código — é o único lugar que resiste a duas requisições simultâneas:
   gateway. No balcão o organizador recebeu em dinheiro e a plataforma não
   intermediou nada. O modelo de taxa nasce com o gateway, não antes
 
+### Ergonomia no celular (fase 1 da auditoria de dezembro/2026)
+
+O sistema é operado no telefone em dia de jogo. Estas regras valem para
+toda tela nova:
+
+- **44 px é o piso de todo alvo de toque.** É o mínimo das diretrizes da
+  Apple, e fica abaixo dos 48 dp do Material. O piso mora em três
+  lugares, e é de lá que ele se propaga: `Botao` (`min-h-11`),
+  `classeEntrada` (campos e seletores) e `classeAcao`
+- **`classeAcao` é o comando discreto** — o "programar", "súmula",
+  "remover" que vivem dentro de uma linha. Eles eram texto puro de
+  16 px: metade do que um dedo acerta. A aparência continua sendo
+  texto sem moldura; o que muda é a área clicável, com `-mx-2`
+  devolvendo o respiro ao layout para o comando não empurrar os vizinhos
+- **Tabela rola dentro do próprio contêiner, nunca a página.** Toda
+  `<table>` vai dentro de `<div className="overflow-x-auto">`. Sem isso
+  o cabeçalho sai de vista e o texto some pela direita quando o dedo
+  desliza
+- **Grid de formulário sempre com variante responsiva.**
+  `grid-cols-3` sem `sm:` dá campo de 90 px e rótulo em quatro linhas
+- **Rádio e caixa de seleção medem 13 px e isso não é defeito**, desde
+  que estejam dentro de um `<label>` — o alvo é o rótulo. Auditoria que
+  mede só o `<input>` acusa falso positivo
+
 E as que vieram das telas:
 
 - **A tela do portão é um semáforo, não um formulário.** Três respostas —
@@ -706,6 +730,8 @@ apps/api/          NestJS — a única app existente hoje
 apps/painel/       React 19 + Vite 8 + Tailwind 4 — SPA do organizador
   src/lib/api.ts     cliente autenticado; token em sessionStorage
   src/lib/dominio.ts vocabulário do protótipo (STATUS, CORES, FASES…)
+  src/componentes/ui.tsx  Botao, Alerta, Cartao, Campo + `classeEntrada` e
+                     `classeAcao`: é daqui que sai o piso de 44 px
   src/lib/arte.ts    SVG da API → PNG pelo canvas do navegador (RF033)
   src/lib/leitor-qr.ts  câmera → código: BarcodeDetector quando existe, jsQR
                      quando não (o Safari do iPhone não tem o nativo)

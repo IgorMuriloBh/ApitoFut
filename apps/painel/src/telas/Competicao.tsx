@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { EnvioDeImagem } from '../componentes/EnvioDeImagem';
 import { MenuLateral, type SecaoDoMenu } from '../componentes/MenuLateral';
 import { Ajuda } from './Ajuda';
-import { Alerta, Botao, Cartao, Selo, classeEntrada } from '../componentes/ui';
+import { Alerta, Botao, Cartao, classeAcao, classeEntrada, Selo } from '../componentes/ui';
 import { api, type CompeticaoDoPainel, type JogoDaTabela, portalUrl } from '../lib/api';
 import { STATUS, formataData } from '../lib/dominio';
 import { Atletas } from './Atletas';
@@ -205,7 +205,7 @@ export function Competicao({
             <button
               /* sem a seta, o evento de clique entraria como `tela` */
               onClick={() => aoVoltar()}
-              className="text-xs text-slate-500 hover:text-slate-800"
+              className={`${classeAcao} text-xs text-slate-500 hover:text-slate-800`}
             >
               ← Meus campeonatos
             </button>
@@ -256,7 +256,7 @@ export function Competicao({
               href={`${portalUrl()}/${competicao.slug}`}
               target="_blank"
               rel="noreferrer"
-              className="px-4 py-2 rounded-lg text-sm font-medium bg-white border border-slate-300 hover:bg-slate-50"
+              className="inline-flex items-center justify-center min-h-11 px-4 py-2 rounded-lg text-sm font-medium bg-white border border-slate-300 hover:bg-slate-50"
             >
               🌐 Ver portal
             </a>
@@ -323,7 +323,8 @@ export function Competicao({
             titulo="Categorias"
             sub="Cada categoria tem sua própria tabela, classificação e configuração"
           >
-            <table className="w-full text-sm">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
               <thead>
                 <tr className="text-xs uppercase text-slate-500 border-b border-slate-200">
                   <th className="text-left px-5 py-2">Categoria</th>
@@ -340,7 +341,7 @@ export function Competicao({
                     <td className="px-5 py-3 text-center">
                       {publico ? (
                         <a
-                          className="text-marca hover:underline"
+                          className="inline-flex items-center min-h-11 text-marca hover:underline"
                           href={`${portalUrl()}/${competicao.slug}/${k.id}`}
                           target="_blank"
                           rel="noreferrer"
@@ -354,7 +355,8 @@ export function Competicao({
                   </tr>
                 ))}
               </tbody>
-            </table>
+              </table>
+            </div>
           </Cartao>
 
           <Cartao titulo="Status" sub="RF025 — publicação controlada">

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alerta, Botao, Cartao, classeEntrada } from '../componentes/ui';
+import { Alerta, Botao, Cartao, classeAcao, classeEntrada } from '../componentes/ui';
 import {
   api,
   type HistoricoDoAtleta,
@@ -245,7 +245,7 @@ function ModalHistorico({
               {historico.atleta.posicao ?? 'sem posição'}
             </p>
           </div>
-          <button onClick={aoFechar} className="text-slate-400 hover:text-slate-700">
+          <button onClick={aoFechar} className={`${classeAcao} text-slate-400 hover:text-slate-700`}>
             ✕
           </button>
         </header>

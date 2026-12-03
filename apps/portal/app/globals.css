@@ -191,6 +191,7 @@ button:disabled {
   position: sticky;
   top: 0;
   z-index: 5;
+
 }
 .abas {
   display: flex;
@@ -199,10 +200,37 @@ button:disabled {
   overflow-x: auto;
   padding: 6px 16px;
   scrollbar-width: none;
+
+  /* a aba seguinte encaixa ao soltar o dedo, em vez de parar pela metade */
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 16px;
+
+  /*
+   * Sombra de rolagem. Num aparelho de 375 px sobravam 264 px de aba fora
+   * da tela — três das seis, "Tempo real" entre elas — sem nada dizendo
+   * que existiam.
+   *
+   * São quatro camadas: duas brancas que VIAJAM com o conteúdo (`local`)
+   * e duas sombras presas ao viewport da faixa (`scroll`). Quando a
+   * rolagem chega à ponta, a camada branca daquele lado alcança a sombra
+   * e a cobre — a dica some sozinha, sem JavaScript.
+   */
+  background:
+    linear-gradient(90deg, #fff 30%, rgba(255,255,255,0)) left center,
+    linear-gradient(270deg, #fff 30%, rgba(255,255,255,0)) right center,
+    radial-gradient(farthest-side at 0 50%, rgba(15,23,42,.16), rgba(15,23,42,0)) left center,
+    radial-gradient(farthest-side at 100% 50%, rgba(15,23,42,.16), rgba(15,23,42,0)) right center;
+  background-repeat: no-repeat;
+  background-size: 34px 100%, 34px 100%, 15px 100%, 15px 100%;
+  background-attachment: local, local, scroll, scroll;
 }
 .abas::-webkit-scrollbar { display: none; }
+.aba { scroll-snap-align: start; }
 
 .aba {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;   /* o mínimo que um dedo acerta */
   padding: 8px 14px;
   border-radius: 8px;
   font-size: 14px;

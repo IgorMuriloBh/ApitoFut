@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alerta, Botao, Campo, Cartao, classeEntrada } from '../componentes/ui';
+import { Alerta, Botao, Campo, Cartao, classeAcao, classeEntrada } from '../componentes/ui';
 import { EnvioDeImagem } from '../componentes/EnvioDeImagem';
 import { Escudo } from '../componentes/Escudo';
 import {
@@ -63,7 +63,7 @@ export function Atletas({ competicao }: { competicao: CompeticaoDoPainel }) {
           <button
             key={k.id}
             onClick={() => setCategoriaId(k.id)}
-            className={`px-4 py-1.5 rounded-full text-sm border ${
+            className={`inline-flex items-center min-h-11 px-4 py-1.5 rounded-full text-sm border ${
               categoriaId === k.id
                 ? 'bg-marca text-white border-marca'
                 : 'bg-white border-slate-200 text-slate-600'
@@ -157,7 +157,7 @@ export function Atletas({ competicao }: { competicao: CompeticaoDoPainel }) {
                                 </a>
                                 <button
                                   onClick={() => remover(a.inscricaoId, a.nome)}
-                                  className="text-slate-400 hover:text-red-600 text-sm"
+                                  className={`${classeAcao} text-slate-400 hover:text-red-600 text-sm`}
                                 >
                                   remover
                                 </button>

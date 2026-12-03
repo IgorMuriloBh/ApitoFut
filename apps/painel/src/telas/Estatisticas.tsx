@@ -111,7 +111,8 @@ function Ranking({
       {lista.length === 0 ? (
         <p className="px-5 py-8 text-center text-sm text-slate-500">{vazio}</p>
       ) : (
-        <table className="w-full text-sm">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
           <tbody className="divide-y divide-slate-100">
             {lista.map((a, i) => (
               <tr key={a.atletaId}>
@@ -129,7 +130,8 @@ function Ranking({
               </tr>
             ))}
           </tbody>
-        </table>
+          </table>
+        </div>
       )}
     </Cartao>
   );
@@ -228,7 +230,7 @@ function Exportacoes({
                 setBaixando(null);
               }
             }}
-            className="px-4 py-2 rounded-lg text-sm font-medium bg-white border border-slate-300 hover:bg-slate-50 disabled:opacity-50"
+            className="inline-flex items-center justify-center min-h-11 px-4 py-2 rounded-lg text-sm font-medium bg-white border border-slate-300 hover:bg-slate-50 disabled:opacity-50"
           >
             {baixando === chave ? 'Gerando…' : `⤓ ${rotulo}`}
           </button>

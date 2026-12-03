@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alerta, Botao, Campo, classeEntrada } from '../componentes/ui';
+import { Alerta, Botao, Campo, classeAcao, classeEntrada } from '../componentes/ui';
 import { api, sessao, type Sessao } from '../lib/api';
 
 /** entrar · criar conta · "seu cadastro está em análise" */
@@ -84,7 +84,7 @@ export function Login({ aoEntrar }: { aoEntrar: (s: Sessao) => void }) {
             </p>
             <button
               onClick={() => trocarModo('login')}
-              className="mt-6 text-sm text-marca font-medium"
+              className={`${classeAcao} mt-6 text-sm text-marca font-medium`}
             >
               ← Voltar para o login
             </button>

@@ -1775,6 +1775,54 @@ se a tela e o servidor divergirem por um segundo, vale o servidor.
 
 ---
 
+### Auditoria de uso no celular — fase 1 (dezembro/2026)
+
+Auditei as 30 telas do painel e o portal num aparelho emulado de
+375 × 812, medindo em vez de estimar. O diagnóstico completo, com notas
+por módulo e protótipos de antes e depois, está publicado como artefato;
+o que segue é o que entrou em código.
+
+**O que foi medido antes.** O menu ocupava 420 px — 52% da primeira tela
+— e o primeiro botão de ação do painel ficava a 531 px do topo. Na Tabela
+de jogos, 25 dos 27 alvos de toque estavam abaixo de 44 px, com os
+comandos de operação (`programar`, `súmula`, `arte`) em 16 px de altura.
+Quatro tabelas não tinham contêiner de rolagem, então a página inteira
+andava de lado. No portal, 264 px de abas ficavam fora da tela — três das
+seis, "Tempo real" entre elas — sem nada avisando que existiam.
+
+**O piso de 44 px mora em três lugares.** `Botao`, `classeEntrada` e a
+nova `classeAcao`. Essa concentração é o ponto: corrigir o componente
+conserta o sistema inteiro, e foi por isso que um problema presente em
+todas as telas saiu barato. `classeAcao` nasceu aqui como constante
+compartilhada, no mesmo espírito de `classeEntrada`; na fase 2 ela vira
+o componente `Acao`.
+
+**O resultado, medido depois.** Painel: de 16 alvos pequenos em 18 para
+zero. Tabela de jogos: de 25 em 27 para zero. Equipes, Estatísticas e
+Classificação: zero, e as quatro tabelas soltas deixaram de empurrar a
+página de lado. O assistente passou a empilhar os campos abaixo de
+640 px — eles tinham menos de 100 px de largura, com rótulo em quatro
+linhas.
+
+**Um falso positivo que vale registrar.** Os quatro rádios de status da
+competição medem 13 px e apareceram na contagem. Eles estão dentro de
+`<label>` de 78 px, então o alvo real sempre foi grande: quem mede só o
+`<input>` se engana. Não mexi neles.
+
+**A sombra de rolagem das abas do portal** são quatro camadas de fundo:
+duas brancas ancoradas em `local`, que viajam com o conteúdo, e duas
+sombras em `scroll`, presas ao viewport da faixa. Ao chegar na ponta, a
+camada branca alcança a sombra e a cobre — a dica some sozinha, sem
+JavaScript. A primeira tentativa usou uma camada só com `local` e não
+apareceu: ancorada no conteúdo, ela ficava na borda direita do que rola,
+não na da tela.
+
+**O que a fase 1 não resolve.** O menu continua sendo uma parede de
+420 px: trocá-lo por barra inferior é a fase 2, porque muda o hábito de
+quem já usa o sistema. As tabelas continuam rolando de lado dentro do
+cartão — virar lista é fase 3. E a linha de jogo continua se partindo em
+duas no celular; o componente `Confronto` é fase 2.
+
 ## 7. Testes
 
 572 testes em 39 arquivos, ~40s, **sem nenhuma dependência de teste**. Runner

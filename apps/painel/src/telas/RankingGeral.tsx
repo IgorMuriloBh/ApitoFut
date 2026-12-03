@@ -43,7 +43,8 @@ function Lista({
           Nada registrado ainda.
         </p>
       ) : (
-        <table className="w-full text-sm">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
           <tbody className="divide-y divide-slate-100">
             {lista.map((a, i) => (
               <tr key={a.atletaId}>
@@ -58,7 +59,8 @@ function Lista({
               </tr>
             ))}
           </tbody>
-        </table>
+          </table>
+        </div>
       )}
     </Cartao>
   );
