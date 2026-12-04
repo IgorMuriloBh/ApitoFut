@@ -330,6 +330,12 @@ export interface AvisoDeFaixa {
 export interface LadoDoJogo {
   id: string | null;
   nome: string;
+  /**
+   * O texto CRU da vaga, só nas rotas do painel. `nome` já traz "A
+   * definir" quando não há rótulo — essa é legenda nossa, e preenchê-la
+   * no formulário de renomear faria salvá-la como se fosse o nome.
+   */
+  rotulo?: string | null;
   escudoUrl?: string | null;
 }
 
@@ -1502,6 +1508,26 @@ export const api = {
       mandante: LadoDoJogo;
       visitante: LadoDoJogo;
     }>(`/painel/jogos/${jogoId}/confronto`, { metodo: 'PATCH', corpo: dados }),
+
+  /**
+   * Renomeia a vaga ainda aberta de um jogo de mata-mata.
+   *
+   * `perdeuOAutomatico` marca o lado que ERA preenchido por "Levar
+   * classificados" e deixou de ser. Quem sabe o formato aceito é a API,
+   * e repetir a regra aqui criaria duas verdades sobre o que o sistema
+   * reconhece — além de avisar à toa sobre "Vencedor Semifinal 1", que
+   * nunca foi vaga de classificado.
+   */
+  definirRotulos: (
+    jogoId: string,
+    dados: { mandanteRotulo?: string | null; visitanteRotulo?: string | null },
+  ) =>
+    requisitar<{
+      id: string;
+      mandante: LadoDoJogo;
+      visitante: LadoDoJogo;
+      perdeuOAutomatico: { mandante: boolean; visitante: boolean };
+    }>(`/painel/jogos/${jogoId}/rotulos`, { metodo: 'PATCH', corpo: dados }),
 
 
   iniciarJogo: (jogoId: string) =>

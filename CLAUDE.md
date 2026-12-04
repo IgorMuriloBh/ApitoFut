@@ -226,6 +226,17 @@ Estas foram validadas no protótipo e várias estão garantidas por constraint/t
   gravados numa UPDATE só, senão inverter mandante e visitante violaria
   `ck_adversarios` no meio do caminho. Lançar à mão **não desliga o
   gatilho**: havendo fase de mata-mata anterior, o vencedor sobrescreve
+- **A vaga do mata-mata se renomeia enquanto está aberta**
+  (`PATCH /painel/jogos/:id/rotulos`). "1º Grupo A" e "Vencedor
+  Semifinal 1" são o desenho padrão do chaveamento, e ficam na tabela,
+  no portal, na súmula e no CSV até alguém definir a equipe. O avanço
+  **não** depende do texto — `trg_avanca_mata_mata` acha o destino pela
+  POSIÇÃO (`fases.ordem`, `jogos.ordem`). Quem lê o texto é
+  `definirClassificados`, e só reconhece "Nº Grupo X" e "Nº colocado":
+  fora disso a vaga sai do preenchimento automático. A resposta devolve
+  `perdeuOAutomatico`, comparando **antes e depois** — avisar só pelo
+  texto novo daria alarme falso em "Vencedor Semifinal 1", que nunca foi
+  vaga de classificado, e aviso que dispara à toa é aviso que ninguém lê
 - **Suspensão é persistida e se cumpre** (migration 14): o cartão gera, cada jogo
   que a equipe disputa sem o atleta desconta, e atleta suspenso não é escalado.
   Corrigir ou apagar o cartão desfaz a suspensão que ele originou

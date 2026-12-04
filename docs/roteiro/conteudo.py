@@ -515,6 +515,23 @@ ETAPAS = [
             ("Tente <b>trocar equipes</b> num jogo já encerrado.",
              "A opção <b>não aparece</b>: a súmula passaria a falar de quem não "
              "entrou em campo. Reabra o jogo antes, se for mesmo o caso."),
+            ("Num jogo de mata-mata com vaga ainda aberta, clique em "
+             "<b>renomear vaga</b> e troque “1º Grupo A” por <b>Líder da "
+             "Chave A</b>. Salve.",
+             "O texto muda na linha do confronto e também no portal. Um aviso "
+             "âmbar diz que, fora do formato “1º Grupo A”, <b>Levar "
+             "classificados</b> não preenche mais essa vaga sozinho."),
+            ("Renomeie agora a vaga da <b>final</b> (“Vencedor Semifinal 1”).",
+             "O texto muda e <b>nenhum aviso aparece</b>: essa vaga nunca foi "
+             "do preenchimento automático, é do avanço do mata-mata. Encerre a "
+             "semifinal e confira — o vencedor sobe para a final do mesmo "
+             "jeito, porque o avanço vai pela posição do jogo, não pelo texto."),
+            ("Apague o texto de uma vaga e salve.",
+             "Ela volta a mostrar <b>A definir</b>."),
+            ("Procure <b>renomear vaga</b> num jogo da fase de grupos, e num "
+             "jogo de mata-mata que já tem as duas equipes.",
+             "A opção <b>não aparece</b> em nenhum dos dois: só há rótulo para "
+             "corrigir enquanto a vaga está aberta."),
         ],
         "observar": "Se duas equipes empatarem em todos os critérios na posição que "
                     "decide a vaga, o sistema <b>não escolhe</b>: mostra as duas e "

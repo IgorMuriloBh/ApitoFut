@@ -459,6 +459,15 @@ function LinhaDeJogo({
   const [visitanteId, setVisitanteId] = useState(j.visitante.id ?? '');
   const [salvandoConfronto, setSalvandoConfronto] = useState(false);
 
+  const [editandoRotulos, setEditandoRotulos] = useState(false);
+  const [mandanteRotulo, setMandanteRotulo] = useState(j.mandante.rotulo ?? '');
+  const [visitanteRotulo, setVisitanteRotulo] = useState(
+    j.visitante.rotulo ?? '',
+  );
+  const [salvandoRotulos, setSalvandoRotulos] = useState(false);
+  /** Lados que deixaram de ser preenchidos por "Levar classificados". */
+  const [vagaManual, setVagaManual] = useState<string[]>([]);
+
   async function abrirConfronto() {
     if (editandoConfronto) return setEditandoConfronto(false);
     setErro(null);
@@ -492,6 +501,44 @@ function LinhaDeJogo({
     }
   }
 
+  function abrirRotulos() {
+    if (editandoRotulos) return setEditandoRotulos(false);
+    setErro(null);
+    setVagaManual([]);
+    setMandanteRotulo(j.mandante.rotulo ?? '');
+    setVisitanteRotulo(j.visitante.rotulo ?? '');
+    setEditandoRotulos(true);
+  }
+
+  async function salvarRotulos() {
+    setSalvandoRotulos(true);
+    try {
+      const r = await api.definirRotulos(j.id, {
+        // só manda o lado que é vaga: o lado com equipe não tem rótulo
+        // visível, e mandá-lo sobrescreveria o que o chaveamento guardou
+        ...(j.mandante.id ? {} : { mandanteRotulo: mandanteRotulo || null }),
+        ...(j.visitante.id ? {} : { visitanteRotulo: visitanteRotulo || null }),
+      });
+
+      // o aviso que importa: a vaga que ERA preenchida pelos classificados
+      // e deixou de ser. Só se descobriria clicando em "Levar
+      // classificados" e vendo a vaga não mudar. Quem decide é a API —
+      // ela conhece o formato e sabe como o rótulo estava antes
+      const perdidos: string[] = [];
+      if (r.perdeuOAutomatico.mandante) perdidos.push(r.mandante.nome);
+      if (r.perdeuOAutomatico.visitante) perdidos.push(r.visitante.nome);
+      setVagaManual(perdidos);
+
+      if (!perdidos.length) setEditandoRotulos(false);
+      setErro(null);
+      aoProgramar();
+    } catch (e) {
+      setErro(e instanceof ErroDaApi ? e.message : 'Falha ao salvar o rótulo.');
+    } finally {
+      setSalvandoRotulos(false);
+    }
+  }
+
   async function salvar() {
     try {
       await api.programarJogo(j.id, {
@@ -514,6 +561,10 @@ function LinhaDeJogo({
   // de quem não entrou em campo. A API recusa igual — isto é só a tela
   const podeTrocarConfronto =
     j.fase?.tipo === 'mata' && (j.status === 'agendado' || j.status === 'adiado');
+
+  // o rótulo só é lido enquanto a vaga está aberta: com as duas equipes
+  // definidas ele existe no banco mas não aparece em tela nenhuma
+  const temVagaAberta = !j.mandante.id || !j.visitante.id;
 
   return (
     <div className="px-5 py-2.5 border-t border-slate-100 text-sm">
@@ -539,6 +590,17 @@ function LinhaDeJogo({
             title="Lançar ou trocar as equipes deste jogo"
           >
             {j.mandante.id && j.visitante.id ? 'trocar equipes' : '⚔ definir equipes'}
+          </button>
+        )}
+        {/* renomear a VAGA, não a equipe: só aparece onde há vaga aberta,
+            que é o único lugar em que esse texto chega à tela */}
+        {podeEscrever('tabela') && podeTrocarConfronto && temVagaAberta && (
+          <button
+            onClick={abrirRotulos}
+            className={`${classeAcao} text-xs text-slate-500 hover:text-slate-900`}
+            title="Mudar o texto da vaga ainda não preenchida"
+          >
+            ✎ renomear vaga
           </button>
         )}
         {/* a súmula em branco é o papel que vai para a mesa (RF018); a
@@ -630,6 +692,73 @@ function LinhaDeJogo({
               ⚠ Este jogo recebe o vencedor de uma fase anterior. Quando
               aquele jogo for encerrado, o vencedor substitui o que você
               lançar aqui.
+            </p>
+          )}
+        </div>
+      )}
+
+      {editandoRotulos && (
+        <div className="mt-2 pl-2 border-l-2 border-sky-300 space-y-1.5">
+          <div className="flex flex-wrap items-end gap-2">
+            {j.mandante.id ? (
+              <span className="text-xs text-slate-500 self-center pb-2">
+                {j.mandante.nome}
+              </span>
+            ) : (
+              <input
+                className={`${classeEntrada} ${LARGURA_DO_CAMPO.largo}`}
+                value={mandanteRotulo}
+                onChange={(e) => setMandanteRotulo(e.target.value)}
+                placeholder="Vaga do mandante"
+                maxLength={60}
+                aria-label="Rótulo da vaga do mandante"
+              />
+            )}
+            {/* no celular os dois campos empilham e o "×" vira um glifo
+                solto numa linha só dele, sem nada para separar */}
+            <span className="hidden sm:inline text-xs text-slate-500 self-center pb-2">
+              ×
+            </span>
+            {j.visitante.id ? (
+              <span className="text-xs text-slate-500 self-center pb-2">
+                {j.visitante.nome}
+              </span>
+            ) : (
+              <input
+                className={`${classeEntrada} ${LARGURA_DO_CAMPO.largo}`}
+                value={visitanteRotulo}
+                onChange={(e) => setVisitanteRotulo(e.target.value)}
+                placeholder="Vaga do visitante"
+                maxLength={60}
+                aria-label="Rótulo da vaga do visitante"
+              />
+            )}
+            <Botao onClick={() => void salvarRotulos()} disabled={salvandoRotulos}>
+              {salvandoRotulos ? 'Salvando…' : 'Salvar'}
+            </Botao>
+            <Botao variante="neutro" onClick={() => setEditandoRotulos(false)}>
+              {vagaManual.length ? 'Fechar' : 'Cancelar'}
+            </Botao>
+          </div>
+
+          {erro && <Alerta tom="erro">{erro}</Alerta>}
+
+          <p className="text-xs text-slate-500">
+            Este texto aparece na tabela, no portal, na súmula impressa e no
+            CSV enquanto a vaga não tiver equipe. Em branco, volta a{' '}
+            <b>A definir</b>. O avanço do mata-mata não depende dele — quem
+            encerra a fase anterior continua subindo para cá.
+          </p>
+
+          {/* a consequência que ninguém descobriria sozinho: o preenchimento
+              automático lê o TEXTO, e só reconhece "1º Grupo A" e
+              "3º colocado". Fora disso a vaga passa a ser lançada à mão */}
+          {vagaManual.length > 0 && (
+            <p className="text-xs text-amber-700">
+              ⚠ <b>{vagaManual.join('” e “')}</b>: fora do formato
+              “1º Grupo A”, o botão <b>Levar classificados</b> não preenche
+              mais esta vaga sozinho. Use <b>definir equipes</b> quando a
+              fase de grupos terminar.
             </p>
           )}
         </div>

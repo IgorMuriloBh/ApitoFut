@@ -507,3 +507,239 @@ describe('confronto do mata-mata lançado à mão', () => {
     await admin.usuarios.deleteMany({ where: { nome: { startsWith: PREFIXO } } });
   });
 });
+
+/**
+ * Renomear a VAGA de um jogo de mata-mata (RF017).
+ *
+ * "1º Grupo A" e "Vencedor Semifinal 1" são o desenho padrão do
+ * chaveamento, e nem sempre descrevem o que a competição combinou. O
+ * texto fica na tabela, no portal, na súmula impressa e no CSV enquanto
+ * a vaga não tiver equipe — renomear é a única forma de corrigi-lo sem
+ * já definir a equipe.
+ *
+ * A outra ponta — que renomear tira a vaga do preenchimento automático —
+ * é testada em `classificados.e2e.spec.ts`, onde há fase de grupos de
+ * verdade para alimentar.
+ */
+describe('rótulo da vaga do mata-mata', () => {
+  let cat3: string;
+  let final3: string;
+  let deGrupo3: string;
+  const times3: string[] = [];
+
+  before(async () => {
+    const nova = await admin.categorias.create({
+      data: { competicao_id: COMP, nome: `${PREFIXO} Rotulos` },
+    });
+    cat3 = nova.id;
+
+    for (let i = 1; i <= 2; i++) {
+      const t = await admin.times.create({
+        data: { competicao_id: COMP, nome: `${PREFIXO} RT ${i}` },
+      });
+      await admin.categoria_times.create({
+        data: { categoria_id: cat3, time_id: t.id },
+      });
+      times3.push(t.id);
+    }
+
+    const fGrupos = await admin.fases.create({
+      data: { categoria_id: cat3, chave: 'grupos', nome: 'Fase de Grupos', tipo: 'grupos', ordem: 1 },
+    });
+    const fFinal = await admin.fases.create({
+      data: { categoria_id: cat3, chave: 'final', nome: 'Final', tipo: 'mata', ordem: 2 },
+    });
+
+    deGrupo3 = (
+      await admin.jogos.create({
+        data: {
+          categoria_id: cat3, fase_id: fGrupos.id, rodada: 1, ordem: 0,
+          mandante_id: times3[0], visitante_id: times3[1], status: 'agendado',
+        },
+      })
+    ).id;
+
+    final3 = (
+      await admin.jogos.create({
+        data: {
+          categoria_id: cat3, fase_id: fFinal.id, ordem: 0,
+          mandante_rotulo: '1º Grupo A',
+          visitante_rotulo: 'Vencedor Semifinal 2',
+          status: 'agendado',
+        },
+      })
+    ).id;
+  });
+
+  const renomear = (corpo: unknown, alvo = final3) =>
+    api(`/painel/jogos/${alvo}/rotulos`, 'PATCH', corpo);
+
+  test('troca o texto dos dois lados e a tabela passa a mostrá-lo', async () => {
+    const r = await renomear({
+      mandanteRotulo: 'Campeão do Grupo A',
+      visitanteRotulo: 'Melhor 2º colocado geral',
+    });
+    assert.equal(r.code, 200, JSON.stringify(r.corpo));
+    assert.equal(r.corpo.mandante.nome, 'Campeão do Grupo A');
+    assert.equal(r.corpo.visitante.nome, 'Melhor 2º colocado geral');
+
+    const t = await api(`/painel/categorias/${cat3}/tabela`);
+    const naTela = t.corpo.find((j: any) => j.id === final3);
+    assert.equal(naTela.mandante.nome, 'Campeão do Grupo A');
+    assert.equal(naTela.mandante.rotulo, 'Campeão do Grupo A');
+    assert.equal(naTela.mandante.id, null, 'renomear não inventou equipe');
+  });
+
+  test('o lado omitido fica como está', async () => {
+    const r = await renomear({ mandanteRotulo: 'Vencedor da repescagem' });
+    assert.equal(r.corpo.mandante.nome, 'Vencedor da repescagem');
+    assert.equal(r.corpo.visitante.nome, 'Melhor 2º colocado geral');
+  });
+
+  test('vazio e null voltam a "A definir", sem guardar a legenda', async () => {
+    for (const nada of ['', '   ', null]) {
+      const r = await renomear({ mandanteRotulo: nada });
+      assert.equal(r.code, 200, JSON.stringify(nada));
+      assert.equal(r.corpo.mandante.nome, 'A definir');
+      // o cru é NULO: "A definir" é legenda da tela, não o nome da vaga —
+      // gravá-la faria o próximo formulário trazê-la preenchida
+      assert.equal(r.corpo.mandante.rotulo, null, JSON.stringify(nada));
+    }
+  });
+
+  test('quebra de linha e espaço dobrado viram uma linha só', async () => {
+    const r = await renomear({ mandanteRotulo: '  Vencedor\n  da   chave B ' });
+    assert.equal(r.corpo.mandante.nome, 'Vencedor da chave B');
+  });
+
+  test('`perdeuOAutomatico` compara com o rótulo ANTERIOR, não só com o novo', async () => {
+    // põe o mandante num formato reconhecido e o visitante fora dele
+    await renomear({
+      mandanteRotulo: '1º Grupo A',
+      visitanteRotulo: 'Vencedor Semifinal 2',
+    });
+
+    const r = await renomear({
+      mandanteRotulo: 'Campeão do Grupo A',
+      visitanteRotulo: 'Quem vencer a repescagem',
+    });
+    assert.equal(
+      r.corpo.perdeuOAutomatico.mandante,
+      true,
+      'era "1º Grupo A" e deixou de ser reconhecido',
+    );
+    assert.equal(
+      r.corpo.perdeuOAutomatico.visitante,
+      false,
+      '"Vencedor Semifinal 2" é vaga do gatilho: nunca foi do automático',
+    );
+  });
+
+  test('reenviar o mesmo texto reconhecido não dispara o aviso', async () => {
+    await renomear({ mandanteRotulo: '2º Grupo B' });
+    const r = await renomear({ mandanteRotulo: '2º Grupo B' });
+    assert.equal(r.corpo.perdeuOAutomatico.mandante, false);
+  });
+
+  test('texto gigante é recusado com o motivo, não truncado em silêncio', async () => {
+    const r = await renomear({ mandanteRotulo: 'x'.repeat(61) });
+    assert.equal(r.code, 400);
+    assert.match(r.corpo.message, /60 caracteres/);
+
+    const noLimite = await renomear({ mandanteRotulo: 'y'.repeat(60) });
+    assert.equal(noLimite.code, 200);
+  });
+
+  test('o que não é texto responde 400', async () => {
+    const r = await renomear({ mandanteRotulo: 42 });
+    assert.equal(r.code, 400);
+    assert.match(r.corpo.message, /texto/i);
+  });
+
+  test('corpo vazio não apaga os dois rótulos por engano', async () => {
+    const r = await renomear({});
+    assert.equal(r.code, 400);
+  });
+
+  test('fase de grupos é recusada: lá as duas equipes já são conhecidas', async () => {
+    const r = await renomear({ mandanteRotulo: 'Qualquer' }, deGrupo3);
+    assert.equal(r.code, 400);
+    assert.match(r.corpo.message, /mata-mata/i);
+  });
+
+  test('jogo que já começou é recusado — o rótulo não aparece mais', async () => {
+    await admin.jogos.update({
+      where: { id: final3 },
+      data: { mandante_id: times3[0], visitante_id: times3[1], status: 'encerrado' },
+    });
+    const r = await renomear({ mandanteRotulo: 'Tarde demais' });
+    assert.equal(r.code, 409);
+    await admin.jogos.update({
+      where: { id: final3 },
+      data: { mandante_id: null, visitante_id: null, status: 'agendado' },
+    });
+  });
+
+  test('renomear não mexe no avanço do mata-mata: ele vai pela posição', async () => {
+    // a final recebe o vencedor da fase anterior pela ORDEM, não pelo
+    // texto. Com o rótulo trocado por algo que nenhum chaveamento
+    // escreveria, o gatilho tem de continuar entregando o vencedor
+    const fSemi = await admin.fases.create({
+      data: { categoria_id: cat3, chave: 'semi', nome: 'Semifinal', tipo: 'mata', ordem: 3 },
+    });
+    const fDecisao = await admin.fases.create({
+      data: { categoria_id: cat3, chave: 'decisao', nome: 'Decisão', tipo: 'mata', ordem: 4 },
+    });
+    const semi = await admin.jogos.create({
+      data: {
+        categoria_id: cat3, fase_id: fSemi.id, ordem: 0,
+        mandante_id: times3[0], visitante_id: times3[1], status: 'agendado',
+      },
+    });
+    const decisao = await admin.jogos.create({
+      data: {
+        categoria_id: cat3, fase_id: fDecisao.id, ordem: 0,
+        mandante_rotulo: 'Vencedor Semifinal 1', status: 'agendado',
+      },
+    });
+
+    await renomear({ mandanteRotulo: 'Quem passar pela semi' }, decisao.id);
+
+    await admin.jogos.update({
+      where: { id: semi.id },
+      data: { status: 'encerrado', placar_mandante: 2, placar_visitante: 0 },
+    });
+
+    const depois = await admin.jogos.findUniqueOrThrow({
+      where: { id: decisao.id },
+    });
+    assert.equal(depois.mandante_id, times3[0], 'o gatilho parou de subir');
+  });
+
+  test('o mesário não renomeia vaga: é configuração, não operação', async () => {
+    const email = `${PREFIXO.toLowerCase().replace(/ /g, '-')}-rot@teste.com`;
+    const convite = await api('/equipe', 'POST', {
+      nome: `${PREFIXO} Mesário Rotulo`,
+      email,
+      perfil: 'mesario',
+    });
+    const login = await fetch(`${base}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, senha: convite.corpo.senhaProvisoria }),
+    });
+    const doMesario = ((await login.json()) as any).token;
+
+    const r = await fetch(`${base}/painel/jogos/${final3}/rotulos`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${doMesario}`,
+      },
+      body: JSON.stringify({ mandanteRotulo: 'Não deveria' }),
+    });
+    assert.equal(r.status, 403);
+
+    await admin.usuarios.deleteMany({ where: { nome: { startsWith: PREFIXO } } });
+  });
+});

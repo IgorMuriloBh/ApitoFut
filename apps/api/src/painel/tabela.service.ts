@@ -16,6 +16,7 @@ import {
   ORDEM_FASES,
   cruzamentosPadrao,
   distribuirEmGrupos,
+  interpretarRotulo,
   montarConfrontoCruzado,
   montarFaseDeGrupos,
   montarMataMata,
@@ -727,6 +728,145 @@ export class TabelaService {
   }
 
   /**
+   * Renomeia a VAGA de um jogo de mata-mata (RF017).
+   *
+   * ── POR QUE ISTO EXISTE ──────────────────────────────────────────
+   * A geração escreve os rótulos pelo desenho padrão do chaveamento:
+   * "1º Grupo A", "Vencedor Semifinal 1". Eles são o que o organizador
+   * e o público leem na tabela enquanto a vaga está aberta — e nem
+   * sempre descrevem o que a competição combinou. Chave de repescagem,
+   * grupo com nome próprio, final que recebe o vencedor de um
+   * quadrangular: o rótulo errado fica na tela, na súmula impressa e no
+   * CSV até alguém definir a equipe à mão.
+   *
+   * ── O QUE NÃO MUDA ───────────────────────────────────────────────
+   * O rótulo **não** governa o avanço do mata-mata. `trg_avanca_mata_mata`
+   * (migration 13) acha o destino do vencedor pela POSIÇÃO — ordem da
+   * fase e ordem do jogo —, nunca pelo texto. Renomear a vaga não
+   * desarruma o chaveamento, e é por isso que esta porta pode existir
+   * sem um só `if` no gatilho.
+   *
+   * ── O QUE MUDA, E A TELA PRECISA DIZER ───────────────────────────
+   * `definirClassificados` é o outro caminho, e esse LÊ o texto:
+   * `interpretarRotulo` só reconhece "Nº Grupo X" e "Nº colocado". Um
+   * rótulo fora desse formato deixa de ser preenchido sozinho pelos
+   * classificados dos grupos — a vaga passa a ser lançada à mão. Não é
+   * motivo para recusar, é motivo para avisar, e por isso a resposta
+   * devolve `vagaAutomatica` de cada lado.
+   *
+   * Recusa jogo fora de `agendado`/`adiado`, como `definirConfronto`:
+   * jogo que já começou tem equipe em campo, e o rótulo que ninguém vê
+   * mais não é o que o organizador está tentando corrigir.
+   */
+  definirRotulos(
+    organizacaoId: string,
+    jogoId: string,
+    dados: { mandanteRotulo?: string | null; visitanteRotulo?: string | null },
+  ) {
+    exigir(
+      dados.mandanteRotulo !== undefined || dados.visitanteRotulo !== undefined,
+      'Informe ao menos um dos rótulos.',
+    );
+
+    const limpar = (bruto: string | null | undefined) => {
+      if (bruto === undefined) return undefined;
+      if (bruto === null) return null;
+      if (typeof bruto !== 'string') {
+        throw new BadRequestException('O rótulo da vaga deve ser um texto.');
+      }
+      // uma linha só: o rótulo entra numa linha de confronto, na arte e
+      // na súmula impressa, e quebra de linha ali desmonta o layout
+      const texto = bruto.replace(/\s+/g, ' ').trim();
+      if (texto.length > 60) {
+        throw new BadRequestException(
+          'O rótulo da vaga passou de 60 caracteres. Ele é lido numa linha ' +
+            'de confronto, ao lado do escudo.',
+        );
+      }
+      return texto || null;
+    };
+
+    const mandanteRotulo = limpar(dados.mandanteRotulo);
+    const visitanteRotulo = limpar(dados.visitanteRotulo);
+
+    return this.prisma.comOrganizacao(organizacaoId, async (tx) => {
+      const jogo = await tx.jogos.findUnique({
+        where: { id: jogoId },
+        include: { fases: true },
+      });
+      if (!jogo) throw new NotFoundException('Jogo não encontrado.');
+
+      exigir(
+        jogo.fases?.tipo === 'mata',
+        'Só jogo de mata-mata tem rótulo de vaga: na fase de grupos o ' +
+          'confronto vem do rodízio e as duas equipes já são conhecidas.',
+      );
+
+      if (jogo.status !== 'agendado' && jogo.status !== 'adiado') {
+        throw new ConflictException(
+          'O jogo já saiu do agendado. O rótulo da vaga não vale mais — ' +
+            'as equipes estão definidas.',
+        );
+      }
+
+      const atualizado = await tx.jogos.update({
+        where: { id: jogoId },
+        data: {
+          ...(mandanteRotulo !== undefined && {
+            mandante_rotulo: mandanteRotulo,
+          }),
+          ...(visitanteRotulo !== undefined && {
+            visitante_rotulo: visitanteRotulo,
+          }),
+        },
+        include: {
+          times_jogos_mandante_idTotimes: {
+            select: { id: true, nome: true, escudo_url: true },
+          },
+          times_jogos_visitante_idTotimes: {
+            select: { id: true, nome: true, escudo_url: true },
+          },
+        },
+      });
+
+      return {
+        id: atualizado.id,
+        mandante: ladoDoJogo(
+          atualizado.times_jogos_mandante_idTotimes,
+          atualizado.mandante_rotulo,
+        ),
+        visitante: ladoDoJogo(
+          atualizado.times_jogos_visitante_idTotimes,
+          atualizado.visitante_rotulo,
+        ),
+        /**
+         * Lado que ACABOU de sair do preenchimento automático — era uma
+         * vaga que "Levar classificados" resolvia, e com o texto novo
+         * não é mais.
+         *
+         * É a pergunta exata que a tela precisa fazer, e por isso vem
+         * respondida daqui: o formato aceito mora em `interpretarRotulo`,
+         * e repetir a regra no painel criaria duas verdades sobre o que
+         * o sistema reconhece.
+         *
+         * O "antes" é o que impede o alarme falso. "Vencedor Semifinal 1"
+         * nunca foi vaga de classificado — é do gatilho —, então
+         * renomeá-lo não tira nada de ninguém. Avisar ali ensinaria o
+         * organizador a ignorar o aviso que importa.
+         */
+        perdeuOAutomatico: {
+          mandante:
+            interpretarRotulo(jogo.mandante_rotulo) !== null &&
+            interpretarRotulo(atualizado.mandante_rotulo) === null,
+          visitante:
+            interpretarRotulo(jogo.visitante_rotulo) !== null &&
+            interpretarRotulo(atualizado.visitante_rotulo) === null,
+        },
+      };
+    });
+  }
+
+  /**
    * Rearranja os confrontos de UMA rodada (RF015).
    *
    * ── POR QUE NÃO É O `definirConfronto` ───────────────────────────
@@ -932,11 +1072,16 @@ function ladoDoJogo(
   rotulo: string | null,
 ) {
   if (!time) {
-    return { id: null, nome: rotulo ?? 'A definir', escudoUrl: null };
+    // `rotulo` vai junto do `nome` de propósito: a tela que RENOMEIA a
+    // vaga precisa do texto cru para preencher o campo, e "A definir" é
+    // legenda nossa para a vaga sem rótulo — preenchê-la no formulário
+    // faria o organizador salvar a legenda como se fosse o nome dela
+    return { id: null, nome: rotulo ?? 'A definir', rotulo, escudoUrl: null };
   }
   return {
     id: time.id,
     nome: time.nome,
+    rotulo: null,
     escudoUrl: urlPublica(time.escudo_url),
   };
 }

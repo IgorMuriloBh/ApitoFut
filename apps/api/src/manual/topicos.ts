@@ -441,6 +441,24 @@ export const TOPICOS: TopicoDoManual[] = [
     acao: 'Ir para Tabela de jogos',
   },
   {
+    id: 'renomear-vaga',
+    titulo: 'Mudar o texto da vaga do mata-mata',
+    resumo: '"1º Grupo A" pode virar o que a sua competição chama de verdade.',
+    corpo: [
+      'A geração da tabela escreve as vagas pelo desenho padrão do chaveamento: "1º Grupo A", "Vencedor Semifinal 1". Esse texto fica na tabela, no portal, na súmula impressa e no CSV enquanto a vaga não tiver equipe.',
+      'Para mudá-lo, na Tabela de jogos clique em **renomear vaga** no jogo de mata-mata. O botão aparece só onde há vaga em aberto — com as duas equipes definidas não há texto nenhum para corrigir.',
+      'Deixar em branco volta a mostrar **A definir**.',
+      'Renomear não mexe no chaveamento: quem encerra a fase anterior continua subindo para cá. O sistema acha o caminho do vencedor pela posição do jogo, não pelo texto.',
+      'O que muda é o botão **Levar classificados**: ele lê o texto e só reconhece os formatos "1º Grupo A" e "3º colocado". Fora deles, a vaga passa a ser lançada à mão em **definir equipes** quando a fase de grupos terminar — e a tela avisa na hora em que isso acontece.',
+      'Quem pode: responsável pela conta e gestor. O mesário opera a partida, não monta o confronto.',
+    ],
+    palavras:
+      'renomear vaga mudar nome 1 grupo a vencedor semifinal mudar label alterar texto do confronto editar rotulo chave repescagem taca prata nome da vaga',
+    onde: ['painel'],
+    destino: { painel: { tela: 'competicao', secao: 'tabela' } },
+    acao: 'Ir para Tabela de jogos',
+  },
+  {
     id: 'confronto-manual',
     titulo: 'Lançar as equipes do mata-mata à mão',
     resumo: 'Você escolhe quem joga as oitavas, quartas, semi ou final.',

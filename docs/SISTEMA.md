@@ -47,7 +47,7 @@ docker compose up -d      # PostgreSQL 18 + Adminer (migrations rodam sozinhas)
 npm run api:dev           # API      → localhost:3000
 npm run portal:dev        # portal   → localhost:3001
 npm run painel:dev        # painel   → localhost:5173
-npm test                  # 809 testes (exige o banco de pé)
+npm test                  # 823 testes (exige o banco de pé)
 ```
 
 Login de desenvolvimento: `demo@apitofut.com` / `demo`.
@@ -336,6 +336,7 @@ isso o `categoriaId` seria porta lateral para ler dados de outra organização.
 | `POST` | `/painel/categorias/:id/classificados` | Grupos → primeira fase eliminatória; 409 com jogo de grupo em aberto |
 | `PATCH` | `/painel/jogos/:id/programacao` | Data, hora e campo |
 | `PATCH` | `/painel/jogos/:id/confronto` | Equipes do mata-mata à mão; só fase `mata` e jogo agendado |
+| `PATCH` | `/painel/jogos/:id/rotulos` | Renomeia a VAGA do mata-mata; devolve `perdeuOAutomatico` |
 | `GET` `POST` | `/painel/eventos` | Eventos da conta (RF035) |
 | `GET` `PATCH` | `/painel/eventos/:id` | Detalhe com lotes e vendas; publicar exige lote ativo |
 | `POST` | `/painel/eventos/:id/lotes` | Cria ou altera lote (o `id` no corpo decide) |
@@ -1484,6 +1485,41 @@ Duas decisões que não são óbvias no código:
 `paresPrimeiraFase`; um teste percorre tudo que a geração escreve e exige que o
 parser entenda, senão um rótulo novo viraria vaga eterna sem ninguém notar.
 
+### Renomear a vaga (`PATCH /painel/jogos/:id/rotulos`)
+
+Os rótulos que a geração escreve são o desenho PADRÃO do chaveamento. Eles
+ficam na tabela, no portal, na súmula impressa e no CSV enquanto a vaga não
+tiver equipe — e nem sempre descrevem o que a competição combinou: chave de
+repescagem, grupo com nome próprio, final que recebe o vencedor de um
+quadrangular. Sem esta rota, a única forma de tirar "1º Grupo A" da tela era
+já definir a equipe, o que não se pode fazer antes de a fase de grupos acabar.
+
+Três coisas que sustentam a decisão:
+
+- **O avanço do mata-mata não lê o rótulo.** `trg_avanca_mata_mata`
+  (migration 13) acha o destino do vencedor pela POSIÇÃO — `fases.ordem` e
+  `jogos.ordem`. Renomear não desarruma o chaveamento, e é por isso que esta
+  porta existe sem um `if` novo no gatilho. Um teste encerra uma semifinal com
+  a final renomeada para algo que nenhum chaveamento escreveria e exige que o
+  vencedor suba igual.
+- **`definirClassificados` LÊ o rótulo**, e só reconhece "Nº Grupo X" e
+  "Nº colocado". Fora desse formato a vaga deixa de ser preenchida sozinha.
+  Isso é decisão legítima do organizador — não é motivo para recusar, é motivo
+  para avisar.
+- **`perdeuOAutomatico` compara ANTES e DEPOIS.** Avisar só porque o rótulo
+  novo não casa com o parser produziria alarme falso em "Vencedor Semifinal 1",
+  que nunca foi vaga de classificado: é do gatilho. Aviso que dispara à toa
+  ensina o organizador a ignorar o aviso que importa. A conta mora na API,
+  onde a regexp mora — repeti-la no painel criaria duas verdades sobre o que
+  o sistema reconhece.
+
+Recusa jogo fora de `agendado`/`adiado` (409) e fase de grupos (400), pelos
+mesmos motivos de `definirConfronto`. O texto é normalizado para uma linha
+(`\s+` → espaço) e limitado a 60 caracteres: ele é lido numa linha de
+confronto, ao lado do escudo. Em branco, volta a `null`, e a tela mostra
+"A definir" — que é legenda nossa, não o nome da vaga, e por isso não é
+gravada.
+
 **A coluna extra passou a ser gravável junto com isso.** `categoria_coluna_extra`
 existia desde a migration 05 e nada escrevia nela: a coluna aparecia sempre em 0
 e, como critério, nunca desempatava. Recusar a vaga empatada mandando o
@@ -1933,7 +1969,7 @@ mecânica a partir daqui.
 
 ## 7. Testes
 
-809 testes em 52 arquivos, ~30s, **sem nenhuma dependência de teste**. Runner
+823 testes em 52 arquivos, ~30s, **sem nenhuma dependência de teste**. Runner
 nativo do Node 24 e `fetch` global.
 
 ```bash

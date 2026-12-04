@@ -249,6 +249,79 @@ describe('definir classificados', () => {
     });
     assert.equal(depois.mandante_id, semi.mandante_id);
   });
+
+  /**
+   * A consequência de renomear a vaga (RF017).
+   *
+   * `trg_avanca_mata_mata` acha o destino pela POSIÇÃO, então renomear
+   * não desarruma o chaveamento. Mas ESTA rota lê o TEXTO: quem não casa
+   * com "Nº Grupo X" deixa de ser preenchido sozinho. Isso é decisão
+   * legítima do organizador — e é por isso que a resposta de renomear
+   * devolve `vagaAutomatica`, para a tela avisar em vez de o organizador
+   * descobrir clicando e a vaga não mudar.
+   */
+  test('vaga renomeada fora do formato deixa de ser preenchida sozinha', async () => {
+    const semis = daFase(await jogos(), 'mata').filter(
+      (j) => j.mandante_rotulo && !j.mandante_rotulo.startsWith('Vencedor'),
+    );
+    // devolve as semifinais ao estado de vaga aberta: os testes acima já
+    // as preencheram e encerraram uma delas
+    for (const s of semis) {
+      await admin.jogos.update({
+        where: { id: s.id },
+        data: {
+          mandante_id: null,
+          visitante_id: null,
+          status: 'agendado',
+          placar_mandante: 0,
+          placar_visitante: 0,
+        },
+      });
+    }
+
+    const alvo = semis[0];
+    const r = await api(`/painel/jogos/${alvo.id}/rotulos`, 'PATCH', {
+      mandanteRotulo: 'Campeão do Grupo A',
+    });
+    assert.equal(r.code, 200, JSON.stringify(r.corpo));
+    assert.equal(r.corpo.mandante.nome, 'Campeão do Grupo A');
+    assert.equal(
+      r.corpo.perdeuOAutomatico.mandante,
+      true,
+      'era "1º Grupo A" e a tela precisa avisar que deixou de ser',
+    );
+    assert.equal(
+      r.corpo.perdeuOAutomatico.visitante,
+      false,
+      'o lado intocado não perdeu nada',
+    );
+
+    const levou = await api(
+      `/painel/categorias/${categoria}/classificados`,
+      'POST',
+    );
+    assert.equal(levou.code, 201);
+
+    const depois = daFase(await jogos(), 'mata').find((j) => j.id === alvo.id)!;
+    assert.equal(
+      depois.mandante_id,
+      null,
+      'o rótulo renomeado foi preenchido mesmo assim',
+    );
+    assert.ok(
+      depois.visitante_id,
+      'o lado que ficou no formato deixou de ser preenchido',
+    );
+    // e o texto renomeado continua lá, para ser lançado à mão
+    assert.equal(depois.mandante_rotulo, 'Campeão do Grupo A');
+
+    // devolve o rótulo original: o `describe` seguinte conta as quatro
+    // vagas de classificado, e uma a menos o faria falhar longe daqui
+    await admin.jogos.update({
+      where: { id: alvo.id },
+      data: { mandante_rotulo: alvo.mandante_rotulo },
+    });
+  });
 });
 
 describe('coluna extra desempata a vaga', () => {

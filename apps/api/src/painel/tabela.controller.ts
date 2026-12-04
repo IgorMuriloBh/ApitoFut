@@ -138,6 +138,24 @@ export class TabelaController {
     return this.tabela.definirConfronto(req.sessao.org, jogoId, corpo ?? {});
   }
 
+  /**
+   * PATCH /painel/jogos/:id/rotulos — renomeia a vaga ainda aberta de um
+   * jogo de mata-mata (RF017).
+   *
+   * "1º Grupo A" e "Vencedor Semifinal 1" são o desenho padrão do
+   * chaveamento, e nem sempre descrevem o que a competição combinou.
+   * Omitir um lado o deixa como está; `null` ou vazio volta a mostrar
+   * "A definir".
+   */
+  @Patch('jogos/:jogoId/rotulos')
+  definirRotulos(
+    @Req() req: RequestAutenticado,
+    @Param('jogoId', ParseUUIDPipe) jogoId: string,
+    @Body() corpo: { mandanteRotulo?: string | null; visitanteRotulo?: string | null },
+  ) {
+    return this.tabela.definirRotulos(req.sessao.org, jogoId, corpo ?? {});
+  }
+
   /** Lançamento posterior de data, hora e campo. */
   @Patch('jogos/:jogoId/programacao')
   programar(
