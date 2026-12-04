@@ -553,9 +553,12 @@ export const TOPICOS: TopicoDoManual[] = [
       'Conta só a fase de grupos e apenas jogo encerrado — inclusive para os cartões.',
       'Toda equipe inscrita aparece, mesmo sem ter jogado ainda, zerada.',
       'Os critérios de desempate são configuráveis, e há uma regra que pega desprevenido: **esconder uma coluna também a remove dos critérios**. Não dá para desempatar por algo que a tabela não mostra.',
+      'No portal, logo abaixo da tabela aparece a ordem em que ela foi montada — "Pontos → Saldo de gols → Vitórias…" —, para quem acompanha entender por que uma equipe está à frente da outra.',
+      'As colunas do portal são as que você marcou na categoria: escondeu "gols contra", ele some lá também; ligou cartões ou aproveitamento, eles aparecem.',
+      'No celular a tabela vira lista — posição, equipe e os pontos em destaque, com os demais números numa linha embaixo. Nenhuma coluna fica de fora, por mais estreita que seja a tela.',
     ],
     palavras:
-      'classificacao tabela pontos desempate criterio desempatar quem ganhou empate saldo gols posicao lider ordem colunas',
+      'classificacao tabela pontos desempate criterio desempatar quem ganhou empate saldo gols posicao lider ordem colunas celular telefone portal sumiu coluna escondida',
     onde: ['painel', 'portal'],
     destino: { painel: { tela: 'competicao', secao: 'classificacao' } },
     acao: 'Ir para Classificação',

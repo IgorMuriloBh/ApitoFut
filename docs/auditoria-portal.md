@@ -295,7 +295,7 @@ Tudo em `globals.css`, zero mudança de componente, risco quase nulo:
 5. **`<nav aria-label>` + `aria-current`** na faixa de abas, copiando o que as
    subabas já fazem.
 
-### Faixa 2 — a classificação no celular (1 commit, ~2 dias)
+### Faixa 2 — a classificação no celular — ✅ FEITA (dezembro/2026)
 
 O achado A1, que é a razão desta auditoria.
 
@@ -309,6 +309,27 @@ Duas saídas, e eu recomendo a segunda:
 Fazer **(a) agora e (b) na sequência** é tentador, mas (a) vira dívida: dois
 jeitos de mostrar a mesma tabela. Prefiro ir direto em (b), com (a) como plano
 B se o prazo apertar.
+
+**Feito: (b), e (a) onde ela era o conserto certo** — a tabela do
+computador, que com treze colunas também passava da largura do cartão.
+
+Duas coisas que a auditoria não tinha visto, e que apareceram ao montar
+a lista de colunas:
+
+1. **O portal ignorava `colunasVisiveis`.** Este documento supôs que o
+   número de colunas "vai a 14 com cartões, aproveitamento e coluna
+   extra". Não ia: a página de abas fixava **dez colunas** e descartava a
+   configuração que a API mandava. Liga que escondia "gols contra" via a
+   coluna assim mesmo; liga que ligava cartões não via nenhum. E com a
+   regra de que só se desempata por coluna visível, o portal exibia como
+   critério de ordenação uma coluna fora da conta.
+2. **Havia duas classificações.** A da página de abas e a de
+   `/{slug}/{categoriaId}` — que não é página órfã: é onde o "voltar" do
+   detalhe do jogo cai. Esta segunda honrava a configuração; a primeira,
+   não. Passaram a ser um componente só.
+
+De brinde, a página da categoria ganhou o link de voltar de 44 px que a
+fase 1 tinha corrigido só na página do jogo — ela não fora medida.
 
 ### Faixa 3 — contraste da marca (1 commit + 1 migration?, ~2 dias)
 

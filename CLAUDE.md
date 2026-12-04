@@ -634,11 +634,46 @@ portal; vale conferir as duas pontas.
   três faixas: abas, categorias e subabas de estatística. As subabas já
   faziam certo e as duas maiores não — o padrão existia no arquivo sem
   ter sido aplicado
-- **O que a fase 1 NÃO resolve**: a classificação continua perdendo
-  `GC` e `SG` abaixo de ~445 px (`.cartao` é `overflow-x: hidden`, sem
-  rolagem), e a faixa continua com texto branco sobre a cor que o
-  organizador escolheu — **5 das 10 cores da paleta reprovam**. São as
-  faixas 2 e 3 de `docs/auditoria-portal.md`
+- **O que a fase 1 NÃO resolve**: a faixa continua com texto branco
+  sobre a cor que o organizador escolheu — **5 das 10 cores da paleta
+  reprovam**. É a faixa 3 de `docs/auditoria-portal.md`
+
+### A classificação do portal (fase 2 da auditoria do portal)
+
+- **`ListaOuTabela` do portal é tabela no computador e LISTA no
+  celular**, e a troca é CSS (`globals.css`, 640 px), não JavaScript:
+  o portal é SSR, uma resposta só serve as duas larguras. As duas
+  formas saem no HTML e uma fica `display: none` — que é também o que
+  faz o leitor de tela anunciar apenas a visível
+- **Rolar de lado não era o conserto.** No computador a tabela rola
+  (`overflow-x: auto`), porque `.cartao` é `overflow: hidden` e uma
+  classificação de treze colunas cortaria ali. No celular rolar não
+  responde "quem está na frente": comparar o 2º com o 7º exige as duas
+  pontas ao mesmo tempo
+- **Na lista, a sigla precisa de legenda falada.** Quem explica "SG" é
+  o `<th>`, que a lista não tem — e corte de CSS não esconde nada de
+  quem ouve a página, então a tabela cortada era, para o leitor de
+  tela, melhor que uma lista de siglas soltas. Cada número leva o nome
+  por extenso em `.so-leitor` e a sigla visível sai com `aria-hidden`
+- **A linha de apoio separa por espaço, não por ponto.** Com as treze
+  colunas ligadas ela quebra em duas linhas, e o `·` de `span +
+  span::before` ficava pendurado no fim da primeira — parecendo que o
+  número seguinte sumiu, que é o medo que esta fase existe para
+  desfazer. `display: flex` + `gap` quebra o item inteiro
+- **A classificação do portal mora num componente só**
+  (`componentes/Classificacao.tsx`), usado pela página de abas e pela
+  página da categoria. Eram duas montagens da mesma tabela, e já
+  haviam divergido: a das abas fixava dez colunas e **ignorava
+  `colunasVisiveis`** — liga que escondia "gols contra" via a coluna no
+  portal, e liga que ligava cartões, aproveitamento ou coluna extra não
+  via nenhum deles. Pior com a regra de que só se desempata por coluna
+  visível: o portal exibia como critério de ordenação uma coluna que a
+  categoria tinha tirado da conta
+- **`criteriosDesempate` vira a linha "Ordem da tabela"**, uma vez por
+  categoria e fora do cartão — os critérios são da categoria, não do
+  grupo. A API já os mandava, **já filtrados pelas colunas visíveis**, e
+  o portal descartava. `ASC` vira "(menor)", senão a lista diria que
+  quem tem mais cartão fica na frente
 
 ### Estrutura e teclado (fase 3 da auditoria)
 

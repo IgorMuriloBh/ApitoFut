@@ -1,35 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { TabelaDeClassificacao } from '@/componentes/Classificacao';
 import { api, type JogoPublico } from '@/lib/api';
 
 interface Props {
   params: Promise<{ slug: string; categoriaId: string }>;
 }
-
-/** Rótulos das colunas da classificação (COL_DEFS do protótipo). */
-const COLUNAS: Record<string, [string, string]> = {
-  pontos: ['P', 'Pontos'],
-  jogos: ['J', 'Jogos'],
-  vitorias: ['V', 'Vitórias'],
-  empates: ['E', 'Empates'],
-  derrotas: ['D', 'Derrotas'],
-  gols_pro: ['GP', 'Gols pró'],
-  gols_contra: ['GC', 'Gols contra'],
-  saldo_gols: ['SG', 'Saldo de gols'],
-  porcentagem: ['%', 'Aproveitamento'],
-  cartao_amarelo: ['CA', 'Cartões amarelos'],
-  cartao_vermelho: ['CV', 'Cartões vermelhos'],
-  cartao_azul: ['CAz', 'Cartões azuis'],
-  coluna_extra: ['EX', 'Coluna extra'],
-};
-
-const CAMPO_DA_COLUNA: Record<string, string> = {
-  pontos: 'pontos', jogos: 'jogos', vitorias: 'vitorias', empates: 'empates',
-  derrotas: 'derrotas', gols_pro: 'golsPro', gols_contra: 'golsContra',
-  saldo_gols: 'saldoGols', porcentagem: 'porcentagem',
-  cartao_amarelo: 'cartaoAmarelo', cartao_vermelho: 'cartaoVermelho',
-  cartao_azul: 'cartaoAzul', coluna_extra: 'colunaExtra',
-};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, categoriaId } = await params;
@@ -48,16 +24,14 @@ export default async function PaginaCategoria({ params }: Props) {
     api.jogos(slug, categoriaId),
   ]);
 
-  // Ordem das colunas: a do protótipo, filtrada pelo que está visível.
-  const colunas = Object.keys(COLUNAS).filter((c) =>
-    classificacao.colunasVisiveis.includes(c),
-  );
-
   return (
     <main style={{ ['--cor' as string]: comp.corPrimaria }}>
       <header className="faixa">
         <div className="miolo">
-          <Link href={`/${slug}`} style={{ fontSize: 13, opacity: 0.85 }}>
+          {/* mesmo link de 15 px que a fase 1 corrigiu na página do jogo.
+              Esta página não foi medida naquela rodada e ficou com a
+              versão antiga — é o único jeito de sair daqui. */}
+          <Link href={`/${slug}`} className="voltar">
             ← {comp.nome}
           </Link>
           <h1 style={{ fontSize: 24, marginTop: 4 }}>{classificacao.categoria.nome}</h1>
@@ -65,40 +39,15 @@ export default async function PaginaCategoria({ params }: Props) {
       </header>
 
       <div className="miolo">
-        {classificacao.grupos.map((g) => (
-          <div className="cartao" key={g.grupo ?? 'geral'}>
-            <h2>{g.grupo ? `Classificação — Grupo ${g.grupo}` : 'Classificação'}</h2>
-            <table>
-              <thead>
-                <tr>
-                  <th>Equipe</th>
-                  {colunas.map((c) => (
-                    <th key={c} title={COLUNAS[c][1]}>
-                      {c === 'coluna_extra'
-                        ? classificacao.colunaExtraRotulo
-                        : COLUNAS[c][0]}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {g.times.map((t) => (
-                  <tr key={t.timeId}>
-                    <td>
-                      <b style={{ color: 'var(--tinta2)', marginRight: 8 }}>
-                        {t.posicao}
-                      </b>
-                      {t.nome}
-                    </td>
-                    {colunas.map((c) => (
-                      <td key={c}>{(t as any)[CAMPO_DA_COLUNA[c]]}</td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ))}
+        {/* a mesma tabela da página de abas, do mesmo componente: antes
+            eram duas montagens com código próprio, e a outra já havia
+            divergido ao fixar dez colunas e ignorar a configuração */}
+        <TabelaDeClassificacao
+          dados={classificacao}
+          tituloDoGrupo={(g) =>
+            g ? `Classificação — Grupo ${g}` : 'Classificação'
+          }
+        />
 
         {tabela.faseGrupos.map((g) => (
           <div className="cartao" key={g.grupo ?? 'unico'}>

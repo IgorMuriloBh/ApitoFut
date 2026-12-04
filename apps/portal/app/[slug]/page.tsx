@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { TabelaDeClassificacao } from '@/componentes/Classificacao';
 import { api, type Competicao, type JogoPublico } from '@/lib/api';
 
 interface Props {
@@ -269,68 +270,16 @@ async function Conteudo({
 
   if (aba === 'classificacao') {
     const cls = await api.classificacao(slug, categoriaId);
-    return (
-      <>
-        {cls.grupos.map((g) => (
-          <div className="cartao" key={g.grupo ?? 'unico'}>
-            <h2>{g.grupo ? `Grupo ${g.grupo}` : 'Classificação'}</h2>
-            <table>
-              <thead>
-                <tr>
-                  <th style={{ width: 28 }}>#</th>
-                  <th>Equipe</th>
-                  <th>P</th>
-                  <th>J</th>
-                  <th>V</th>
-                  <th>E</th>
-                  <th>D</th>
-                  <th>GP</th>
-                  <th>GC</th>
-                  <th>SG</th>
-                </tr>
-              </thead>
-              <tbody>
-                {g.times.map((t) => (
-                  <tr key={t.timeId}>
-                    <td>{t.posicao}</td>
-                    <td>
-                      <span
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 8,
-                        }}
-                      >
-                        {t.escudoUrl && (
-                          <img
-                            src={t.escudoUrl}
-                            alt=""
-                            width={22}
-                            height={22}
-                            style={{ width: 22, height: 22, objectFit: 'contain' }}
-                          />
-                        )}
-                        <b>{t.nome}</b>
-                      </span>
-                    </td>
-                    <td>
-                      <b>{t.pontos}</b>
-                    </td>
-                    <td>{t.jogos}</td>
-                    <td>{t.vitorias}</td>
-                    <td>{t.empates}</td>
-                    <td>{t.derrotas}</td>
-                    <td>{t.golsPro}</td>
-                    <td>{t.golsContra}</td>
-                    <td>{t.saldoGols}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ))}
-      </>
-    );
+    /*
+     * As dez colunas eram FIXAS aqui, e a configuração da categoria
+     * (`colunasVisiveis`) vinha na resposta e era descartada: liga que
+     * escondia "gols contra" via a coluna no portal, e liga que
+     * habilitava cartões, aproveitamento ou coluna extra não via nenhum
+     * deles. Quem monta a tabela agora é o componente, compartilhado com
+     * a página da categoria — eram duas montagens da mesma tabela, e foi
+     * assim que uma delas divergiu.
+     */
+    return <TabelaDeClassificacao dados={cls} />;
   }
 
   if (aba === 'estatisticas') {

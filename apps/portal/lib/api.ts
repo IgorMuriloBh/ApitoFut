@@ -89,6 +89,16 @@ export interface Classificacao {
   categoria: { id: string; nome: string };
   colunasVisiveis: string[];
   colunaExtraRotulo: string;
+  /**
+   * Os critérios de ordenação da tabela, em precedência — e já filtrados
+   * pelas colunas visíveis, porque esconder uma coluna também a tira do
+   * desempate (regra do protótipo, `calcClassificacao`).
+   *
+   * Opcional por cautela de contrato: a API responde sempre, mas um
+   * portal novo falando com uma API antiga não pode quebrar a tela
+   * inteira por causa de uma legenda.
+   */
+  criteriosDesempate?: { ordem: number; criterio: string; direcao: string }[];
   grupos: { grupo: string | null; times: LinhaClassificacao[] }[];
 }
 

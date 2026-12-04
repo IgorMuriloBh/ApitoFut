@@ -72,6 +72,138 @@ th {
 td:first-child, th:first-child { text-align: left; }
 tbody tr:nth-child(even) { background: #fbfcfe; }
 
+/* ---------------------------------------------------------------------
+   Tabela no computador, LISTA no celular (fase 2 da auditoria do portal).
+
+   O cartão é `overflow: hidden`. A classificação é mais larga que ele
+   abaixo de ~445 px — todo celular em pé — e as colunas que sobram não
+   rolavam: sumiam, sem barra e sem nenhum sinal de que existiam. A
+   primeira a sair era o SG, que é critério de desempate: a tabela
+   mostrava a ordem das equipes e escondia o número que explica a ordem.
+
+   Rolar de lado devolveria o dado ao alcance do dedo, e é o que a tabela
+   faz no computador. Mas não responde "quem está na frente": comparar o
+   2º com o 7º exige ver as duas pontas ao mesmo tempo.
+
+   MOBILE-FIRST, UM PONTO DE QUEBRA. A lista é o padrão e a tabela
+   aparece a partir de 640 px — o mesmo `sm:` do painel. Duas media
+   queries opostas (`max-width: 639px` + `min-width: 640px`) deixariam
+   uma fresta em largura fracionada, que acontece com zoom de página e em
+   alguns tablets: ali nenhuma das duas formas apareceria.
+   --------------------------------------------------------------------- */
+.tabela-larga { display: none; }
+
+.lista-estreita { list-style: none; }
+.lista-estreita > li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 16px;
+  border-top: 1px solid var(--linha);
+}
+.lista-estreita > li:first-child { border-top: 0; }
+
+.lista-inicio {
+  flex-shrink: 0;
+  min-width: 26px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tinta2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* `min-width: 0` é o que permite o nome cortar: sem ele o item de flex se
+   recusa a ficar menor que o próprio conteúdo e empurra os pontos — que
+   são o dado da ponta direita — para fora da tela. */
+.lista-miolo { flex: 1; min-width: 0; }
+
+.lista-principal { font-size: 14px; font-weight: 600; }
+.lista-principal .nome-corta {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * A linha de apoio é FLEX, e o espaço entre os números vem do `gap`.
+ *
+ * Primeiro tentei separar com um ponto (`span + span::before`), como no
+ * painel: numa categoria com as treze colunas ligadas a linha quebra em
+ * duas, e o ponto ficava pendurado no fim da primeira — parecia que o
+ * número seguinte tinha sumido, que é justamente o medo que esta fase
+ * existe para desfazer. Com flex, cada item quebra inteiro.
+ *
+ * Sem o ponto a leitura não perde nada: o valor é negrito e a sigla é
+ * fina, e é assim que toda tabela de futebol abrevia — "1J 1V 0E 0D".
+ */
+.lista-apoio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 7px;
+  margin-top: 1px;
+  font-size: 11.5px;
+  color: var(--tinta2);
+  font-variant-numeric: tabular-nums;
+}
+.lista-apoio b { font-weight: 700; }
+
+.lista-fim {
+  flex-shrink: 0;
+  font-size: 17px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Texto que só o leitor de tela recebe — o nome por extenso da sigla da
+   linha de apoio. `clip-path` e 1px em vez de `display: none`: o que está
+   escondido assim continua sendo lido, e é esse o objetivo. */
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* escudo ao lado do nome, nas duas formas. O `flex` do contêiner é o que
+   alinha a imagem ao texto: soltos dentro da célula, eles alinham pela
+   linha de base e o escudo fica meio afundado. */
+.equipe-linha {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.escudo-linha {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+@media (min-width: 640px) {
+  .lista-estreita { display: none; }
+  /* rolagem própria: mesmo no computador uma classificação de treze
+     colunas passa da largura do cartão, e sem isto cortaria ali também */
+  .tabela-larga { display: block; overflow-x: auto; }
+}
+.tabela-larga td.decide { font-weight: 700; }
+
+/* Por que a tabela está nesta ordem. Fica FORA do cartão, uma vez só: os
+   critérios são da categoria, não do grupo, e repetir a frase embaixo de
+   cada grupo seria ruído. */
+.legenda {
+  font-size: 12px;
+  color: var(--tinta2);
+  padding: 0 4px;
+  margin: -6px 0 16px;
+}
+
 .jogo {
   display: grid;
   grid-template-columns: 1fr auto 1fr;

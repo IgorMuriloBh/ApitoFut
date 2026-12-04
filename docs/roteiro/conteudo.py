@@ -450,6 +450,16 @@ ETAPAS = [
              "“saldo de gols”</b>. Salve e volte à classificação.",
              "A coluna some — <b>e também sai dos critérios de desempate</b>. Não dá "
              "para desempatar por algo que a tabela não mostra."),
+            ("Abra a classificação <b>no portal</b>, na mesma categoria.",
+             "A coluna sumiu lá também: o portal mostra as colunas que a categoria "
+             "configurou, não um conjunto fixo. E a linha <b>“Ordem da tabela”</b>, "
+             "abaixo dos grupos, já não cita o saldo de gols."),
+            ("Ainda no portal, estreite a janela do navegador até a largura de um "
+             "celular — ou abra o endereço no telefone.",
+             "A tabela vira <b>lista</b>: posição, equipe e os pontos em destaque à "
+             "direita, com os demais números numa linha embaixo. "
+             "<b>Nenhuma coluna fica de fora</b> — confira que gols contra e saldo "
+             "de gols continuam legíveis."),
             ("Vá em Configurações › Regras e marque <b>Habilitar suspensões "
              "automáticas</b>. Confira o número de amarelos que suspende (o padrão "
              "é 3). Salve.",

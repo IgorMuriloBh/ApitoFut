@@ -2030,7 +2030,8 @@ existia e não tinha sido aplicado à navegação maior.
 
 - a classificação continua perdendo `GC` e `SG` abaixo de ~445 px.
   `.cartao` é `overflow-x: hidden`: o que não cabe **não rola, some**,
-  e `SG` é critério de desempate. É a faixa 2;
+  e `SG` é critério de desempate. É a faixa 2 — **fechada**, logo
+  abaixo;
 - a faixa do topo continua com texto branco sobre a cor que o
   organizador escolheu, e **5 das 10 cores da paleta reprovam** o
   contraste do subtítulo. É a faixa 3, e é a única que muda a aparência
@@ -2042,6 +2043,72 @@ existia e não tinha sido aplicado à navegação maior.
 pedido —, por falta de dado publicado em produção. Os achados globais
 desta fase valem para elas por construção, porque são do `globals.css`;
 o layout específico de cada uma segue por verificar.
+
+### Auditoria do PORTAL — fase 2: a classificação (dezembro/2026)
+
+O achado que motivou a auditoria. Abaixo de ~445 px — **todo celular em
+pé** — a classificação perdia `GC` e `SG`, e não por rolagem: `.cartao`
+é `overflow: hidden`, então o que não cabia simplesmente sumia, sem
+barra e sem nenhum sinal de que existia. A tabela mostrava a ordem das
+equipes e escondia o número que explica a ordem, já que `SG` é critério
+de desempate.
+
+**`componentes/ListaOuTabela.tsx`** — o primitivo que faltava ao portal
+(achado B3: 502 linhas de CSS e **uma** media query). Tabela acima de
+640 px, lista abaixo. Cada coluna declara seu papel na lista: `inicio`,
+`principal`, `fim` e `apoio`, como no `ListaOuTabela` do painel. A troca
+é CSS, não JavaScript — o portal é SSR e uma resposta só serve as duas
+larguras; as duas formas saem no HTML e uma fica `display: none`, que é
+também o que faz o leitor de tela anunciar apenas a visível.
+
+Mobile-first com **um** ponto de quebra, não duas media queries opostas:
+`max-width: 639px` + `min-width: 640px` deixaria uma fresta em largura
+fracionada — zoom de página, alguns tablets — onde nenhuma das duas
+formas apareceria.
+
+**A sigla ganhou legenda falada.** Quem explica "SG" é o `<th>`, que a
+lista não tem. E corte de CSS **não esconde nada de quem ouve a
+página**: para o leitor de tela, a tabela cortada era melhor que uma
+lista de siglas soltas. Cada número leva o nome por extenso em
+`.so-leitor` e a sigla visível sai com `aria-hidden` — ouve-se "1 Jogos
+… 3 Pontos".
+
+**A linha de apoio separa por espaço, não por ponto.** O `·` de `span +
+span::before` ficava pendurado no fim da primeira linha quando a
+categoria tem as treze colunas ligadas — parecendo que o número seguinte
+tinha sumido, que é exatamente o medo que esta fase existe para
+desfazer. `display: flex` + `gap` quebra o item inteiro.
+
+**E a classificação do portal passou a existir UMA vez.** Havia duas
+montagens da mesma tabela — a página de abas e a página da categoria,
+onde o "voltar" do jogo cai — e elas já tinham divergido no pior ponto
+possível: a das abas fixava dez colunas e **ignorava `colunasVisiveis`**,
+que a API mandava e ela descartava. Liga que escondia "gols contra" via
+a coluna no portal; liga que ligava cartões, aproveitamento ou coluna
+extra não via nenhum deles. Com a regra de que **só se desempata por
+coluna visível**, o portal chegava a exibir como critério de ordenação
+uma coluna que a categoria tinha tirado da conta.
+
+**`criteriosDesempate` virou a linha "Ordem da tabela"** — também
+descartado até aqui, e já filtrado pelas colunas visíveis pela API.
+Fica fora do cartão, uma vez por categoria: os critérios são da
+categoria, não do grupo. `ASC` vira "(menor)", senão a lista diria que
+quem tem mais cartão fica na frente.
+
+Dois reparos que vieram de brinde, porque a página da categoria nunca
+tinha sido medida: ela ficou com o link de voltar de **15 px** que a
+fase 1 corrigiu na página do jogo, e a tabela do computador passou a
+rolar dentro de si (`overflow-x: auto`) — com treze colunas e nomes
+longos ela também passava da largura do cartão e era cortada ali.
+
+Medido depois, em 320, 375, 660 e 1024 px, com a categoria nas duas
+configurações extremas (8 colunas e as 13): **zero elementos cortados,
+zero rolagem horizontal de página**, nome longo cortando com reticências
+e os pontos sempre visíveis na borda direita.
+
+**O que a fase 2 não resolve** segue nas faixas 3 e 4: o contraste da
+faixa do topo, o `<h1>` do detalhe do jogo, os estados vazios e as
+quatro telas não medidas.
 
 ## 7. Testes
 
