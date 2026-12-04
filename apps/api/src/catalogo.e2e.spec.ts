@@ -143,6 +143,71 @@ describe('CRUD de categoria', () => {
     assert.equal((await novaCategoria({ nome: '   ' })).code, 400);
   });
 
+  /**
+   * Enum fora da lista: 400 com o campo, não 500 (RF004).
+   *
+   * Antes isto atravessava a validação e morria no INSERT: o Prisma
+   * estourava `Invalid value for argument \`tipo\`` e a API respondia
+   * "Internal server error". Quem integra não descobria o campo errado
+   * nem os valores aceitos — e 500 diz "o sistema falhou", não "você
+   * mandou errado".
+   *
+   * Os três caminhos são testados porque são três controllers distintos
+   * passando pelo MESMO `validarCategoria` — se alguém um dia copiar a
+   * validação em vez de chamá-la, é aqui que aparece.
+   */
+  test('enum fora da lista responde 400 nomeando campo e valores aceitos', async () => {
+    for (const [campo, valor, esperado] of [
+      ['tipo', 'sub', /tipo deve ser um de: .*adulto/],
+      ['genero', 'misto', /g[êe]nero deve ser um de: .*masculino/],
+      ['modalidade', 'campo', /modalidade deve ser um de: .*fut11/],
+      ['formato', 'mata_mata', /formato deve ser um de: .*grupos_mata/],
+    ] as const) {
+      const r = await novaCategoria({ nome: `Enum ${campo}`, [campo]: valor });
+      assert.equal(r.code, 400, `${campo}: ${JSON.stringify(r.corpo)}`);
+      assert.match(r.corpo.message, esperado, campo);
+      // e nada foi gravado pelo caminho
+      assert.equal(
+        await db.categorias.count({ where: { nome: `Enum ${campo}` } }),
+        0,
+        campo,
+      );
+    }
+  });
+
+  test('o mesmo vale ao EDITAR a categoria', async () => {
+    const r = await req(`/painel/categorias/${categoriaId}`, {
+      metodo: 'PATCH',
+      corpo: { modalidade: 'campo' },
+    });
+    assert.equal(r.code, 400, JSON.stringify(r.corpo));
+    assert.match(r.corpo.message, /modalidade deve ser um de/);
+
+    const k = await db.categorias.findUniqueOrThrow({ where: { id: categoriaId } });
+    assert.equal(k.modalidade, 'fut11', 'a recusa deixou a categoria intacta');
+  });
+
+  test('o mesmo vale no wizard, que cria a competição inteira', async () => {
+    const r = await req('/painel/competicoes', {
+      metodo: 'POST',
+      corpo: {
+        nome: 'Copa Enum E2E',
+        estado: 'MG',
+        cidade: 'Belo Horizonte',
+        dataInicio: '2027-03-01',
+        categorias: [{ nome: 'Sub-13' }, { nome: 'Sub-15', tipo: 'sub' }],
+      },
+    });
+    assert.equal(r.code, 400, JSON.stringify(r.corpo));
+    assert.match(r.corpo.message, /Categoria "Sub-15": tipo/);
+
+    // a competição não ficou pela metade: o wizard valida antes de gravar
+    assert.equal(
+      await db.competicoes.count({ where: { nome: 'Copa Enum E2E' } }),
+      0,
+    );
+  });
+
   test('editar só o nome não mexe no resto', async () => {
     const r = await req(`/painel/categorias/${categoriaId}`, {
       metodo: 'PATCH',

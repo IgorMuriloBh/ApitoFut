@@ -63,6 +63,44 @@ function exigir(cond: unknown, mensagem: string): asserts cond {
 }
 
 /**
+ * Enum do banco → valor aceito, ou `WizardInvalido` com a lista.
+ *
+ * ── POR QUE ISTO PRECISOU EXISTIR ────────────────────────────────────
+ * Estes quatro campos eram só `as`: um `tipo: "sub"` atravessava a
+ * validação inteira e morria no INSERT, com o Prisma estourando
+ * `Invalid value for argument \`tipo\`` e a API respondendo **500
+ * Internal server error**. Quem integra não descobre o campo errado
+ * nem os valores aceitos — e 500 é "o sistema falhou", não "você
+ * mandou errado".
+ *
+ * ── POR QUE A LISTA VEM DO CLIENT, NÃO ESCRITA À MÃO ─────────────────
+ * O SQL é a fonte da verdade aqui, e `prisma db pull` regenera estes
+ * objetos a partir do banco. Uma lista copiada envelheceria no primeiro
+ * `ALTER TYPE ... ADD VALUE`: o valor novo seria recusado por esta
+ * função com uma mensagem dizendo que ele não existe, enquanto o banco
+ * o aceitaria sem reclamar. `Object.values` custa nada e não mente.
+ *
+ * Ausente ou em branco cai no padrão: o select de um formulário vazio
+ * manda `""`, e isso é "não escolhi", não "escolhi errado".
+ */
+function umDoEnum<T extends Record<string, string>>(
+  enumDoBanco: T,
+  valor: unknown,
+  padrao: T[keyof T],
+  campo: string,
+  categoria: string,
+): T[keyof T] {
+  if (valor === undefined || valor === null || valor === '') return padrao;
+
+  const aceitos = Object.values(enumDoBanco);
+  exigir(
+    typeof valor === 'string' && aceitos.includes(valor),
+    `Categoria "${categoria}": ${campo} deve ser um de: ${aceitos.join(', ')}.`,
+  );
+  return valor as T[keyof T];
+}
+
+/**
  * Saneia UMA categoria. Extraído do wizard porque o CRUD de categoria
  * (criar e editar depois que a competição existe) precisa exatamente das
  * mesmas regras — e duas cópias divergiriam na primeira mudança.
@@ -74,7 +112,27 @@ export function validarCategoria(
   // mensagem de wzFinishCats
   exigir(c?.nome?.trim(), 'Todas as categorias precisam de um nome.');
 
-  const formato = c.formato ?? 'grupos_mata';
+  const nome = c.nome.trim();
+
+  // os quatro enums do banco, conferidos ANTES de qualquer regra que
+  // dependa deles — `formato` decide o nº de grupos logo abaixo
+  const tipo = umDoEnum(tipo_categoria, c.tipo, 'adulto', 'tipo', nome);
+  const genero = umDoEnum(
+    genero_categoria,
+    c.genero,
+    'masculino',
+    'gênero',
+    nome,
+  );
+  const mod = umDoEnum(modalidade, c.modalidade, 'fut7', 'modalidade', nome);
+  const formato = umDoEnum(
+    formato_categoria,
+    c.formato,
+    'grupos_mata',
+    'formato',
+    nome,
+  );
+
   const numTimes = c.numTimes ?? 8;
   const numGrupos = formato === 'pontos_mata' ? 1 : (c.numGrupos ?? 2); // catSet força 1
   const fase = c.faseMataMata ?? 'semi';
@@ -93,11 +151,11 @@ export function validarCategoria(
   );
 
   return {
-    nome: c.nome.trim(),
-    tipo: (c.tipo ?? 'adulto') as CategoriaSaneada['tipo'],
-    genero: (c.genero ?? 'masculino') as CategoriaSaneada['genero'],
-    modalidade: (c.modalidade ?? 'fut7') as CategoriaSaneada['modalidade'],
-    formato: formato as CategoriaSaneada['formato'],
+    nome,
+    tipo,
+    genero,
+    modalidade: mod,
+    formato,
     num_times: numTimes,
     num_grupos: numGrupos,
     fase_mata_mata: fase,

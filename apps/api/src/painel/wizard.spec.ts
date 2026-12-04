@@ -46,6 +46,87 @@ describe('wizard — validação (mensagens do protótipo)', () => {
   });
 });
 
+/**
+ * Os quatro enums do banco (RF004).
+ *
+ * Eram só `as`: um valor fora da lista atravessava a validação inteira e
+ * morria no INSERT, com a API respondendo **500**. Quem integra não
+ * descobria o campo errado nem os valores aceitos — e 500 é "o sistema
+ * falhou", não "você mandou errado".
+ *
+ * A lista aceita sai do client gerado, não de uma cópia à mão: `prisma db
+ * pull` a regenera a partir do banco, e uma cópia envelheceria no primeiro
+ * `ALTER TYPE ... ADD VALUE`. Por isso o teste afirma o comportamento
+ * (recusa com a lista na mensagem), não os valores em si — exceto onde o
+ * valor é o default histórico do protótipo, que é contrato.
+ */
+describe('wizard — enums do banco', () => {
+  test('valor fora do enum é recusado, com os aceitos na mensagem', () => {
+    falhaCom({ ...base, categorias: [{ nome: 'A', tipo: 'sub' }] }, /tipo deve ser um de: .*adulto/);
+    falhaCom({ ...base, categorias: [{ nome: 'A', genero: 'misto' }] }, /gênero deve ser um de: .*masculino/);
+    falhaCom({ ...base, categorias: [{ nome: 'A', modalidade: 'campo' }] }, /modalidade deve ser um de: .*fut11/);
+    falhaCom({ ...base, categorias: [{ nome: 'A', formato: 'mata_mata' }] }, /formato deve ser um de: .*grupos_mata/);
+  });
+
+  test('a mensagem nomeia a categoria: num wizard de quatro, qual delas', () => {
+    falhaCom(
+      {
+        ...base,
+        categorias: [{ nome: 'Sub-13' }, { nome: 'Sub-15', modalidade: 'campo' }],
+      },
+      /Categoria "Sub-15": modalidade/,
+    );
+  });
+
+  test('o que não é string também é recusado, não convertido', () => {
+    for (const ruim of [7, true, {}, []]) {
+      falhaCom({ ...base, categorias: [{ nome: 'A', tipo: ruim }] }, /tipo deve ser um de/);
+    }
+  });
+
+  test('ausente e vazio caem no padrão: select em branco é "não escolhi"', () => {
+    for (const nada of [undefined, null, '']) {
+      const { categorias } = validarWizard({
+        ...base,
+        categorias: [{ nome: 'A', tipo: nada, genero: nada, modalidade: nada, formato: nada }],
+      } as any);
+      assert.deepEqual(
+        [categorias[0].tipo, categorias[0].genero, categorias[0].modalidade, categorias[0].formato],
+        ['adulto', 'masculino', 'fut7', 'grupos_mata'],
+        JSON.stringify(nada),
+      );
+    }
+  });
+
+  test('valor válido atravessa intacto', () => {
+    const { categorias } = validarWizard({
+      ...base,
+      categorias: [
+        {
+          nome: 'A',
+          tipo: 'infanto_juvenil',
+          genero: 'feminino',
+          modalidade: 'futsal',
+          formato: 'pontos_mata',
+        },
+      ],
+    });
+    assert.deepEqual(
+      [categorias[0].tipo, categorias[0].genero, categorias[0].modalidade, categorias[0].formato],
+      ['infanto_juvenil', 'feminino', 'futsal', 'pontos_mata'],
+    );
+  });
+
+  test('o enum é conferido ANTES das regras que dependem dele', () => {
+    // `formato` decide o nº de grupos; um formato inválido não pode
+    // escapar por uma mensagem sobre grupos
+    falhaCom(
+      { ...base, categorias: [{ nome: 'A', formato: 'liga', numGrupos: 99 }] },
+      /formato deve ser um de/,
+    );
+  });
+});
+
 describe('wizard — saneamento', () => {
   test('pontos_mata força grupo único, mesmo pedindo 4', () => {
     const { categorias } = validarWizard({

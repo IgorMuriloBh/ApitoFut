@@ -47,7 +47,7 @@ docker compose up -d      # PostgreSQL 18 + Adminer (migrations rodam sozinhas)
 npm run api:dev           # API      → localhost:3000
 npm run portal:dev        # portal   → localhost:3001
 npm run painel:dev        # painel   → localhost:5173
-npm test                  # 823 testes (exige o banco de pé)
+npm test                  # 832 testes (exige o banco de pé)
 ```
 
 Login de desenvolvimento: `demo@apitofut.com` / `demo`.
@@ -1554,6 +1554,23 @@ descobriria na fase seguinte), e excluir exige categoria vazia (a cascata
 apagaria jogos, inscrições e configuração sem avisar). Criar não monta
 configuração nenhuma — o trigger da migration 09 já faz isso.
 
+**Os quatro enums do banco são conferidos em `validarCategoria`**, e não
+por um `as`. Eram: `tipo`, `genero`, `modalidade` e `formato` atravessavam a
+validação inteira e morriam no INSERT — o Prisma estourava `Invalid value for
+argument \`tipo\`` e a API respondia **500 Internal server error**. Quem
+integra não descobria qual campo estava errado nem o que era aceito, e 500
+diz "o sistema falhou", não "você mandou errado". Agora é 400 nomeando o
+campo, a categoria e os valores. A conferência mora na função pura porque
+são **três** portas para a mesma regra — o wizard, criar categoria e editar
+categoria —, e a cópia divergiria na primeira delas.
+
+**A lista aceita sai de `Object.values` do enum gerado**, não de uma cópia à
+mão. `prisma db pull` regenera esses objetos a partir do banco; uma lista
+copiada envelheceria no primeiro `ALTER TYPE … ADD VALUE`, recusando com
+mensagem de "não existe" um valor que o banco aceita sem reclamar. Ausente ou
+em branco cai no padrão: o select de um formulário vazio manda `""`, e isso é
+"não escolhi", não "escolhi errado".
+
 **Base de atletas** mostra o cadastro único (RF008) com quantas competições cada
 um disputa, e a ficha traz uma linha por participação. É o que torna visível que
 o mesmo atleta atravessa temporadas sem recadastro.
@@ -1969,7 +1986,7 @@ mecânica a partir daqui.
 
 ## 7. Testes
 
-823 testes em 52 arquivos, ~30s, **sem nenhuma dependência de teste**. Runner
+832 testes em 52 arquivos, ~30s, **sem nenhuma dependência de teste**. Runner
 nativo do Node 24 e `fetch` global.
 
 ```bash
@@ -1988,7 +2005,7 @@ outro — falhava de verdade, com corrida real.
 | `competicoes/dominio.spec.ts` | Normalização de host para o white-label |
 | `painel/chaveamento.spec.ts` | Sorteio: ninguém joga 2× na rodada, folga com ímpar |
 | `painel/faixa-etaria.spec.ts` | Sub-N por temporada |
-| `painel/wizard.spec.ts` | Validação e saneamento da criação |
+| `painel/wizard.spec.ts` | Validação e saneamento da criação; enums do banco vindos do client gerado |
 | `painel/premiacoes.spec.ts` | RF024, sobretudo o empate |
 | `painel/csv.spec.ts` | BOM, separador, CSV injection |
 | `arquivos/armazenamento.spec.ts` | Detecção de formato pelos bytes |
