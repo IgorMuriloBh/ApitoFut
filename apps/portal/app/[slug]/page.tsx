@@ -176,7 +176,7 @@ export default async function PaginaCompeticao({ params, searchParams }: Props) 
           secundário. Aqui fica na linha de leitura: competição → categoria
           → o que você quer ver dela. */}
       {c.categorias.length > 1 && categoria && (
-        <div className="barra-cats">
+        <nav className="barra-cats" aria-label="Categoria">
           <div className="miolo cats-linha">
             <span className="cats-rotulo">Categoria</span>
             {c.categorias.map((k) => (
@@ -184,18 +184,24 @@ export default async function PaginaCompeticao({ params, searchParams }: Props) 
                 key={k.id}
                 href={href(aba, k.id)}
                 className={k.id === categoria.id ? 'cat ativa' : 'cat'}
+                aria-current={k.id === categoria.id ? 'page' : undefined}
               >
                 {k.nome}
               </Link>
             ))}
           </div>
-        </div>
+        </nav>
       )}
 
       {/* Abas. A bloqueada aparece com cadeado em vez de sumir: o visitante
           vê que existe mais conteúdo a caminho, e sabe o que esperar quando
           a competição começar. */}
-      <div className="barra-abas">
+      {/* `<nav>` com rótulo e `aria-current`: esta é a navegação principal
+          do portal, e sem isso o leitor de tela não anuncia nem que é
+          navegação nem qual aba está aberta. As subabas de estatística já
+          faziam assim — o padrão existia no arquivo e não tinha sido
+          aplicado à navegação maior. */}
+      <nav className="barra-abas" aria-label="Seções da competição">
         <div className="miolo abas">
           {ABAS.map((a) =>
             a.nivel <= nivel ? (
@@ -203,6 +209,7 @@ export default async function PaginaCompeticao({ params, searchParams }: Props) 
                 key={a.chave}
                 href={href(a.chave)}
                 className={a.chave === aba ? 'aba ativa' : 'aba'}
+                aria-current={a.chave === aba ? 'page' : undefined}
               >
                 {a.rotulo}
               </Link>
@@ -217,7 +224,7 @@ export default async function PaginaCompeticao({ params, searchParams }: Props) 
             ),
           )}
         </div>
-      </div>
+      </nav>
 
       <div className="miolo" style={{ paddingBottom: 40 }}>
         {!categoria ? (

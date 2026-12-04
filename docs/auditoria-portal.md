@@ -1,0 +1,359 @@
+# Auditoria de UX/UI do portal público
+
+**Data:** 04/12/2026 · **Alvo:** `apps/portal` (Next 16) em produção
+**Amostra:** `apitofutportal-production.up.railway.app/adm-2026`
+**Status:** diagnóstico. **Nenhum código foi alterado.**
+
+---
+
+## 1. Por que esta auditoria existe
+
+A auditoria de dezembro cobriu o **painel do organizador** em três fases
+(commits `a7d8445`, `c92dcbd`, `de94e5e`). O portal recebeu **um arquivo**,
+na fase 1: 28 linhas em `apps/portal/app/globals.css`, que deram 44 px de
+altura às abas, `scroll-snap` e a sombra de rolagem que avisa haver aba
+escondida à direita.
+
+As fases 2 e 3 foram **inteiramente painel**. `Confronto`, `ListaOuTabela`,
+`Vazio`, `Esqueleto`, `BarraDeAcao`, o anel de foco global e o
+`prefers-reduced-motion` vivem em `apps/painel/src/componentes/` e em
+`apps/painel/src/index.css`. O portal é outra aplicação, com CSS próprio, e
+**não herdou nada disso**.
+
+Este documento mede o portal com o mesmo método: números obtidos do site
+rodando, não estimativas.
+
+---
+
+## 2. Como medi
+
+- Navegador real, em produção, nas larguras **320 / 360 / 375 / 414 / 440 /
+  768 / 1024 px**. As quatro primeiras cobrem o parque de celulares em pé;
+  375 é o iPhone SE/13 mini, 360 é a maioria dos Android.
+- Alvo de toque: altura do elemento clicável, **descontando** o caso em que
+  ele vive dentro de um `<label>` grande — foi o falso positivo que a
+  auditoria do painel registrou e que eu não queria repetir.
+- Contraste: razão WCAG calculada a partir das cores computadas, com o
+  limite certo para cada tamanho (4,5:1 normal · 3:1 texto grande).
+- Recorte: `scrollWidth` contra `clientWidth`, separando **o que rola**
+  (recuperável pelo dedo) **do que é cortado** por `overflow:hidden`
+  (perdido para sempre).
+
+### O que NÃO foi medido, e por quê
+
+| tela | motivo |
+|---|---|
+| `/c/{competicao}/{atleta}` — carteirinha | sem atleta publicado nesta competição |
+| `/e/{slug}` — página do evento | nenhum evento publicado em produção |
+| `/i/{codigo}` — ingresso do comprador | exige compra real |
+| `/p/{pedidoId}` — acompanhamento do pedido | idem |
+
+São quatro telas do módulo de dinheiro. Elas usam o mesmo `globals.css`,
+então **os achados globais (foco, contraste da faixa, movimento) valem para
+elas por construção** — mas o layout específico de cada uma não foi
+verificado. Se a fase for aprovada, o primeiro passo é semear um evento de
+teste em produção ou subir o portal local com dados.
+
+---
+
+## 3. Achados, por gravidade
+
+### 🔴 A1 · A classificação perde colunas no celular, sem rolagem e sem aviso
+
+O mais sério, e o único que **esconde dado em vez de incomodar**.
+
+`.cartao` tem `overflow-x: hidden`. A tabela de classificação é mais larga
+que o cartão, e as colunas que sobram **não rolam: somem**. Não há barra, não
+há sombra, não há sinal de que existe mais coisa à direita.
+
+| largura | colunas perdidas |
+|---|---|
+| 768 px | nenhuma |
+| 440 px | nenhuma (5 px de folga) |
+| **414 px** | **SG** |
+| **375 px** | **GC, SG** |
+| **360 px** | **GC, SG** |
+
+O corte começa por volta de **445 px** — ou seja, **todo celular em pé**.
+
+Por que importa mais do que parece: **SG (saldo de gols) é critério de
+desempate**. A tabela mostra a ordem das equipes e esconde o número que
+explica a ordem. O visitante que quer conferir por que o 2º está à frente do
+3º não tem como — e nem sabe que falta informação.
+
+E este caso é o **melhor** possível: a competição medida tem 10 colunas. O
+número é configurável (RF005) e vai a 14 com cartões, aproveitamento e coluna
+extra. Quanto mais a liga configura, mais ela perde.
+
+> É exatamente o problema que o `ListaOuTabela` resolveu no painel na fase 3.
+> O portal não tem equivalente.
+
+---
+
+### 🔴 A2 · Metade da paleta de cores reprova no contraste da faixa
+
+A faixa do topo é `linear-gradient(120deg, var(--cor), …)` com texto branco
+fixo, e `--cor` é a **cor que o organizador escolheu no assistente**. Não há
+nenhuma salvaguarda: o portal pinta branco sobre a cor que vier.
+
+Contraste do branco sobre cada cor da paleta oferecida (`CORES`, em
+`apps/painel/src/lib/dominio.ts`):
+
+| cor | | razão | subtítulo 14 px (4,5:1) | título 26 px (3:1) |
+|---|---|---|---|---|
+| `#16A34A` | verde — **o padrão** | 3,30 | ❌ | ✅ |
+| `#2563EB` | azul | 5,17 | ✅ | ✅ |
+| `#DC2626` | vermelho | 4,83 | ✅ | ✅ |
+| `#7C3AED` | roxo | 5,70 | ✅ | ✅ |
+| `#EA580C` | laranja | 3,56 | ❌ | ✅ |
+| `#0891B2` | ciano | 3,68 | ❌ | ✅ |
+| `#DB2777` | rosa | 4,60 | ✅ | ✅ |
+| `#CA8A04` | âmbar | **2,94** | ❌ | ❌ |
+| `#0F172A` | quase preto | 17,85 | ✅ | ✅ |
+| `#059669` | esmeralda | 3,77 | ❌ | ✅ |
+
+**5 das 10 reprovam** para "Contagem / MG · 05/12/2026 → 05/12/2026" (14 px).
+A âmbar reprova até para o nome da competição em 26 px negrito — e é
+justamente a cor do portal que motivou esta auditoria.
+
+A cor **padrão do assistente é o verde**, que está entre as reprovadas. Ou
+seja: o organizador que não escolhe nada já nasce fora da norma.
+
+---
+
+### 🟠 B1 · Nenhum anel de foco em link ou botão
+
+`globals.css` tem foco só para `input`, `select` e `textarea` (linha 153).
+`a` e `button` — as abas, os filtros de estatística, os links de jogo — não
+têm indicador nenhum.
+
+É o mesmo defeito que a fase 3 corrigiu no painel com uma regra global de
+`:focus-visible`. O portal é a superfície **pública**: é onde mais aparece
+quem navega por teclado ou leitor de tela.
+
+---
+
+### 🟠 B2 · `prefers-reduced-motion` não é respeitado, e há animação infinita
+
+Zero ocorrências de `prefers-reduced-motion` em 502 linhas de CSS. E existem
+**duas** animações `pulsa 1.4s infinite` — a etiqueta "ao vivo" e o placar ao
+vivo. Pulsação infinita é o caso de manual da regra: quem marcou "reduzir
+movimento" no sistema pediu para não ver isso.
+
+---
+
+### 🟠 B3 · O portal tem UMA media query
+
+Uma, em 502 linhas: `@media (max-width: 560px)` para `.grade2`. Todo o resto
+se vira com `flex-wrap`, `minmax` e sorte. É a causa-raiz de A1 e de C3: não
+existe um ponto no código onde o layout decida ser diferente no celular.
+
+Comparação honesta: o painel resolveu isso com componentes que mudam de
+**forma** abaixo de 640 px, não com ajuste de medidas.
+
+---
+
+### 🟡 C1 · Alvos de toque abaixo de 44 px
+
+| tela | quais | altura |
+|---|---|---|
+| Estatísticas | Artilharia · Assistências · Goleiros · Disciplina | 36 px |
+| Ajuda | os 4 atalhos de busca sugerida | 28 px |
+| Área da equipe | "Começar inscrição", "Acessar minha equipe" | 42 px |
+| Detalhe do jogo | o link "← voltar para a competição" | 15 px |
+
+As abas principais estão corretas (44 px, da fase 1). As **sub**abas de
+estatística ficaram de fora — e são justamente os quatro botões mais tocados
+da aba mais tocada depois da tabela.
+
+Os 15 px do link de voltar no detalhe do jogo são o pior número da auditoria.
+
+---
+
+### 🟡 C2 · Contraste do horário do jogo
+
+`.placar.pendente` é `#64748b` sobre `#e2e8f0` → **3,86:1**, abaixo dos 4,5
+exigidos. É a pílula que mostra o horário de início — provavelmente o dado
+mais lido da tabela. O rótulo "1ª rodada" (11 px, `#64748b` sobre branco) dá
+4,34:1, também abaixo.
+
+---
+
+### 🟡 C3 · Abaixo de ~340 px a linha do jogo é cortada
+
+A 320 px o `.cartao` da tabela tem 286 px úteis para uma linha de 300 px: **14
+px somem à direita**, na ponta do nome do visitante. Com os nomes curtos desta
+competição ("BRASIL", "HOLANDA") o prejuízo é cosmético; com "ATLÉTICO
+MINEIRO" ou "SOCIEDADE ESPORTIVA PALMEIRAS" o nome fica ilegível.
+
+A faixa de 320 px é pequena hoje, mas é onde ficam os aparelhos mais baratos
+— e futebol de base não é um público de iPhone Pro.
+
+---
+
+### 🟡 C4 · A faixa de abas é a navegação principal e não é `<nav>`
+
+`<div className="barra-abas">` com `<Link className="aba ativa">`. Sem `<nav>`,
+sem `aria-label`, sem `aria-current`. Um leitor de tela não anuncia que aquilo
+é a navegação nem qual aba está aberta.
+
+**As subabas de estatística fazem certo** (`<nav aria-label="Estatísticas">`
+com `aria-current="page"`, linha 398). A inconsistência é dentro da mesma
+tela: o padrão existe no arquivo e não foi aplicado à navegação maior.
+
+---
+
+### 🟡 C5 · Estados vazios dizem o quê, raramente o porquê, nunca o próximo passo
+
+O portal tem **14** estados vazios. Pela régua que o painel adotou na fase 2
+(dizer **o que não há**, **por quê** e **qual o próximo passo**):
+
+| estado | diz o quê | diz por quê | próximo passo |
+|---|---|---|---|
+| "Nenhuma partida ao vivo agora. Quando uma começar…" | ✅ | ✅ | ✅ |
+| "Nenhum resultado ainda. Os placares aparecem assim que…" | ✅ | ✅ | ✅ |
+| "Tabela ainda não gerada — o organizador ainda não montou os jogos" | ✅ | ✅ | — |
+| "🔒 Conteúdo ainda não liberado" | ✅ | ✅ | — |
+| **"Nenhum lance registrado."** | ✅ | ❌ | ❌ |
+| **"Escalação não divulgada."** | ✅ | ❌ | ❌ |
+| **"Nenhum gol registrado ainda."** (× 4 rankings) | ✅ | ❌ | ❌ |
+
+Os quatro bons estão todos em `[slug]/page.tsx`; os fracos, na página de
+detalhe do jogo e nos rankings. "Escalação não divulgada" é especialmente
+ruim: não diz se é porque o jogo não começou, porque o organizador não
+lançou, ou porque o status da competição esconde nomes — que são três
+situações diferentes, e a terceira é regra de privacidade de menor de idade.
+
+---
+
+### 🟢 D · O que está certo e não deve ser mexido
+
+Registro para a fase de execução não "consertar" o que funciona:
+
+- **A página nunca anda de lado.** Em todas as larguras medidas,
+  `scrollWidth === clientWidth` no documento. É o defeito mais comum em
+  portal responsivo e aqui ele não existe.
+- **As abas principais têm 44 px** e a sombra de rolagem de 4 camadas está
+  renderizando em produção. A fase 1 entregou o que prometeu.
+- **Imagens com `alt`**: 19 de 19 na tabela, 7 de 7 na classificação. Zero
+  faltando em todas as telas medidas.
+- **Um `<h1>` por página** em todas as telas, menos no detalhe do jogo.
+- **`<main>` presente** em todas.
+- **A aba bloqueada mostra cadeado em vez de sumir** — decisão deliberada,
+  registrada em comentário, e boa: o visitante vê que há mais a caminho.
+- **O gradiente da faixa e a hierarquia tipográfica** são bons. O problema de
+  A2 é o contraste, não o desenho.
+
+---
+
+## 4. Notas por módulo
+
+Escala 0–10. **Usab.** usabilidade · **Vis.** visual · **Nav.** navegabilidade ·
+**Cons.** consistência · **Prod.** produtividade (quantos toques para a
+resposta) · **Acess.** acessibilidade.
+
+| módulo | Usab. | Vis. | Nav. | Cons. | Prod. | Acess. | média |
+|---|---|---|---|---|---|---|---|
+| Tabela de jogos | 8 | 8 | 7 | 8 | 8 | 5 | **7,3** |
+| **Classificação** | **4** | 7 | 6 | 7 | **3** | 4 | **5,2** |
+| Resultados | 8 | 8 | 7 | 8 | 8 | 5 | **7,3** |
+| Estatísticas | 6 | 7 | 6 | 6 | 6 | 4 | **5,8** |
+| Escalações | 7 | 7 | 7 | 8 | 7 | 5 | **6,8** |
+| Tempo real | 8 | 8 | 7 | 8 | 8 | 4 | **7,2** |
+| **Detalhe do jogo** | 5 | 7 | **3** | 6 | 5 | **3** | **4,8** |
+| Área da equipe | 7 | 7 | 7 | 7 | 6 | 5 | **6,5** |
+| Ajuda | 7 | 7 | 7 | 7 | 7 | 5 | **6,7** |
+| *Carteirinha, evento, ingresso, pedido* | *não medidos* | | | | | | |
+| **Portal (média)** | **6,7** | **7,3** | **6,3** | **7,2** | **6,4** | **4,4** | **6,4** |
+
+**Como ler.** Acessibilidade é a nota baixa em **toda** linha, porque três
+achados são globais: sem foco visível, sem `prefers-reduced-motion`, e a faixa
+reprovando contraste com metade das cores. Não é um problema de tela; é do
+`globals.css`.
+
+**Classificação** tem a pior produtividade (3) porque a resposta que o
+visitante foi buscar — por que esta equipe está à frente daquela — **não está
+disponível** no celular.
+
+**Detalhe do jogo** tem a pior navegabilidade (3): o único caminho de volta é
+um link de 15 px de altura, e a página não tem `<h1>`.
+
+---
+
+## 5. Plano proposto, em quatro faixas
+
+### Faixa 1 — ganhos imediatos (1 commit, ~1 dia)
+
+Tudo em `globals.css`, zero mudança de componente, risco quase nulo:
+
+1. **Anel de foco global** com `:focus-visible` — mesma regra do painel.
+2. **Bloco `prefers-reduced-motion`** desligando as duas animações `pulsa`.
+3. **Piso de 44 px** em `.subaba`, `.aba`, `.cat`, `.abas-equipe button` e
+   nos links de volta.
+4. **Contraste de `.placar.pendente`** e dos rótulos de 11 px: trocar
+   `#64748b` por `#475569` resolve os dois (passa de 3,86 para 5,5).
+5. **`<nav aria-label>` + `aria-current`** na faixa de abas, copiando o que as
+   subabas já fazem.
+
+### Faixa 2 — a classificação no celular (1 commit, ~2 dias)
+
+O achado A1, que é a razão desta auditoria.
+
+Duas saídas, e eu recomendo a segunda:
+
+| opção | o que faz | custo | por que não / por que sim |
+|---|---|---|---|
+| **a)** envolver a tabela em `overflow-x:auto` | o dado volta a ser alcançável, rolando de lado | ~10 linhas | resolve o "sumiu", não resolve o "quem está na frente": comparar o 2º com o 7º exige ver as duas pontas |
+| **b)** `ListaOuTabela` do portal | abaixo de 640 px vira lista: posição · escudo e nome · **pontos** em destaque · `3V 0E 0D · SG +5` numa linha de apoio | ~150 linhas, componente novo | é o que o painel já faz, e a decisão de qual coluna é essencial fica com quem monta a tela |
+
+Fazer **(a) agora e (b) na sequência** é tentador, mas (a) vira dívida: dois
+jeitos de mostrar a mesma tabela. Prefiro ir direto em (b), com (a) como plano
+B se o prazo apertar.
+
+### Faixa 3 — contraste da marca (1 commit + 1 migration?, ~2 dias)
+
+O achado A2. Três caminhos, em ordem de preferência:
+
+1. **Escurecer a cor só onde ela vira fundo de texto branco.** `color-mix`
+   com preto até a razão passar de 4,5:1, calculado em CSS. A marca continua
+   reconhecível, ninguém reconfigura nada, e competições existentes são
+   corrigidas sozinhas. **É a minha recomendação.**
+2. **Escolher a cor do texto conforme a luminância do fundo** (branco ou
+   `#0F172A`). Mais correto na teoria; na prática uma faixa âmbar com texto
+   quase preto muda bastante o visual de quem já publicou.
+3. **Trocar a paleta do assistente** por 10 cores que passem. Resolve o
+   futuro e não resolve o passado — e mexe no painel, não no portal.
+
+A decisão é sua: é a única da lista que muda a **aparência** de competições
+que já estão no ar.
+
+### Faixa 4 — estrutura (precisa de discussão antes de entrar na fila)
+
+- **Detalhe do jogo**: `<h1>`, caminho de volta de verdade (não um link de
+  15 px), e os dois estados vazios reescritos pela régua da fase 2.
+- **Estados vazios do portal** padronizados num componente, como o `Vazio` do
+  painel — em especial "Escalação não divulgada", que hoje confunde três
+  situações diferentes numa frase só.
+- **Linha do jogo abaixo de 340 px**: o marcador empilhado do `Confronto`,
+  portado para o portal.
+- **As quatro telas não medidas** (carteirinha, evento, ingresso, pedido):
+  semear dados em produção e repetir a medição antes de prometer qualquer
+  coisa sobre elas.
+
+---
+
+## 6. Restrições respeitadas
+
+As mesmas que você fixou na auditoria do painel, e que valem aqui:
+
+- nenhuma funcionalidade removida;
+- nenhuma regra de negócio alterada;
+- nada de API, banco ou permissão tocado;
+- **nenhum código modificado antes da sua aprovação**;
+- estética nunca acima da leitura — a faixa 2 existe porque hoje falta
+  **dado**, não porque a tabela esteja feia.
+
+Um ponto onde a faixa 3 encosta numa regra: a cor da competição é escolha do
+organizador (RF003). A opção 1 **não** muda o que está gravado — escurece
+apenas na renderização da faixa. O valor no banco e o uso da cor em botões,
+realces e artes continuam exatamente como estão.

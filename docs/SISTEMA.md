@@ -1984,6 +1984,65 @@ Classificação, que era o caso mais extremo. As outras telas de tabela
 continuam com rolagem dentro do cartão — funcionam, e a adoção é
 mecânica a partir daqui.
 
+### Auditoria do PORTAL — fase 1 (dezembro/2026)
+
+**O portal não herdou as três fases do painel.** Elas corrigiram
+`apps/painel/`; o portal é outra aplicação, com `globals.css` próprio,
+e recebeu da fase 1 do painel **um arquivo, 28 linhas** — as abas de
+44 px e a sombra de rolagem. `Confronto`, `ListaOuTabela`, `Vazio`,
+`Esqueleto` e o anel de foco nunca chegaram lá. O diagnóstico completo,
+medido em produção de 320 a 1024 px, está em `docs/auditoria-portal.md`.
+
+O que esta fase fechou:
+
+**Foco visível**, que não existia para link nem botão — a regra antiga
+cobria só `input`, `select` e `textarea`. O anel tem **duas cores**: a
+da competição em geral, e branco dentro de `.faixa`, onde o fundo É a
+cor da competição e um anel da mesma cor sumiria. Como na fase 3 do
+painel, a verificação foi apertando Tab de verdade: `:focus-visible`
+não se ativa por `elemento.focus()` chamado de script.
+
+**`prefers-reduced-motion`**, que não existia em 502 linhas de CSS —
+com duas animações `pulsa … infinite` no ar (a etiqueta "ao vivo" e o
+placar ao vivo). Pulsação sem fim é o caso de manual da regra.
+
+**O piso de 44 px**, que no portal não tem onde se concentrar: não há
+`Botao` nem `classeAcao`: ele mora em seis regras de `globals.css`
+(`button`, `.aba`, `.cat`, `.subaba`, `.abas-equipe button`, `.voltar`).
+Mediam 36 px os quatro filtros de estatística, 28 px os atalhos da
+Ajuda, 42 px os botões da inscrição e **15 px** o link de voltar do
+detalhe do jogo — que é o único caminho de saída daquela página.
+
+**`--tinta2` passou de `#64748b` para `#475569`.** O slate-500 passava
+sobre branco (4,76:1) e reprovava sobre os cinzas em que mais aparece:
+4,34 em `.rodada` e **3,86** na pílula do horário do jogo. Trocar o
+token resolveu os dois de uma vez, porque o defeito era do token e não
+das telas — e é por isso que medir contraste só sobre branco engana.
+
+**Navegação com semântica.** A faixa de abas e a de categorias eram
+`<div>` com `<Link>`: um leitor de tela não anunciava nem que aquilo
+era navegação nem qual aba estava aberta. Viraram `<nav aria-label>`
+com `aria-current="page"` — que é **exatamente o que as subabas de
+estatística já faziam**, duas telas adiante no mesmo arquivo. O padrão
+existia e não tinha sido aplicado à navegação maior.
+
+**O que a fase 1 deliberadamente NÃO resolve:**
+
+- a classificação continua perdendo `GC` e `SG` abaixo de ~445 px.
+  `.cartao` é `overflow-x: hidden`: o que não cabe **não rola, some**,
+  e `SG` é critério de desempate. É a faixa 2;
+- a faixa do topo continua com texto branco sobre a cor que o
+  organizador escolheu, e **5 das 10 cores da paleta reprovam** o
+  contraste do subtítulo. É a faixa 3, e é a única que muda a aparência
+  de competição já publicada — decisão do cliente;
+- o detalhe do jogo continua sem `<h1>`, e os estados vazios continuam
+  dizendo o quê sem dizer o porquê. É a faixa 4.
+
+**Quatro telas não foram medidas** — carteirinha, evento, ingresso e
+pedido —, por falta de dado publicado em produção. Os achados globais
+desta fase valem para elas por construção, porque são do `globals.css`;
+o layout específico de cada uma segue por verificar.
+
 ## 7. Testes
 
 832 testes em 52 arquivos, ~30s, **sem nenhuma dependência de teste**. Runner

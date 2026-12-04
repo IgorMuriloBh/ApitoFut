@@ -35,7 +35,7 @@ export default async function PaginaJogo({ params }: Props) {
     <main style={{ ['--cor' as string]: comp.corPrimaria }}>
       <header className="faixa">
         <div className="miolo" style={{ textAlign: 'center' }}>
-          <Link href={`/${slug}/${categoriaId}`} style={{ fontSize: 13, opacity: 0.85 }}>
+          <Link href={`/${slug}/${categoriaId}`} className="voltar">
             ← {d.categoria.nome} · {comp.nome}
           </Link>
           <div

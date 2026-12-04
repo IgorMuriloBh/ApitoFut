@@ -3,7 +3,12 @@
 :root {
   --cor: #16a34a;
   --tinta: #0f172a;
-  --tinta2: #64748b;
+  /* slate-600, não slate-500. O #64748b passava sobre branco (4,76:1) e
+     reprovava sobre os fundos cinzas em que ele mais aparece: 4,34 em
+     `.rodada` (#f1f5f9) e 3,86 na pílula do horário do jogo (#e2e8f0) —
+     e o horário é o dado mais lido da tabela. Este passa em todos eles
+     com folga (6,15 no pior caso). */
+  --tinta2: #475569;
   --linha: #e2e8f0;
   --fundo: #f8fafc;
 }
@@ -26,6 +31,20 @@ a { color: inherit; text-decoration: none; }
 }
 
 .miolo { max-width: 960px; margin: 0 auto; padding: 0 16px; }
+
+/* O caminho de volta, dentro da faixa do topo. Media 15px de altura — o
+   pior alvo do portal, e o ÚNICO jeito de sair da página de um jogo. A
+   aparência continua a de um link discreto; o que muda é a área. */
+.voltar {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  margin: 0 -10px;   /* devolve o respiro ao layout */
+  font-size: 13px;
+  opacity: 0.85;
+}
+.voltar:hover { opacity: 1; }
 
 .cartao {
   background: #fff;
@@ -156,6 +175,50 @@ textarea:focus {
   outline: 2px solid color-mix(in srgb, var(--cor, #16a34a) 40%, transparent);
   border-color: var(--cor, #16a34a);
 }
+
+/* ---------------------------------------------------------------------
+   Foco visível — regra GLOBAL (fase 1 da auditoria do portal).
+
+   A regra acima cobria `input`, `select` e `textarea` e mais nada: as
+   abas, os filtros de estatística e todo link de jogo ficavam sem
+   indicador nenhum. O portal é a superfície PÚBLICA — é onde mais chega
+   quem navega por teclado ou leitor de tela.
+
+   `:focus-visible`, não `:focus`: o anel aparece para quem usa o teclado
+   e não a cada clique de mouse. `:where()` mantém a especificidade em
+   zero, então qualquer regra de componente continua vencendo.
+
+   A cor é a da competição, com um anel branco por fora: sobre a faixa
+   colorida do topo, um anel da própria cor sumiria no fundo.
+   --------------------------------------------------------------------- */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--cor, #16a34a);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+/* dentro da faixa o fundo É a cor da competição: o anel passa a ser branco */
+.faixa :where(a, button, [tabindex]):focus-visible {
+  outline-color: #fff;
+}
+
+/* ---------------------------------------------------------------------
+   Movimento reduzido — quem marcou isso no sistema pediu para não ver
+   animação. O portal tinha DUAS `pulsa … infinite` (a etiqueta "ao vivo"
+   e o placar ao vivo): pulsação sem fim é o caso de manual da regra.
+
+   A etiqueta não perde o sentido sem a animação — ela continua vermelha
+   e escrita; o que sai é só o piscar.
+   --------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 /* A regra acima dá 100% de largura a todo input. Em caixa de marcar e
    em botão de rádio isso empurra o rótulo para a linha de baixo e deixa
    a bolinha centralizada no vazio — foi o que aconteceu na escolha de
@@ -167,6 +230,10 @@ input[type='radio'] {
 }
 
 button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;   /* mediam 42px: perto, e perto não conta num dedo */
   padding: 9px 16px;
   border: 0;
   border-radius: 8px;
@@ -274,6 +341,9 @@ button:disabled {
   white-space: nowrap;
 }
 .cat {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;   /* o mesmo piso da `.aba` */
   padding: 6px 14px;
   border-radius: 999px;
   font-size: 13px;
@@ -322,6 +392,9 @@ button:disabled {
 .subabas::-webkit-scrollbar { display: none; }
 
 .subaba {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;   /* media 36px: os quatro filtros mais tocados da aba */
   border-radius: 8px;
   padding: 8px 14px;
   font-size: 13.5px;
@@ -350,6 +423,9 @@ button:disabled {
 .abas-equipe::-webkit-scrollbar { display: none; }
 
 .abas-equipe button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   background: transparent;
   color: var(--tinta2);
   border-radius: 8px;

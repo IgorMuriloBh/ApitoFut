@@ -611,6 +611,35 @@ toda tela nova:
   que estejam dentro de um `<label>` — o alvo é o rótulo. Auditoria que
   mede só o `<input>` acusa falso positivo
 
+### O portal é outra aplicação (fase 1 da auditoria do portal)
+
+As três fases da auditoria foram do **painel**. `Confronto`,
+`ListaOuTabela`, `Vazio`, `Esqueleto` e o anel de foco vivem em
+`apps/painel/` e **o portal não herda nada disso** — ele é Next, com
+`apps/portal/app/globals.css` próprio. Corrigir o painel não corrige o
+portal; vale conferir as duas pontas.
+
+- **O piso de 44 px do portal mora em `globals.css`**, nas regras
+  `button`, `.aba`, `.cat`, `.subaba`, `.abas-equipe button` e
+  `.voltar` — não há componente onde concentrá-lo como no painel. Alvo
+  novo no portal entra por uma dessas, ou nasce pequeno
+- **`--tinta2` é `#475569`, não `#64748b`.** O slate-500 passava sobre
+  branco (4,76:1) e reprovava sobre os cinzas em que mais aparece: 4,34
+  em `.rodada` e **3,86** na pílula do horário do jogo — que é o dado
+  mais lido da tabela. Medir contraste só sobre branco engana
+- **O anel de foco do portal tem duas cores**: a da competição em
+  geral, e **branco dentro de `.faixa`** — lá o fundo É a cor da
+  competição, e um anel da mesma cor sumiria
+- **Navegação do portal é `<nav aria-label>` com `aria-current`**, nas
+  três faixas: abas, categorias e subabas de estatística. As subabas já
+  faziam certo e as duas maiores não — o padrão existia no arquivo sem
+  ter sido aplicado
+- **O que a fase 1 NÃO resolve**: a classificação continua perdendo
+  `GC` e `SG` abaixo de ~445 px (`.cartao` é `overflow-x: hidden`, sem
+  rolagem), e a faixa continua com texto branco sobre a cor que o
+  organizador escolheu — **5 das 10 cores da paleta reprovam**. São as
+  faixas 2 e 3 de `docs/auditoria-portal.md`
+
 ### Estrutura e teclado (fase 3 da auditoria)
 
 - **`ListaOuTabela` vira lista abaixo de 640 px.** Cada coluna declara o
