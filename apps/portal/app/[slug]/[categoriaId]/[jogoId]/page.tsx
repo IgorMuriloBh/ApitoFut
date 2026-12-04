@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { api, type Escalado, type Lance } from '@/lib/api';
 import AoVivo from './AoVivo';
+import { variaveisDaCor } from '@/lib/cor';
 
 interface Props {
   params: Promise<{ slug: string; categoriaId: string; jogoId: string }>;
@@ -32,7 +33,7 @@ export default async function PaginaJogo({ params }: Props) {
   const j = d.jogo;
 
   return (
-    <main style={{ ['--cor' as string]: comp.corPrimaria }}>
+    <main style={variaveisDaCor(comp.corPrimaria)}>
       <header className="faixa">
         <div className="miolo" style={{ textAlign: 'center' }}>
           <Link href={`/${slug}/${categoriaId}`} className="voltar">
@@ -63,11 +64,11 @@ export default async function PaginaJogo({ params }: Props) {
             <strong style={{ textAlign: 'left', fontSize: 18 }}>{j.visitante.nome}</strong>
           </div>
           {j.penaltis && (
-            <p style={{ fontSize: 13, marginTop: 6, opacity: 0.9 }}>
+            <p style={{ fontSize: 13, marginTop: 6 }}>
               Pênaltis: {j.penaltis.mandante} × {j.penaltis.visitante}
             </p>
           )}
-          <p style={{ fontSize: 13, marginTop: 8, opacity: 0.85 }}>
+          <p style={{ fontSize: 13, marginTop: 8 }}>
             {j.fase?.nome}
             {j.grupo ? ` · Grupo ${j.grupo}` : ''}
             {j.rodada ? ` · ${j.rodada}ª rodada` : ''}

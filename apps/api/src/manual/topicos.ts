@@ -611,6 +611,7 @@ export const TOPICOS: TopicoDoManual[] = [
       'Competição com mais de uma categoria mostra os botões de categoria logo abaixo do nome, antes das abas: primeiro você escolhe a categoria, depois o que quer ver dela. Trocar de categoria mantém a aba em que você estava.',
       'Cada jogo da tabela mostra data, hora e campo. Jogo ainda sem programação aparece como "Data e local a definir".',
       'O que aparece depende do status: antes de publicar, nada; publicada, tabela e classificação sem nomes de atleta; em andamento, tudo.',
+      'A cor que você escolheu para a competição é usada como está nos detalhes — véus de fundo, bordas, realce —, e **escurecida o quanto for preciso** onde precisa carregar texto branco, como a faixa do topo e os botões. Metade das cores da paleta não enxergava o texto por cima; a cor gravada continua a sua, o ajuste é só na hora de desenhar.',
       'Jogo em andamento mostra o placar ao vivo, atualizando sozinho.',
     ],
     palavras:

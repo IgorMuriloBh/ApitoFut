@@ -63,7 +63,7 @@ export default function Ajuda({ inicial }: { inicial: TopicoDoManual[] }) {
         <div className="miolo">
           <span className="pill">Manual</span>
           <h1 style={{ fontSize: 26, marginTop: 6 }}>Ajuda</h1>
-          <p style={{ opacity: 0.85, fontSize: 14 }}>
+          <p style={{ fontSize: 14 }}>
             Escreva sua dúvida como você falaria.
           </p>
         </div>

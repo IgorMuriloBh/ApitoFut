@@ -634,9 +634,36 @@ portal; vale conferir as duas pontas.
   três faixas: abas, categorias e subabas de estatística. As subabas já
   faziam certo e as duas maiores não — o padrão existia no arquivo sem
   ter sido aplicado
-- **O que a fase 1 NÃO resolve**: a faixa continua com texto branco
-  sobre a cor que o organizador escolheu — **5 das 10 cores da paleta
-  reprovam**. É a faixa 3 de `docs/auditoria-portal.md`
+
+### A cor da competição carrega texto (fase 3 da auditoria do portal)
+
+- **Três variáveis saem de `corPrimaria`, e cada regra escolhe pela
+  exigência que tem** (`apps/portal/lib/cor.ts`): `--cor` é a escolha do
+  organizador e só serve de enfeite — véu de fundo, borda, realce;
+  `--cor-forte` é fundo que recebe texto branco (faixa, botão, categoria
+  ativa) e traço de interface (anel de foco); `--cor-tinta` é a cor
+  virando TEXTO, sobre o véu de 12% dela mesma da aba ativa
+- **Escurece só na renderização, e só o necessário.** O valor gravado no
+  banco não muda — é escolha do organizador (RF003). Cinco das dez cores
+  da paleta saem de lá idênticas; o pior caso é a âmbar, 22% para servir
+  de fundo. Trocar a paleta resolveria o futuro e não o passado
+- **São duas derivadas porque são duas exigências.** Uma só, a mais
+  exigente, escureceria a faixa do azul e do vermelho, que já passavam —
+  e mudar a aparência de competição publicada é o custo desta fase;
+  cobrá-lo de quem não devia nada seria gratuito
+- **Dentro da faixa, texto branco é branco.** As legendas eram brancas a
+  85% de opacidade, e hierarquia feita de contraste rebaixado é
+  exatamente o defeito que esta fase conserta. A hierarquia vem do
+  tamanho da letra — e o alvo de 4,5:1 é contra o branco cheio, então
+  qualquer opacidade abaixo de 1 reprovaria de novo
+- **Véu de pílula é preto, não branco.** `.pill` era `#fff3` sobre a cor,
+  com texto branco: clarear o fundo de um texto branco é andar para o
+  lado errado, e dava 3,2 a 4,0 mesmo com a cor já escurecida. Era o
+  pior contraste do portal
+- **O padrão de `:root` é o verde já ajustado** (`#12873d`), não o
+  `#16a34a` do assistente: o verde é a cor padrão de quem não escolhe
+  nada, e ele próprio reprovava (3,30). Página que esqueça de injetar as
+  variáveis cai numa que passa
 
 ### A classificação do portal (fase 2 da auditoria do portal)
 

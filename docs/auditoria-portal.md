@@ -331,7 +331,7 @@ a lista de colunas:
 De brinde, a página da categoria ganhou o link de voltar de 44 px que a
 fase 1 tinha corrigido só na página do jogo — ela não fora medida.
 
-### Faixa 3 — contraste da marca (1 commit + 1 migration?, ~2 dias)
+### Faixa 3 — contraste da marca — ✅ FEITA (dezembro/2026)
 
 O achado A2. Três caminhos, em ordem de preferência:
 
@@ -347,6 +347,26 @@ O achado A2. Três caminhos, em ordem de preferência:
 
 A decisão é sua: é a única da lista que muda a **aparência** de competições
 que já estão no ar.
+
+**Feito: o caminho 1**, com duas correções que a medição exigiu e que este
+diagnóstico não tinha visto.
+
+O problema era maior do que a faixa. Na âmbar, a **aba ativa** dava 2,62 e
+a **pílula de status** 2,34 — as duas piores que a faixa (2,94) que motivou
+a auditoria. E as legendas da faixa são brancas a **85% de opacidade**, o
+que derruba o número abaixo do que esta tabela calculou para branco cheio.
+
+- a cor escurece de 1% em 1% até passar, e só o necessário: cinco das dez
+  saem idênticas, e o pior caso (âmbar) escurece 22%;
+- são **duas** derivadas, não uma — `--cor-forte` para fundo de texto
+  branco e `--cor-tinta` para a cor virando texto. Com uma só, a mais
+  exigente, azul e vermelho escureceriam sem precisar;
+- as legendas da faixa deixaram de ser brancas a 85%: com o alvo medido
+  contra o branco cheio, qualquer opacidade reprovaria de novo. A
+  hierarquia passa a vir do tamanho da letra;
+- a pílula trocou o véu branco pelo preto.
+
+Resultado medido nas dez cores × quatro superfícies: **zero reprovações**.
 
 ### Faixa 4 — estrutura (precisa de discussão antes de entrar na fila)
 

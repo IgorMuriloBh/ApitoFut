@@ -72,8 +72,13 @@ ETAPAS = [
             ("Preencha nome, temporada, cidade/estado e datas de início e fim.",
              "A cidade vem de uma lista (não é campo livre). Digitar parte do nome "
              "filtra os municípios."),
-            ("Escolha uma cor para a competição.",
-             "Ela é a cor do portal público depois."),
+            ("Escolha uma cor para a competição — de preferência uma clara, "
+             "como a âmbar ou o laranja.",
+             "Ela é a cor do portal público depois. No portal, a faixa do topo "
+             "aparece com ela <b>escurecida o quanto for preciso</b> para o texto "
+             "branco ser legível; a cor que você escolheu continua gravada e é a "
+             "que aparece nos detalhes. Metade da paleta é clara demais para "
+             "receber texto branco crua."),
             ("Crie <b>duas categorias</b>. Sugestão: uma “Sub-13” com formato de "
              "grupos + mata-mata e 8 equipes; outra “Sub-15” com 4 equipes.",
              "Cada categoria pede tipo, gênero, modalidade, formato e número de "

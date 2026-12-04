@@ -1,7 +1,24 @@
 /* Portal público — estilo mínimo, sem framework. A cor da competição
    (white-label, RF002) entra como --cor via style inline no layout. */
+/*
+ * TRÊS variáveis saem da cor da competição, e cada regra escolhe a sua
+ * pela EXIGÊNCIA que tem (fase 3 da auditoria — `lib/cor.ts` calcula):
+ *
+ *   --cor        a cor como o organizador escolheu. Só enfeite: véus de
+ *                fundo, bordas, realce de hover. Nada de texto por cima.
+ *   --cor-forte  fundo que recebe texto branco — faixa, botão, categoria
+ *                ativa — e traço de interface, como o anel de foco.
+ *   --cor-tinta  a cor virando TEXTO, sobre o véu de 12% dela mesma que
+ *                marca a aba ativa.
+ *
+ * Os padrões abaixo são o verde do assistente já ajustado: ele próprio
+ * reprovava (3,30), então a página que esquecer de injetar as variáveis
+ * cai num verde que passa, não no que começou isto.
+ */
 :root {
   --cor: #16a34a;
+  --cor-forte: #12873d;
+  --cor-tinta: #117a38;
   --tinta: #0f172a;
   /* slate-600, não slate-500. O #64748b passava sobre branco (4,76:1) e
      reprovava sobre os fundos cinzas em que ele mais aparece: 4,34 em
@@ -25,7 +42,11 @@ body {
 a { color: inherit; text-decoration: none; }
 
 .faixa {
-  background: linear-gradient(120deg, var(--cor), color-mix(in srgb, var(--cor) 70%, black));
+  background: linear-gradient(
+    120deg,
+    var(--cor-forte, #12873d),
+    color-mix(in srgb, var(--cor-forte, #12873d) 70%, black)
+  );
   color: #fff;
   padding: 28px 20px;
 }
@@ -42,9 +63,8 @@ a { color: inherit; text-decoration: none; }
   padding: 0 10px;
   margin: 0 -10px;   /* devolve o respiro ao layout */
   font-size: 13px;
-  opacity: 0.85;
 }
-.voltar:hover { opacity: 1; }
+.voltar:hover { text-decoration: underline; }
 
 .cartao {
   background: #fff;
@@ -244,13 +264,22 @@ tbody tr:nth-child(even) { background: #fbfcfe; }
   padding: 6px 16px;
 }
 
+/*
+ * A pílula de status, dentro da faixa.
+ *
+ * Era `#fff3` — um véu BRANCO sobre a cor, com texto branco por cima.
+ * Clarear o fundo de um texto branco é andar na direção errada: dava de
+ * 3,2 a 4,0 nas dez cores da paleta, mesmo com a cor já escurecida, e
+ * era o pior contraste do portal. O véu preto desce o fundo em vez de
+ * subir, e o mesmo texto passa com folga em todas (6,4 a 18,7).
+ */
 .pill {
   display: inline-block;
   font-size: 11px;
   font-weight: 600;
   border-radius: 999px;
   padding: 2px 10px;
-  background: #fff3;
+  background: #0003;
 }
 .pill.vivo { background: #dc2626; color: #fff; animation: pulsa 1.4s infinite; }
 @keyframes pulsa { 50% { opacity: 0.55; } }
@@ -273,7 +302,7 @@ tbody tr:nth-child(even) { background: #fbfcfe; }
   padding: 6px 14px;
   font-size: 13px;
 }
-.nav-cat a:hover { border-color: var(--cor); color: var(--cor); }
+.nav-cat a:hover { border-color: var(--cor); color: var(--cor-tinta, #117a38); }
 
 .timeline { list-style: none; }
 .timeline li {
@@ -304,8 +333,8 @@ textarea {
 input:focus,
 select:focus,
 textarea:focus {
-  outline: 2px solid color-mix(in srgb, var(--cor, #16a34a) 40%, transparent);
-  border-color: var(--cor, #16a34a);
+  outline: 2px solid color-mix(in srgb, var(--cor-forte, #12873d) 40%, transparent);
+  border-color: var(--cor-forte, #12873d);
 }
 
 /* ---------------------------------------------------------------------
@@ -324,7 +353,7 @@ textarea:focus {
    colorida do topo, um anel da própria cor sumiria no fundo.
    --------------------------------------------------------------------- */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--cor, #16a34a);
+  outline: 2px solid var(--cor-forte, #12873d);
   outline-offset: 2px;
   border-radius: 8px;
 }
@@ -358,7 +387,7 @@ textarea:focus {
 input[type='checkbox'],
 input[type='radio'] {
   width: auto;
-  accent-color: var(--cor, #16a34a);
+  accent-color: var(--cor-forte, #12873d);
 }
 
 button {
@@ -369,7 +398,7 @@ button {
   padding: 9px 16px;
   border: 0;
   border-radius: 8px;
-  background: var(--cor, #16a34a);
+  background: var(--cor-forte, #12873d);
   color: #fff;
   font: inherit;
   font-weight: 600;
@@ -441,7 +470,7 @@ button:disabled {
 .aba:hover { background: #f1f5f9; color: inherit; }
 .aba.ativa {
   background: color-mix(in srgb, var(--cor, #16a34a) 12%, transparent);
-  color: var(--cor, #16a34a);
+  color: var(--cor-tinta, #117a38);
   font-weight: 700;
 }
 /* travada não é link: não há para onde ir, e o cadastro do cursor deixa
@@ -488,8 +517,8 @@ button:disabled {
 }
 .cat:hover { background: #f8fafc; color: inherit; }
 .cat.ativa {
-  background: var(--cor, #16a34a);
-  border-color: var(--cor, #16a34a);
+  background: var(--cor-forte, #12873d);
+  border-color: var(--cor-forte, #12873d);
   color: #fff;
   font-weight: 700;
 }
@@ -538,7 +567,7 @@ button:disabled {
 .subaba:hover { background: #f1f5f9; color: inherit; }
 .subaba.ativa {
   background: color-mix(in srgb, var(--cor, #16a34a) 12%, transparent);
-  color: var(--cor, #16a34a);
+  color: var(--cor-tinta, #117a38);
 }
 
 .abas-equipe {
@@ -568,7 +597,7 @@ button:disabled {
 }
 .abas-equipe button.ativa {
   background: color-mix(in srgb, var(--cor, #16a34a) 12%, transparent);
-  color: var(--cor, #16a34a);
+  color: var(--cor-tinta, #117a38);
 }
 
 .campo { display: block; margin-bottom: 12px; }

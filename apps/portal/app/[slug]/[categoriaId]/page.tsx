@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { TabelaDeClassificacao } from '@/componentes/Classificacao';
 import { api, type JogoPublico } from '@/lib/api';
+import { variaveisDaCor } from '@/lib/cor';
 
 interface Props {
   params: Promise<{ slug: string; categoriaId: string }>;
@@ -25,7 +26,7 @@ export default async function PaginaCategoria({ params }: Props) {
   ]);
 
   return (
-    <main style={{ ['--cor' as string]: comp.corPrimaria }}>
+    <main style={variaveisDaCor(comp.corPrimaria)}>
       <header className="faixa">
         <div className="miolo">
           {/* mesmo link de 15 px que a fase 1 corrigiu na página do jogo.

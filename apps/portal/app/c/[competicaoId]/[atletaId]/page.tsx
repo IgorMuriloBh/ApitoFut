@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { variaveisDaCor } from '@/lib/cor';
 
 interface Props {
   params: Promise<{ competicaoId: string; atletaId: string }>;
@@ -73,7 +74,7 @@ export default async function ValidacaoDaCarteirinha({ params }: Props) {
   const foraDaFaixa = c.categorias.filter((k) => k.foraDaFaixa);
 
   return (
-    <main style={{ ['--cor' as string]: c.competicao.corPrimaria }}>
+    <main style={variaveisDaCor(c.competicao.corPrimaria)}>
       <header className="faixa">
         <div className="miolo" style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
           {c.competicao.logoUrl && (
@@ -93,7 +94,7 @@ export default async function ValidacaoDaCarteirinha({ params }: Props) {
           <div style={{ flex: 1 }}>
             <span className="pill">Carteirinha digital</span>
             <h1 style={{ fontSize: 22, marginTop: 6 }}>{c.competicao.nome}</h1>
-            <p style={{ opacity: 0.85, fontSize: 13 }}>
+            <p style={{ fontSize: 13 }}>
               {c.competicao.cidade} / {c.competicao.estado}
             </p>
           </div>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Brasao } from './Brasao';
 import FormularioDeAtleta from './FormularioDeAtleta';
 import { type Chamar, criarCliente, enviarImagem } from './cliente';
+import { variaveisDaCor } from '@/lib/cor';
 import type {
   AtletaDoElenco,
   CategoriaAberta,
@@ -92,7 +93,7 @@ export default function AreaDaEquipe({
   const c = inicial.competicao;
 
   return (
-    <main style={{ ['--cor' as string]: c.corPrimaria }}>
+    <main style={variaveisDaCor(c.corPrimaria)}>
       <header className="faixa">
         <div className="miolo" style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
           {c.logoUrl && (
@@ -112,7 +113,7 @@ export default function AreaDaEquipe({
           <div>
             <span className="pill">Inscrição de equipes</span>
             <h1 style={{ fontSize: 24, marginTop: 6 }}>{c.nome}</h1>
-            <p style={{ opacity: 0.85, fontSize: 14 }}>
+            <p style={{ fontSize: 14 }}>
               {c.cidade} / {c.estado}
             </p>
           </div>

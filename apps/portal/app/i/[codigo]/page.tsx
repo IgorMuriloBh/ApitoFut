@@ -71,7 +71,7 @@ export default async function PaginaDoIngresso({ params }: Props) {
         <div className="miolo">
           <span className="pill">Ingresso digital</span>
           <h1 style={{ fontSize: 22, marginTop: 6 }}>{i.evento.nome}</h1>
-          <p style={{ opacity: 0.9, fontSize: 14 }}>
+          <p style={{ fontSize: 14 }}>
             {umDia
               ? data(i.evento.dataInicio)
               : `${data(i.evento.dataInicio)} a ${data(i.evento.dataFim)}`}

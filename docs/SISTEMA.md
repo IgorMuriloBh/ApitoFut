@@ -2034,8 +2034,7 @@ existia e não tinha sido aplicado à navegação maior.
   abaixo;
 - a faixa do topo continua com texto branco sobre a cor que o
   organizador escolheu, e **5 das 10 cores da paleta reprovam** o
-  contraste do subtítulo. É a faixa 3, e é a única que muda a aparência
-  de competição já publicada — decisão do cliente;
+  contraste do subtítulo. É a faixa 3 — **fechada**, logo abaixo;
 - o detalhe do jogo continua sem `<h1>`, e os estados vazios continuam
   dizendo o quê sem dizer o porquê. É a faixa 4.
 
@@ -2106,9 +2105,58 @@ configurações extremas (8 colunas e as 13): **zero elementos cortados,
 zero rolagem horizontal de página**, nome longo cortando com reticências
 e os pontos sempre visíveis na borda direita.
 
-**O que a fase 2 não resolve** segue nas faixas 3 e 4: o contraste da
-faixa do topo, o `<h1>` do detalhe do jogo, os estados vazios e as
-quatro telas não medidas.
+**O que a fase 2 não resolve** segue na faixa 4: o `<h1>` do detalhe do
+jogo, os estados vazios e as quatro telas não medidas.
+
+### Auditoria do PORTAL — fase 3: a cor carrega texto (dezembro/2026)
+
+`corPrimaria` é a cor que o organizador escolhe no assistente (RF003), e
+o portal a usava crua: faixa do topo com texto branco por cima, botão
+com texto branco por cima, aba ativa com a cor virando texto. Nenhuma
+salvaguarda. **Cinco das dez cores da paleta reprovavam** 4,5:1, e a cor
+PADRÃO — o verde — estava entre elas: quem não escolhia nada já nascia
+fora da norma.
+
+Medindo para escrever esta fase, o problema era maior que o diagnóstico:
+na âmbar `#CA8A04` a **aba ativa** dava 2,62 e a **pílula de status**
+2,34, ambas piores que a faixa (2,94) que motivou a auditoria.
+
+**`apps/portal/lib/cor.ts`** deriva três variáveis da cor, e cada regra
+do CSS escolhe pela exigência que tem:
+
+| variável | para quê | exigência |
+|---|---|---|
+| `--cor` | véu de fundo, borda, realce de hover | nenhuma: não recebe texto |
+| `--cor-forte` | faixa, botão, categoria ativa, anel de foco | 4,5:1 contra o branco |
+| `--cor-tinta` | a cor virando TEXTO, na aba ativa | 4,5:1 sobre o véu de 12% dela mesma |
+
+Escurece **só na renderização**, de 1% em 1%, até passar — e só o
+necessário. O valor no banco não muda: a cor é escolha do organizador.
+Azul, vermelho, roxo, rosa e quase-preto saem idênticos; o pior caso é a
+âmbar, que escurece 22% para servir de fundo (`#CA8A04` → `#9E6C03`,
+ainda claramente âmbar).
+
+**São duas derivadas, e não uma, de propósito.** Com a mais exigente
+valendo para tudo, a faixa do azul e a do vermelho escureceriam sem
+precisar. Mudar a aparência de competição publicada é o custo desta
+fase; cobrá-lo de quem não devia nada seria gratuito.
+
+Duas correções que vieram junto, porque sem elas a conta não fechava:
+
+- **as legendas da faixa eram brancas a 85% de opacidade** — hierarquia
+  feita de contraste rebaixado, que é o defeito que esta fase conserta.
+  Com o alvo de 4,5:1 contra o branco cheio, qualquer opacidade abaixo
+  de 1 reprovaria de novo. A hierarquia passa a vir do tamanho da letra;
+- **a pílula de status era `#fff3`** — um véu BRANCO sobre a cor, com
+  texto branco por cima. Clarear o fundo de um texto branco é andar para
+  o lado errado: dava 3,2 a 4,0 mesmo com a cor já escurecida. O véu
+  preto põe todas entre 6,4 e 18,6.
+
+Medido depois, rodando a competição local pelas dez cores da paleta e
+lendo os tokens que o servidor calculou em cada uma: **zero reprovações**
+em quatro superfícies (faixa, pílula, aba ativa, anel de foco) × dez
+cores. Na âmbar, o pior caso: 2,94 → 4,57 na faixa, 2,34 → 6,49 na
+pílula, 2,62 → 4,77 na aba.
 
 ## 7. Testes
 

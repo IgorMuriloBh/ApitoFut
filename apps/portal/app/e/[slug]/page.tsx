@@ -140,7 +140,7 @@ export default async function PaginaDoEvento({ params }: Props) {
           <div style={{ flex: 1, minWidth: 220 }}>
             <span className="pill">{encerrado ? 'Evento realizado' : 'Evento'}</span>
             <h1 style={{ fontSize: 26, marginTop: 6 }}>{e.nome}</h1>
-            <p style={{ opacity: 0.9, fontSize: 14 }}>
+            <p style={{ fontSize: 14 }}>
               {umDia ? data(e.dataInicio) : `${data(e.dataInicio)} a ${data(e.dataFim)}`}
               {e.aberturaPortoes ? ` · portões às ${e.aberturaPortoes}` : ''}
             </p>

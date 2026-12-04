@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { TabelaDeClassificacao } from '@/componentes/Classificacao';
 import { api, type Competicao, type JogoPublico } from '@/lib/api';
+import { variaveisDaCor } from '@/lib/cor';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -139,7 +140,7 @@ export default async function PaginaCompeticao({ params, searchParams }: Props) 
     );
 
   return (
-    <main style={{ ['--cor' as string]: c.corPrimaria }}>
+    <main style={variaveisDaCor(c.corPrimaria)}>
       <header className="faixa">
         <div className="miolo" style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
           {c.logoUrl && (
@@ -162,7 +163,7 @@ export default async function PaginaCompeticao({ params, searchParams }: Props) 
           <div>
             <span className="pill">{STATUS_ROTULO[c.status] ?? c.status}</span>
             <h1 style={{ fontSize: 26, marginTop: 6 }}>{c.nome}</h1>
-            <p style={{ opacity: 0.85, fontSize: 14 }}>
+            <p style={{ fontSize: 14 }}>
               {c.local.cidade} / {c.local.estado}
               {c.dataInicio ? ` · ${formata(c.dataInicio)}` : ''}
               {c.dataFim ? ` → ${formata(c.dataFim)}` : ''}
