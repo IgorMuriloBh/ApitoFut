@@ -707,6 +707,25 @@ ETAPAS = [
             ("Crie um segundo cardápio e marque <b>ele</b> como padrão.",
              "O primeiro deixa de ser padrão sozinho. Só existe um padrão por "
              "conta."),
+            ("Volte ao <b>evento</b> e, no cartão <b>Venda de produtos</b>, "
+             "ligue a chave e escolha o cardápio “Bar da final”.",
+             "A tela responde quantos itens foram <b>criados</b>, e eles "
+             "aparecem como fichas à venda — sem você criar lote por lote."),
+            ("Mude o preço de um item <b>no cardápio</b> e volte ao evento. "
+             "Clique em <b>Aplicar o cardápio de novo</b>.",
+             "A tela diz quantos itens tiveram o preço <b>atualizado</b>."),
+            ("Agora venda uma ficha daquele item (emita um pedido no balcão), "
+             "mude o preço dele no cardápio outra vez e aplique de novo.",
+             "Aparece um aviso em amarelo: <b>o item com venda manteve o preço "
+             "antigo</b>. Quem comprou a R$ 8 comprou a R$ 8 — o preço novo "
+             "vale só daqui para a frente."),
+            ("Tire esse item do cardápio e aplique mais uma vez.",
+             "Ele é <b>desativado</b>, não apagado: a venda já feita depende "
+             "dele. Item que sai sem ter vendido é removido de vez."),
+            ("Desligue a chave <b>Venda de produtos</b> e abra a página "
+             "pública do evento.",
+             "As fichas somem da página. Religue: elas voltam. Desligar não "
+             "apaga nada."),
             ("Tente ler a ficha no <b>Portão</b>, e o ingresso no "
              "<b>Balcão</b>.",
              "Cada tela recusa o código da outra e diz para onde ir. É o "

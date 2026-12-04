@@ -732,6 +732,7 @@ export const TOPICOS: TopicoDoManual[] = [
       'Um cardápio pode ser o **padrão da conta**: é o que os eventos usam quando não escolhem nenhum. Marcar um novo padrão desmarca o anterior — só existe um por conta.',
       'Se a conta não tiver cardápio nenhum, os eventos vendem o **catálogo inteiro**. Ninguém fica sem nada para vender por não ter aberto esta tela.',
       'Tirar um produto do catálogo tira ele dos cardápios. As vendas já feitas não se mexem: o que foi vendido guarda nome e preço próprios.',
+      'Para usar num evento: abra o evento e ligue **Venda de produtos**. Os itens do cardápio viram as fichas à venda daquele evento, sem você digitar nada de novo.',
     ],
     palavras:
       'cardapio cardapios menu do bar lista de produtos do evento recorte do catalogo preco diferente por evento preco do cardapio padrao da conta bar da final cantina',
@@ -744,7 +745,11 @@ export const TOPICOS: TopicoDoManual[] = [
     titulo: 'Vender ficha e entregar no balcão',
     resumo: 'O cliente compra a cerveja antes e retira com o QR.',
     corpo: [
-      'No evento, crie um lote marcando **Ficha de consumo** e escolha o produto do seu cardápio. O nome e o preço nascem do cardápio e podem ser ajustados ali — eles são a fotografia do produto no dia da venda.',
+      'No evento, ligue **Venda de produtos** e escolha o cardápio. Os itens dele viram as fichas à venda daquele evento de uma vez — não é preciso criar lote por lote.',
+      'Deixar o cardápio em branco não desliga nada: vale o **padrão da conta** e, se não houver nenhum cadastrado, o catálogo de produtos inteiro.',
+      'Mudou o cardápio depois? Use **Aplicar o cardápio de novo**. A tela diz o que mudou — e, principalmente, quantos itens **mantiveram o preço antigo** por já terem sido vendidos. Quem comprou a R$ 8 comprou a R$ 8, e o relatório daquele evento precisa continuar dizendo isso.',
+      'Desligar a venda de produtos não apaga nada: as fichas param de ser oferecidas e voltam quando você religar.',
+      'Também dá para criar uma ficha à mão, sem cardápio: crie um lote marcando **Ficha de consumo** e escolha o produto. Lote feito à mão não é tocado quando você aplica um cardápio.',
       'A ficha aparece na página do evento numa seção separada da entrada: comprar ingresso e comprar cerveja são decisões diferentes.',
       'No balcão, abra a tela **Balcão** e leia o QR. Ela mostra em letra grande O QUE entregar, com a foto do produto.',
       'Cada ficha vale **uma entrega, e acabou** — diferente do ingresso, que entra uma vez por dia. Num evento de dois dias a ficha não volta a valer no segundo.',
@@ -752,7 +757,7 @@ export const TOPICOS: TopicoDoManual[] = [
       'Ficha não tem dia: vale enquanto o evento acontece.',
     ],
     palavras:
-      'ficha consumo bar balcao cerveja comida retirar produto entregar qr bebida ficha digital como vendo cerveja',
+      'ficha consumo bar balcao cerveja comida retirar produto entregar qr bebida ficha digital como vendo cerveja vender produtos no evento aplicar cardapio ligar venda de produtos preco antigo preservado',
     onde: ['painel'],
     destino: { painel: { tela: 'balcao' } },
     acao: 'Ir para o Balcão',
