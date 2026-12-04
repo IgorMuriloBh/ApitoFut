@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { EquipeComEscudo } from '../componentes/Escudo';
+import { ListaOuTabela } from '../componentes/ListaOuTabela';
+import { Vazio } from '../componentes/Vazio';
 import { Alerta, Botao, Cartao, classeEntrada } from '../componentes/ui';
+import { Esqueleto } from '../componentes/Esqueleto';
 import { api, type ClassificacaoDoPainel, type CompeticaoDoPainel } from '../lib/api';
 
 /**
@@ -191,7 +194,7 @@ export function Classificacao({ competicao }: { competicao: CompeticaoDoPainel }
         </Alerta>
       )}
       {!dados && !erro && (
-        <p className="py-8 text-center text-sm text-slate-500">Carregando…</p>
+        <Esqueleto formato="lista" linhas={4} />
       )}
 
       {dados?.grupos.map((grupo) => (
@@ -200,79 +203,71 @@ export function Classificacao({ competicao }: { competicao: CompeticaoDoPainel }
           titulo={grupo.grupo ? `Grupo ${grupo.grupo}` : 'Classificação'}
           sub="Só fase de grupos e jogo encerrado entram na conta"
         >
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-xs text-slate-500 border-b border-slate-200">
-                  <th className="w-10 px-3 py-2 text-left">#</th>
-                  <th className="px-2 py-2 text-left">Equipe</th>
-                  {colunas.map((c) => (
-                    <th
-                      key={c}
-                      title={
-                        c === 'coluna_extra'
-                          ? dados.colunaExtraRotulo
-                          : (TITULO[c] ?? c)
+          <ListaOuTabela
+            linhas={grupo.times}
+            chave={(l) => l.timeId}
+            vazio={
+              <Vazio titulo="Nenhuma equipe inscrita">
+                Vincule equipes a esta categoria em <b>Equipes</b> para a
+                classificação começar a existir.
+              </Vazio>
+            }
+            colunas={[
+              {
+                chave: 'posicao',
+                titulo: '#',
+                papel: 'inicio',
+                largura: 'w-10',
+                celula: (l) => `${l.posicao}º`,
+              },
+              {
+                chave: 'equipe',
+                titulo: 'Equipe',
+                papel: 'principal',
+                celula: (l) => (
+                  <EquipeComEscudo nome={l.nome} url={l.escudoUrl} />
+                ),
+              },
+              /*
+               * As colunas vêm da configuração da categoria, então o papel
+               * é decidido aqui, linha a linha: `pontos` é o número que
+               * decide a classificação e vai para a ponta direita; o resto
+               * desce para a linha de apoio.
+               *
+               * Se o organizador esconder a coluna de pontos — ele pode —,
+               * simplesmente não há ponta direita, e tudo vira apoio.
+               */
+              ...colunas.map((c) => ({
+                chave: c,
+                titulo: ROTULO[c] ?? c,
+                rotuloCurto: ROTULO[c] ?? c,
+                titulolongo:
+                  c === 'coluna_extra'
+                    ? dados.colunaExtraRotulo
+                    : (TITULO[c] ?? c),
+                papel: (c === 'pontos' ? 'fim' : 'apoio') as 'fim' | 'apoio',
+                alinhamento: 'centro' as const,
+                largura: 'w-11',
+                celula: (l: (typeof grupo.times)[number]) =>
+                  ajustando && c === 'coluna_extra' ? (
+                    <input
+                      type="number"
+                      className="w-14 px-1 py-0.5 border border-slate-300 rounded text-center tabular-nums"
+                      value={ajustes[l.timeId] ?? '0'}
+                      onChange={(e) =>
+                        setAjustes((a) => ({ ...a, [l.timeId]: e.target.value }))
                       }
-                      className="px-2 py-2 w-11 text-center font-medium"
-                    >
-                      {ROTULO[c] ?? c}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {grupo.times.map((linha) => (
-                  <tr key={linha.timeId}>
-                    <td className="px-3 py-2 text-slate-400 text-xs">
-                      {linha.posicao}º
-                    </td>
-                    <td className="px-2 py-2 font-medium">
-                      <EquipeComEscudo nome={linha.nome} url={linha.escudoUrl} />
-                    </td>
-                    {colunas.map((c) => (
-                      <td
-                        key={c}
-                        className={`px-2 py-2 text-center tabular-nums ${
-                          c === 'pontos' ? 'font-bold' : ''
-                        }`}
-                      >
-                        {ajustando && c === 'coluna_extra' ? (
-                          <input
-                            type="number"
-                            className="w-14 px-1 py-0.5 border border-slate-300 rounded text-center tabular-nums"
-                            value={ajustes[linha.timeId] ?? '0'}
-                            onChange={(e) =>
-                              setAjustes((a) => ({
-                                ...a,
-                                [linha.timeId]: e.target.value,
-                              }))
-                            }
-                          />
-                        ) : c === 'porcentagem' ? (
-                          `${Number(linha.porcentagem ?? 0).toFixed(1)}%`
-                        ) : (
-                          ((linha as unknown as Record<string, number>)[
-                            CAMPO_DA_COLUNA[c] ?? c
-                          ] ?? 0)
-                        )}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-                {grupo.times.length === 0 && (
-                  <tr>
-                    <td
-                      colSpan={colunas.length + 2}
-                      className="px-4 py-8 text-center text-slate-500"
-                    >
-                      Nenhuma equipe inscrita nesta categoria.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+                    />
+                  ) : c === 'porcentagem' ? (
+                    `${Number(l.porcentagem ?? 0).toFixed(1)}%`
+                  ) : (
+                    ((l as unknown as Record<string, number>)[
+                      CAMPO_DA_COLUNA[c] ?? c
+                    ] ?? 0)
+                  ),
+              })),
+            ]}
+          />
         </Cartao>
       ))}
     </div>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Alerta, Cartao } from '../componentes/ui';
+import { Esqueleto } from '../componentes/Esqueleto';
 import { Vazio } from '../componentes/Vazio';
 import { api, type AtletaNoRanking, type RankingGeral as Dados } from '../lib/api';
 
@@ -95,7 +96,7 @@ export function RankingGeral() {
         </div>
       )}
       {!dados && !erro && (
-        <p className="py-8 text-center text-sm text-slate-500">Carregando…</p>
+        <Esqueleto formato="lista" linhas={3} />
       )}
 
       {dados && (

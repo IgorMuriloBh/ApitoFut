@@ -594,6 +594,30 @@ toda tela nova:
   que estejam dentro de um `<label>` — o alvo é o rótulo. Auditoria que
   mede só o `<input>` acusa falso positivo
 
+### Estrutura e teclado (fase 3 da auditoria)
+
+- **`ListaOuTabela` vira lista abaixo de 640 px.** Cada coluna declara o
+  PAPEL que tem na lista: `inicio` (a ponta esquerda), `principal` (o
+  nome, que corta com reticências), `fim` (o número que decide) e
+  `apoio` (o resto, numa linha menor). Quem monta a tela decide o que é
+  essencial — em classificação são pontos, em artilharia são gols.
+  Rolar de lado não resolvia: a pergunta "quem está na frente" exige ver
+  as duas pontas ao mesmo tempo
+- **Foco visível é regra global** em `index.css`, com `:focus-visible` e
+  não `:focus` — o anel aparece para quem navega por teclado e não a
+  cada clique. A auditoria encontrou **10 de 10 controles sem nenhum
+  indicador**: o Tailwind remove o contorno do navegador e nada o
+  substituía fora dos campos
+- **`prefers-reduced-motion` é respeitado globalmente**, na mesma folha
+- **`LARGURA_DO_CAMPO` substitui `!w-NN`.** A exclamação aparecia porque
+  `classeEntrada` começa com `w-full` e, no Tailwind, a ordem das
+  classes não decide quem vence. Classe montada por interpolação
+  (`sm:w-${n}`) **não funciona**: o Tailwind lê o código-fonte para
+  saber que CSS gerar, e não enxerga a string montada
+- **`Esqueleto` no lugar de "Carregando…".** O problema do texto não é
+  feiura, é o SALTO: uma linha vira dez quando os dados chegam, às vezes
+  debaixo do dedo que já descia para tocar
+
 ### Navegação e confronto no celular (fase 2 da auditoria)
 
 - **`MenuLateral` tem duas formas.** No computador, a lateral de sempre.
@@ -778,6 +802,8 @@ apps/painel/       React 19 + Vite 8 + Tailwind 4 — SPA do organizador
   src/lib/leitor-qr.ts  câmera → código: BarcodeDetector quando existe, jsQR
                      quando não (o Safari do iPhone não tem o nativo)
   src/componentes/Confronto.tsx    o jogo: linha no computador, marcador no celular
+  src/componentes/ListaOuTabela.tsx  tabela no computador, lista no celular
+  src/componentes/Esqueleto.tsx    carregamento com a forma do que vai chegar
   src/componentes/Vazio.tsx        o estado vazio: o que falta e o próximo passo
   src/componentes/BarraDeAcao.tsx  confirmação fixa no celular, só quando há o que salvar
   src/componentes/Escudo.tsx       escudo + nome; sem imagem, iniciais coloridas

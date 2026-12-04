@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alerta, Cartao, classeEntrada } from '../componentes/ui';
+import { Esqueleto } from '../componentes/Esqueleto';
 import {
   api,
   type AtletaNoRanking,
@@ -309,7 +310,7 @@ export function Estatisticas({ competicao }: { competicao: CompeticaoDoPainel })
 
       {erro && <Alerta tom="erro">{erro}</Alerta>}
       {!dados && !erro && (
-        <p className="py-8 text-center text-sm text-slate-500">Carregando…</p>
+        <Esqueleto formato="lista" linhas={4} />
       )}
 
       {daCategoria && (

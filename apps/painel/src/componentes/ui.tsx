@@ -96,6 +96,28 @@ export function Campo({
  * lateral. `-mx-2` devolve esse respiro ao layout, para o comando não
  * empurrar os vizinhos agora que é maior por dentro.
  */
+/**
+ * Campo estreito — seletor de categoria, preço, quantidade.
+ *
+ * Existe porque `classeEntrada` começa com `w-full`, e no Tailwind a
+ * ordem das classes não decide quem vence: `w-32` depois dela era
+ * ignorado, e as telas passaram a escrever `!w-32` para forçar. A
+ * exclamação é sinal de que o componente não previu o caso — então o
+ * caso passou a ser previsto aqui.
+ *
+ * No celular o campo volta a ocupar a linha inteira, porque lá a largura
+ * é o que não falta.
+ *
+ * As classes são LITERAIS de propósito: o Tailwind lê o código-fonte
+ * para saber que CSS gerar, e uma classe montada por interpolação
+ * (`sm:w-${n}`) ele não enxerga — a regra simplesmente não existiria.
+ */
+export const LARGURA_DO_CAMPO = {
+  estreito: 'sm:w-28',
+  medio: 'sm:w-32',
+  largo: 'sm:w-52',
+} as const;
+
 export const classeAcao =
   'inline-flex items-center gap-1 min-h-11 px-2 -mx-2 rounded-lg ' +
   'transition hover:bg-slate-100 disabled:opacity-50 disabled:hover:bg-transparent';

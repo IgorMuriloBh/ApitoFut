@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alerta, Botao, Campo, Cartao, classeAcao, classeEntrada } from '../componentes/ui';
+import { Alerta, Botao, Campo, Cartao, classeAcao, classeEntrada, LARGURA_DO_CAMPO } from '../componentes/ui';
 import {
   ErroDaApi,
   api,
@@ -938,7 +938,7 @@ function EditorDeCruzamentos({
       {cruzamentos.map((par, i) => (
         <div key={i} className="flex flex-wrap items-center gap-2">
           <select
-            className={`${classeEntrada} !w-32`}
+            className={`${classeEntrada} ${LARGURA_DO_CAMPO.medio}`}
             value={par[0]}
             onChange={(e) => trocar(i, 0, +e.target.value)}
           >
@@ -950,7 +950,7 @@ function EditorDeCruzamentos({
           </select>
           <span className="text-slate-400">×</span>
           <select
-            className={`${classeEntrada} !w-32`}
+            className={`${classeEntrada} ${LARGURA_DO_CAMPO.medio}`}
             value={par[1]}
             onChange={(e) => trocar(i, 1, +e.target.value)}
           >
@@ -1089,7 +1089,7 @@ function EditorDaRodada({
       {pares.map((par, i) => (
         <div key={jogos[i].id} className="flex flex-wrap items-center gap-2">
           <select
-            className={`${classeEntrada} !w-52`}
+            className={`${classeEntrada} ${LARGURA_DO_CAMPO.largo}`}
             value={par[0]}
             onChange={(e) => trocar(i, 0, e.target.value)}
           >
@@ -1101,7 +1101,7 @@ function EditorDaRodada({
           </select>
           <span className="text-slate-400 text-sm">×</span>
           <select
-            className={`${classeEntrada} !w-52`}
+            className={`${classeEntrada} ${LARGURA_DO_CAMPO.largo}`}
             value={par[1]}
             onChange={(e) => trocar(i, 1, e.target.value)}
           >

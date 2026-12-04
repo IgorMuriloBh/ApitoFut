@@ -1884,6 +1884,52 @@ adotei onde valia, em vez de inventar vazio onde não havia lista.
 horizontal dentro do cartão; virar lista com colunas essenciais
 declaradas é a fase estrutural.
 
+### Auditoria de uso no celular — fase 3 (dezembro/2026)
+
+**A tabela vira lista.** A fase 1 pôs as tabelas em contêiner de rolagem
+e isso impediu o pior — a página inteira andando de lado —, mas foi
+remendo: numa classificação de treze colunas ninguém compara o 2º com o
+7º deslizando. `ListaOuTabela` faz cada coluna declarar o papel que tem
+quando a tabela vira lista, e a decisão de o que é essencial fica com
+quem monta a tela.
+
+Na Classificação isso encontrou um caso que o componente sozinho não
+resolveria: as colunas vêm da **configuração da categoria**, não do
+código. O papel é atribuído linha a linha — `pontos` vai para a ponta
+direita, o resto desce para a linha de apoio. E se o organizador
+esconder a coluna de pontos, o que ele pode, simplesmente não há ponta
+direita.
+
+**O caminho do teclado estava quebrado.** A medição encontrou **10 de 10
+controles sem nenhum indicador de foco**: o Tailwind remove o contorno
+do navegador e nada o substituía fora dos campos de formulário. Quem
+navega por Tab — por preferência, por lesão, ou porque está com uma das
+mãos ocupada na mesa de súmula — não enxergava onde estava. Uma regra
+global com `:focus-visible` resolveu o painel inteiro, e
+`prefers-reduced-motion` entrou na mesma folha.
+
+Vale registrar que **medir isso por script não funciona**:
+`:focus-visible` depende de interação de teclado real, e
+`elemento.focus()` chamado de um script não o ativa. A verificação foi
+apertando Tab de verdade e olhando a tela.
+
+**As exclamações sumiram.** `!w-32` aparecia porque `classeEntrada`
+começa com `w-full` e, no Tailwind, a ordem das classes não decide quem
+vence. `LARGURA_DO_CAMPO` resolve com classes **literais** — a primeira
+tentativa montou a classe por interpolação (`sm:w-${n}`) e não teria
+funcionado: o Tailwind lê o código-fonte para saber que CSS gerar, e não
+enxerga string montada em tempo de execução.
+
+**O esqueleto não é enfeite.** "Carregando…" ocupa uma linha e a lista
+ocupa dez; a página pula no instante em que os dados chegam, às vezes
+debaixo do dedo que já descia para tocar. O esqueleto reserva a altura
+aproximada e a página fica parada.
+
+**O que ficou para depois.** `ListaOuTabela` foi adotado na
+Classificação, que era o caso mais extremo. As outras telas de tabela
+continuam com rolagem dentro do cartão — funcionam, e a adoção é
+mecânica a partir daqui.
+
 ## 7. Testes
 
 572 testes em 39 arquivos, ~40s, **sem nenhuma dependência de teste**. Runner

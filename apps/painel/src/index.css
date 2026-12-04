@@ -8,3 +8,42 @@
 body {
   @apply bg-slate-50 text-slate-900 antialiased;
 }
+
+/* ---------------------------------------------------------------------
+   O caminho do teclado (fase 3 da auditoria)
+
+   A auditoria encontrou 10 de 10 controles sem nenhum indicador de foco:
+   o Tailwind remove o contorno padrão do navegador, e nada o substituía
+   fora dos campos de formulário. Quem navega por Tab — por preferência,
+   por lesão, ou porque está com uma das mãos ocupada na mesa de súmula —
+   não enxergava onde estava.
+
+   `:focus-visible` e não `:focus`: o anel aparece para quem navega pelo
+   teclado e não a cada clique de mouse, que é o que fez muita gente
+   remover o contorno em primeiro lugar.
+   --------------------------------------------------------------------- */
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-marca);
+  outline-offset: 2px;
+  border-radius: 0.5rem;
+}
+
+/* no rodapé escuro e sobre o verde da marca o anel verde some: ali o
+   contorno é branco, com uma sombra fina para não sumir no claro */
+.barra-escura :focus-visible,
+.bg-marca:focus-visible {
+  outline-color: #fff;
+  box-shadow: 0 0 0 4px rgb(22 163 74 / 0.45);
+}
+
+/* quem pede menos movimento não recebe transição nenhuma */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

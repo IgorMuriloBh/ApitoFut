@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alerta, Botao, Cartao, classeEntrada } from '../componentes/ui';
+import { Alerta, Botao, Cartao, classeEntrada, LARGURA_DO_CAMPO } from '../componentes/ui';
 import {
   api,
   type CardapioCompleto,
@@ -376,7 +376,7 @@ function EditorDoCardapio({
                       </span>
 
                       <input
-                        className={`${classeEntrada} !w-28 text-sm`}
+                        className={`${classeEntrada} ${LARGURA_DO_CAMPO.estreito} text-sm`}
                         placeholder="seguir"
                         disabled={!dentro}
                         value={precos[p.id] ?? ''}
