@@ -7,6 +7,8 @@ import {
   type JogoDaCentral,
   type JogoDaTabela,
 } from '../lib/api';
+import { Esqueleto } from '../componentes/Esqueleto';
+import { Vazio } from '../componentes/Vazio';
 
 /**
  * Central ao vivo (`VIEWS.aoVivo`, RF019/RF020).
@@ -29,8 +31,13 @@ function LinhaDoJogo({
   const vivo = jogo.status === 'ao_vivo';
 
   return (
-    <div className="px-5 py-3 flex items-center gap-3 border-b border-slate-100 last:border-0">
-      <div className="w-28 shrink-0">
+    /* a linha era de computador: `w-28` + confronto + `w-32` + botão numa
+       linha só, ~400 px de largura mínima. Esta é a tela operada na beira
+       do campo, e em 320 px o "🔴 Operar" — o único comando dela —
+       terminava fora da tela. Abaixo de 640 px os quatro blocos empilham,
+       como o `Confronto` faz desde a fase 2. */
+    <div className="px-5 py-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 border-b border-slate-100 last:border-0">
+      <div className="sm:w-28 shrink-0">
         <span className="block text-xs font-medium text-slate-600">
           {jogo.categoria}
         </span>
@@ -41,29 +48,33 @@ function LinhaDoJogo({
         </span>
       </div>
 
-      <div className="flex-1 min-w-0 flex items-center gap-2">
+      {/* o confronto também vira MARCADOR no celular: lado a lado, cada
+          equipe ficava com ~70 px e "União FC" saía como "Uniã…". As
+          duas empilham à esquerda e o placar vai à direita, centrado
+          entre elas — mesmo desenho do `Confronto` e do portal. */}
+      <div className="flex-1 min-w-0 grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-0.5 sm:flex sm:gap-2">
         <EquipeComEscudo
           nome={jogo.mandante.nome}
           url={jogo.mandante.escudoUrl}
-          className="flex-1 justify-end text-right"
+          className="min-w-0 sm:flex-1 sm:justify-end sm:text-right"
         />
         {vivo ? (
-          <span className="px-2.5 py-1 rounded-lg bg-red-600 text-white font-bold tabular-nums">
+          <span className="row-span-2 self-center px-2.5 py-1 rounded-lg bg-red-600 text-white font-bold tabular-nums">
             {jogo.placar.mandante} × {jogo.placar.visitante}
           </span>
         ) : (
-          <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 text-xs">
+          <span className="row-span-2 self-center px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 text-xs">
             {jogo.hora ?? '—'}
           </span>
         )}
         <EquipeComEscudo
           nome={jogo.visitante.nome}
           url={jogo.visitante.escudoUrl}
-          className="flex-1"
+          className="min-w-0 sm:flex-1"
         />
       </div>
 
-      <div className="w-32 shrink-0 text-right">
+      <div className="sm:w-32 shrink-0 sm:text-right">
         <span className="block text-[11px] text-slate-400">
           {[dataBR(jogo.data), jogo.campo].filter(Boolean).join(' · ') || '—'}
         </span>
@@ -130,7 +141,7 @@ export function AoVivo({
     <div className="space-y-4">
       {erro && <Alerta tom="erro">{erro}</Alerta>}
       {!dados && !erro && (
-        <p className="py-8 text-center text-sm text-slate-500">Carregando…</p>
+        <Esqueleto linhas={3} />
       )}
 
       {dados && (
@@ -139,10 +150,14 @@ export function AoVivo({
             titulo="🔴 Em andamento"
             sub={`${dados.aoVivo.length} partida(s) · o placar atualiza sozinho`}
           >
+            {/* este texto é o MODELO do componente `Vazio` — ele diz o
+                que não há, por quê e o próximo passo. Faltava só passar
+                a usar o componente que nasceu dele. */}
             {dados.aoVivo.length === 0 ? (
-              <p className="px-5 py-10 text-center text-sm text-slate-500">
-                Nenhuma partida ao vivo. Abra uma agendada abaixo para começar.
-              </p>
+              <Vazio titulo="Nenhuma partida ao vivo" icone="🔴">
+                A partida entra aqui quando alguém a abre. Comece por uma
+                agendada, no cartão abaixo.
+              </Vazio>
             ) : (
               dados.aoVivo.map((j) => (
                 <LinhaDoJogo key={j.id} jogo={j} aoOperar={() => abrir(j)} />
@@ -155,9 +170,10 @@ export function AoVivo({
             sub="Todas as categorias, na ordem de data e hora"
           >
             {dados.agendados.length === 0 ? (
-              <p className="px-5 py-10 text-center text-sm text-slate-500">
-                Nenhuma partida agendada. Gere a tabela de jogos primeiro.
-              </p>
+              <Vazio titulo="Nenhuma partida agendada" icone="📅">
+                A central opera o que já está na tabela. Gere a tabela de
+                jogos primeiro, em Tabela de jogos.
+              </Vazio>
             ) : (
               dados.agendados.map((j) => (
                 <LinhaDoJogo key={j.id} jogo={j} aoOperar={() => abrir(j)} />

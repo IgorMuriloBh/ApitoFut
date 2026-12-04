@@ -3,6 +3,8 @@ import { Alerta, Botao, Cartao, Selo } from '../componentes/ui';
 import { api, type CompeticaoDoPainel } from '../lib/api';
 import { STATUS, formataData, iniciais } from '../lib/dominio';
 import { podeEscrever } from '../lib/permissoes';
+import { Esqueleto } from '../componentes/Esqueleto';
+import { Vazio } from '../componentes/Vazio';
 
 interface Props {
   aoCriar: () => void;
@@ -36,7 +38,7 @@ export function Painel({ aoCriar, aoAbrir, recarregarEm }: Props) {
 
   return (
     <div className="max-w-5xl mx-auto p-6">
-      <header className="flex items-center gap-4 mb-6">
+      <header className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 mb-6">
         <div className="flex-1">
           <h1 className="text-xl font-bold">Painel do Organizador</h1>
           <p className="text-sm text-slate-500">Visão consolidada da sua conta</p>
@@ -82,17 +84,19 @@ export function Painel({ aoCriar, aoAbrir, recarregarEm }: Props) {
         }
       >
         {lista === null ? (
-          <p className="p-8 text-center text-sm text-slate-500">Carregando…</p>
+          <Esqueleto formato="cartoes" linhas={3} />
         ) : lista.length === 0 ? (
-          <div className="p-10 text-center">
-            <p className="font-medium">Nenhum campeonato ainda</p>
-            <p className="text-sm text-slate-500 mt-1 mb-4">
-              Crie o primeiro para começar a montar as categorias.
-            </p>
-            {podeEscrever('competicao') && (
-              <Botao onClick={aoCriar}>+ Criar campeonato</Botao>
-            )}
-          </div>
+          <Vazio
+            titulo="Nenhum campeonato ainda"
+            icone="🏆"
+            acao={
+              podeEscrever('competicao') ? (
+                <Botao onClick={aoCriar}>+ Criar campeonato</Botao>
+              ) : undefined
+            }
+          >
+            Crie o primeiro para começar a montar as categorias.
+          </Vazio>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 p-5">
             {lista.map((c) => (
@@ -182,12 +186,20 @@ function Estatistica({
   icone: string;
 }) {
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-4">
-      <div className="flex items-start justify-between">
-        <span className="text-xs uppercase tracking-wide text-slate-500">
+    <div className="bg-white border border-slate-200 rounded-xl p-3 sm:p-4">
+      {/* em 320 px os cartões são dois por linha, com ~103 px de miolo:
+          "CAMPEONATOS" em 12 px com `tracking-wide` passava da borda e o
+          emoji saía por cima. Encolher o rótulo, tirar o espaçamento entre
+          letras e apertar o respiro do cartão devolvem os 6 px que
+          faltavam. Truncar não servia: "CAMPEONATO…" não é rótulo, é
+          adivinhação — e a palavra é uma só, então também não quebra. */}
+      <div className="flex items-start justify-between gap-1">
+        <span className="text-[10px] sm:text-xs uppercase sm:tracking-wide text-slate-500">
           {rotulo}
         </span>
-        <span aria-hidden>{icone}</span>
+        <span aria-hidden className="shrink-0">
+          {icone}
+        </span>
       </div>
       <p className="text-3xl font-bold mt-1">{valor ?? '—'}</p>
       <p className="text-xs text-slate-500">{nota}</p>

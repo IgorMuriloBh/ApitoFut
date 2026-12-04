@@ -3,6 +3,12 @@ import { Alerta, Botao, Cartao, classeEntrada } from '../componentes/ui';
 import { api, type ClienteDoEvento, type EventoDoPainel } from '../lib/api';
 import { moeda } from '../lib/dominio';
 import { podeEscrever } from '../lib/permissoes';
+import { Esqueleto } from '../componentes/Esqueleto';
+import { Vazio } from '../componentes/Vazio';
+import {
+  ListaOuTabela,
+  type ColunaDaLista,
+} from '../componentes/ListaOuTabela';
 
 /**
  * A base de clientes dos eventos (RF035).
@@ -71,6 +77,88 @@ export function Clientes() {
     { ingressos: 0, valor: 0 },
   );
 
+  const colunas: ColunaDaLista<ClienteDoEvento>[] = [
+    {
+      chave: 'nome',
+      titulo: 'Nome',
+      papel: 'principal',
+      celula: (c) => (
+        <>
+          {c.nome}
+          {c.documento && (
+            <span className="block text-xs font-normal text-slate-500">
+              {c.documento}
+            </span>
+          )}
+        </>
+      ),
+    },
+    {
+      // sem rótulo: e-mail e telefone se anunciam sozinhos
+      chave: 'contato',
+      titulo: 'Contato',
+      rotuloCurto: '',
+      papel: 'apoio',
+      celula: (c) => (
+        /* `inline-block`, não `inline-flex`: caixa de flex não parte
+           palavra, e um e-mail é um token sem espaço — em 320 px ele
+           atravessava a coluna do valor em vez de quebrar. `min-h-11`
+           continua valendo, que é o piso de toque da fase 1. */
+        <a
+          href={`mailto:${c.email}`}
+          className="inline-block min-h-11 py-3 break-all text-marca hover:underline"
+        >
+          {c.email}
+        </a>
+      ),
+    },
+    ...(eventoId
+      ? []
+      : [
+          {
+            chave: 'evento',
+            titulo: 'Evento',
+            rotuloCurto: '',
+            papel: 'apoio' as const,
+            celula: (c: ClienteDoEvento) => c.evento,
+          },
+        ]),
+    {
+      chave: 'ingressos',
+      titulo: 'Ingressos',
+      rotuloCurto: 'ingresso(s)',
+      papel: 'apoio',
+      alinhamento: 'direita',
+      celula: (c) => (
+        <>
+          {c.ingressos}
+          {c.pedidos > 1 && (
+            <span className="font-normal text-slate-500">
+              {' '}
+              em {c.pedidos} compras
+            </span>
+          )}
+        </>
+      ),
+    },
+    {
+      chave: 'ultima',
+      titulo: 'Última compra',
+      rotuloCurto: '',
+      papel: 'apoio',
+      alinhamento: 'direita',
+      celula: (c) => data(c.ultimaCompra),
+    },
+    {
+      // o que decide numa base de clientes é quanto a pessoa já gastou
+      chave: 'total',
+      titulo: 'Total',
+      papel: 'fim',
+      alinhamento: 'direita',
+      celula: (c) => <span className="text-sm">{moeda(c.totalCentavos)}</span>,
+    },
+  ];
+
   async function baixar() {
     setErro(null);
     setBaixando(true);
@@ -85,7 +173,7 @@ export function Clientes() {
 
   return (
     <div className="max-w-6xl mx-auto p-5 space-y-4">
-      <header className="flex items-start gap-3 flex-wrap">
+      <header className="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-3">
         <div className="flex-1">
           <h1 className="text-xl font-bold">👥 Clientes dos eventos</h1>
           <p className="text-sm text-slate-500">
@@ -138,20 +226,16 @@ export function Clientes() {
       </Cartao>
 
       {linhas === null && (
-        <p className="text-sm text-slate-500 py-8 text-center">Carregando…</p>
+        <Esqueleto linhas={6} />
       )}
 
       {linhas?.length === 0 && (
         <Cartao>
-          <div className="p-10 text-center">
-            <p className="text-4xl mb-3">👥</p>
-            <p className="font-medium">Nenhum cliente ainda.</p>
-            <p className="text-sm text-slate-500 mt-1 max-w-md mx-auto">
-              A base se forma sozinha: cada ingresso vendido ou emitido no
-              balcão registra quem comprou. Quem abandonou a compra no meio
-              não entra aqui.
-            </p>
-          </div>
+          <Vazio titulo="Nenhum cliente ainda" icone="👥">
+            A base se forma sozinha: cada ingresso vendido ou emitido no
+            balcão registra quem comprou. Quem abandonou a compra no meio não
+            entra aqui.
+          </Vazio>
         </Cartao>
       )}
 
@@ -160,67 +244,22 @@ export function Clientes() {
           titulo={`${visiveis.length} cliente(s)`}
           sub={`${totais.ingressos} ingresso(s) · ${moeda(totais.valor)} no total`}
         >
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="text-xs uppercase tracking-wider text-slate-400 border-b border-slate-200">
-                <tr>
-                  <th className="text-left px-5 py-2.5">Nome</th>
-                  <th className="text-left px-3 py-2.5">Contato</th>
-                  {!eventoId && <th className="text-left px-3 py-2.5">Evento</th>}
-                  <th className="text-right px-3 py-2.5">Ingressos</th>
-                  <th className="text-right px-3 py-2.5">Total</th>
-                  <th className="text-right px-5 py-2.5">Última compra</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {visiveis.map((c) => (
-                  <tr key={`${c.eventoId}-${c.email}`} className="hover:bg-slate-50">
-                    <td className="px-5 py-2.5">
-                      <p className="font-medium">{c.nome}</p>
-                      {c.documento && (
-                        <p className="text-xs text-slate-500">{c.documento}</p>
-                      )}
-                    </td>
-                    <td className="px-3 py-2.5">
-                      <a
-                        href={`mailto:${c.email}`}
-                        className="inline-flex items-center min-h-11 text-marca hover:underline"
-                      >
-                        {c.email}
-                      </a>
-                      {c.telefone && (
-                        <p className="text-xs text-slate-500">{c.telefone}</p>
-                      )}
-                    </td>
-                    {!eventoId && (
-                      <td className="px-3 py-2.5 text-slate-600">{c.evento}</td>
-                    )}
-                    <td className="px-3 py-2.5 text-right font-semibold">
-                      {c.ingressos}
-                      {c.pedidos > 1 && (
-                        <span className="text-xs font-normal text-slate-500">
-                          {' '}
-                          em {c.pedidos} compras
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-3 py-2.5 text-right">
-                      {moeda(c.totalCentavos)}
-                    </td>
-                    <td className="px-5 py-2.5 text-right text-slate-500">
-                      {data(c.ultimaCompra)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {visiveis.length === 0 && (
-            <p className="px-5 py-8 text-center text-sm text-slate-500">
-              Nenhum cliente com esse termo.
-            </p>
-          )}
+          {/* seis colunas num celular de 320 px: "Maria Aparecida de
+              Souza Albuquerque" caía numa coluna de 70 px e o resto da
+              linha ficava fora da vista. Rolar de lado não responde
+              "quanto esta pessoa já gastou" — exige ver as duas pontas.
+              Mesma régua da classificação, na fase 3. */}
+          <ListaOuTabela
+            linhas={visiveis}
+            chave={(c) => `${c.eventoId}-${c.email}`}
+            colunas={colunas}
+            vazio={
+              <Vazio titulo="Nenhum cliente com esse termo">
+                A busca olha nome, e-mail e telefone de quem comprou. Tente
+                parte do nome, ou só o começo do e-mail.
+              </Vazio>
+            }
+          />
         </Cartao>
       )}
     </div>

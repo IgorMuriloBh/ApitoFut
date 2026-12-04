@@ -1,11 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alerta, Botao, Cartao, classeAcao, Selo } from '../componentes/ui';
+import {
+  Alerta,
+  Botao,
+  Cartao,
+  classeAcao,
+  classeEntrada,
+  LARGURA_DO_CAMPO,
+  Selo,
+} from '../componentes/ui';
 import {
   api,
   type CompeticaoDaPlataforma,
   type IndicadoresDaPlataforma,
   type UsuarioDaPlataforma,
 } from '../lib/api';
+import { Vazio } from '../componentes/Vazio';
 
 /**
  * Administração do sistema (RF031) — só o `superadmin` chega aqui. As três
@@ -146,7 +155,12 @@ export function Admin({
             Visão de toda a plataforma: contas, competições e indicadores.
           </p>
         </div>
-        <nav className="flex gap-1 bg-slate-100 p-1 rounded-lg">
+        {/* `flex-wrap`: os três rótulos somam ~295 px e a tela do ADM
+            tem 272 px úteis em 320. Sem quebrar linha a tira empurrava o
+            documento inteiro para 327 px de largura — e com ele a barra
+            de navegação do rodapé, que é `inset-x-0` e passou a sobrar
+            pela direita numa tela que nem era a dela. */}
+        <nav className="flex flex-wrap gap-1 bg-slate-100 p-1 rounded-lg">
           {(
             [
               ['plataforma', 'Visão da plataforma'],
@@ -157,7 +171,7 @@ export function Admin({
             <button
               key={chave}
               onClick={() => aoTrocarAba(chave)}
-              className={`px-3 py-1.5 rounded-md text-sm font-medium transition ${
+              className={`min-h-11 px-3 py-1.5 rounded-md text-sm font-medium transition ${
                 aba === chave
                   ? 'bg-white text-slate-900 shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
@@ -283,8 +297,11 @@ export function Admin({
                 ))}
                 {competicoes.length === 0 && (
                   <tr>
-                    <td colSpan={3} className="px-4 py-8 text-center text-slate-500">
-                      Nenhuma competição na plataforma.
+                    <td colSpan={3}>
+                      <Vazio titulo="Nenhuma competição na plataforma">
+                        As competições aparecem aqui assim que qualquer
+                        organizador criar a primeira.
+                      </Vazio>
                     </td>
                   </tr>
                 )}
@@ -346,7 +363,7 @@ export function Admin({
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
                 placeholder="Buscar usuário…"
-                className="px-3 py-1.5 border border-slate-300 rounded-lg text-sm w-48"
+                className={`${classeEntrada} ${LARGURA_DO_CAMPO.largo}`}
               />
             }
           >
@@ -462,7 +479,7 @@ export function Admin({
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
               placeholder="Buscar competição ou organizador…"
-              className="px-3 py-1.5 border border-slate-300 rounded-lg text-sm w-64"
+              className={`${classeEntrada} ${LARGURA_DO_CAMPO.largo}`}
             />
           }
         >
@@ -520,8 +537,11 @@ export function Admin({
               ))}
             {competicoes.length === 0 && (
               <tr>
-                <td colSpan={9} className="px-4 py-10 text-center text-slate-500">
-                  Nenhuma competição na plataforma.
+                <td colSpan={9}>
+                  <Vazio titulo="Nenhuma competição na plataforma">
+                    Esta lista mostra as competições de todas as contas. Ela
+                    enche quando o primeiro organizador criar a dele.
+                  </Vazio>
                 </td>
               </tr>
             )}

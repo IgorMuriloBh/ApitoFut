@@ -10,6 +10,7 @@ import {
 } from '../lib/api';
 import { centavosDeTexto, moeda } from '../lib/dominio';
 import { SOMENTE_LEITURA, podeEscrever } from '../lib/permissoes';
+import { Esqueleto } from '../componentes/Esqueleto';
 
 /**
  * Inscrição paga da equipe (RF035).
@@ -111,7 +112,7 @@ export function Inscricoes({ competicao }: { competicao: CompeticaoDoPainel }) {
         {aviso && <Alerta tom="info">{aviso}</Alerta>}
       </div>
       {!dados && !erro && (
-        <p className="py-8 text-center text-sm text-slate-500">Carregando…</p>
+        <Esqueleto linhas={4} />
       )}
 
       {dados && podeMexer && (

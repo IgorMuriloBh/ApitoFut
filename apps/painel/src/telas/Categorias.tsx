@@ -3,6 +3,7 @@ import { Alerta, Botao, Campo, Cartao, classeAcao, classeEntrada } from '../comp
 import { api, type CompeticaoDoPainel, type DadosDaCategoria } from '../lib/api';
 import { FORMATOS, GENEROS, MODALIDADES, TIPOS } from '../lib/dominio';
 import { podeEscrever } from '../lib/permissoes';
+import { Vazio } from '../componentes/Vazio';
 
 /**
  * Categorias da competição (`VIEWS.categorias`).
@@ -64,9 +65,11 @@ export function Categorias({
         }
       >
         {competicao.categorias.length === 0 && editando !== 'nova' && (
-          <p className="px-5 py-10 text-center text-sm text-slate-500">
-            Nenhuma categoria. Crie quantas precisar — Sub-7, Sub-9, Adulto…
-          </p>
+          <Vazio titulo="Nenhuma categoria ainda">
+            Quase tudo no sistema é por categoria: equipes, tabela,
+            classificação e configuração. Crie quantas precisar — Sub-7,
+            Sub-9, Adulto…
+          </Vazio>
         )}
 
         <div className="divide-y divide-slate-100">
@@ -91,7 +94,7 @@ export function Categorias({
                       void agir(() => api.removerCategoria(k.id));
                     }
                   }}
-                  className="text-xs text-slate-400 hover:text-red-600"
+                  className={`${classeAcao} text-xs text-slate-400 hover:text-red-600`}
                 >
                   🗑
                 </button>

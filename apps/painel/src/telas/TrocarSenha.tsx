@@ -49,10 +49,14 @@ export function TrocarSenha({
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center px-6 py-10">
       <div className="w-full max-w-md">
-        <Cartao
-          titulo="🔐 Crie a sua senha"
-          sub={`Olá, ${atual.usuario.nome}. Este é o seu primeiro acesso.`}
-        >
+        {/* o título vinha do `Cartao`, que emite `<h2>`: esta tela, que é
+            tela inteira e obrigatória, começava no segundo nível. Mesma
+            forma do Login, que também titula fora do cartão. */}
+        <h1 className="text-2xl font-bold">🔐 Crie a sua senha</h1>
+        <p className="text-sm text-slate-500 mt-1 mb-4">
+          Olá, {atual.usuario.nome}. Este é o seu primeiro acesso.
+        </p>
+        <Cartao>
           <div className="p-5 space-y-4">
             <Alerta tom="info">
               A senha que você recebeu foi gerada por quem convidou você e é

@@ -609,7 +609,45 @@ toda tela nova:
   `grid-cols-3` sem `sm:` dá campo de 90 px e rótulo em quatro linhas
 - **Rádio e caixa de seleção medem 13 px e isso não é defeito**, desde
   que estejam dentro de um `<label>` — o alvo é o rótulo. Auditoria que
-  mede só o `<input>` acusa falso positivo
+  mede só o `<input>` acusa falso positivo. Fora de um `<label>` é
+  defeito, e o `<label>` precisa de nome: envolver a caixa num rótulo
+  vazio dá 44 px ao dedo e nada a quem ouve a página — nesse caso o
+  `aria-label` vai no `<input>`
+
+### Alvo, cabeçalho e tira de abas (fase 4 da auditoria do painel)
+
+- **O piso de 44 px vale nas DUAS medidas.** `classeAcao` tinha só
+  `min-h-11`, e a altura é mesmo o que falta na maioria dos casos — um
+  texto de uma linha tem largura de sobra. Rótulo curto não tem: "✕",
+  "QR", "Sair", 🗑 ficavam entre 12 e 41 px. `min-w-11` e
+  `justify-center` moram em `classeAcao`, e o `justify-center` só
+  aparece quando a largura mínima é maior que o conteúdo
+- **Toda tela tem exatamente uma `<h1>`, e ela é da TELA.** `Cartao
+  titulo` emite `<h2>`: titular por ele deixa o documento começando no
+  segundo nível. As seções dentro de `Competicao` são exceção — lá o
+  `<h1>` é da competição e vem do contêiner. A Ajuda mora nos dois
+  lugares, então o invólucro de página dela fica no `App`, não dentro
+  dela
+- **`<h1>` escondido não é `<h1>`.** O login titulava pelo painel
+  lateral `hidden lg:flex` — no celular, onde ele mais é usado, não
+  havia nível 1 nenhum. Quem titula é o que existe nas duas larguras
+- **Tira de abas quebra linha.** Uma tira que não cabe não encolhe: ela
+  empurra o DOCUMENTO, e a barra de navegação do rodapé, que é
+  `inset-x-0`, vai junto — a tela passa a rolar de lado por causa de um
+  componente que nem é o culpado aparente. `flex-wrap` nas três tiras
+  do painel (ADM, Estatísticas, Configurações)
+- **`ListaOuTabela` não serve toda tabela.** Serve tabela de NÚMEROS —
+  classificação, suspensões, clientes. Não serve tabela com texto e um
+  botão por linha (Base de atletas, Equipe da conta): o componente não
+  tem lugar para ação dentro da linha. Essas continuam com rolagem
+  dentro do cartão, de propósito. A fase 3 escreveu que a adoção "é
+  mecânica a partir daqui" — não é
+- **O marcador do celular vale para toda linha de jogo**, não só o
+  `Confronto`: a linha da Central ao vivo e o cabeçalho da Súmula
+  empilham abaixo de 640 px. No cabeçalho da Súmula o escudo do
+  visitante volta a vir ANTES do nome (`order-first sm:order-none`) —
+  o espelho do computador desalinha os escudos quando as equipes ficam
+  uma sobre a outra
 
 ### O portal é outra aplicação (fase 1 da auditoria do portal)
 

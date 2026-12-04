@@ -11,6 +11,7 @@ import {
   type Elenco,
 } from '../lib/api';
 import { podeEscrever } from '../lib/permissoes';
+import { Esqueleto } from '../componentes/Esqueleto';
 
 
 /**
@@ -107,7 +108,7 @@ export function Atletas({ competicao }: { competicao: CompeticaoDoPainel }) {
             }
           >
             {elenco === null ? (
-              <p className="p-8 text-center text-sm text-slate-500">Carregando…</p>
+              <Esqueleto linhas={4} />
             ) : (
               <div className="divide-y divide-slate-200">
                 {elenco.equipes.map((e) => (
@@ -119,8 +120,8 @@ export function Atletas({ competicao }: { competicao: CompeticaoDoPainel }) {
                       {e.vagas !== null && <span>· {e.vagas} vaga(s)</span>}
                     </div>
                     {e.atletas.length === 0 ? (
-                      <p className="px-5 py-3 text-sm text-slate-400">
-                        Nenhum atleta inscrito.
+                      <p className="px-5 py-3 text-sm text-slate-500">
+                        Nenhum atleta inscrito — use “+ Inscrever atleta”.
                       </p>
                     ) : (
                       <table className="w-full text-sm">
@@ -151,7 +152,7 @@ export function Atletas({ competicao }: { competicao: CompeticaoDoPainel }) {
                                   target="_blank"
                                   rel="noreferrer"
                                   title="Carteirinha e validação por QR"
-                                  className="text-slate-400 hover:text-marca px-2"
+                                  className={`${classeAcao} text-slate-400 hover:text-marca`}
                                 >
                                   🪪
                                 </a>

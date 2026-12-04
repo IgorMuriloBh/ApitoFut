@@ -521,9 +521,10 @@ export const TOPICOS: TopicoDoManual[] = [
       'Inicie o jogo, controle os períodos e lance os acontecimentos conforme eles ocorrem. O portal acompanha em tempo real.',
       'O placar **não se digita**: ele é calculado a partir dos lances. Gol e gol de pênalti contam; gol contra inverte o lado.',
       'Escanteio é o único lance sem atleta. Assistência nunca é do próprio autor do gol e é lançada junto com ele.',
+      'A tela é feita para o celular, em pé, na beira do campo: na lista de partidas as equipes ficam uma sobre a outra com o placar ao lado, e o botão de operar ocupa a linha inteira.',
     ],
     palavras:
-      'ao vivo tempo real operar jogo iniciar cronometro periodo lance gol placar marcar gol sumula online',
+      'ao vivo tempo real operar jogo iniciar cronometro periodo lance gol placar marcar gol sumula online celular telefone beira do campo botao operar',
     onde: ['painel'],
     destino: { painel: { tela: 'competicao', secao: 'aovivo' } },
     acao: 'Ir para Central ao vivo',
@@ -537,9 +538,10 @@ export const TOPICOS: TopicoDoManual[] = [
       'Minuto e período são **imutáveis** depois do registro. Trocar o tempo depois reescreveria a história do jogo; se o momento está errado, remova o lance e lance de novo.',
       'Corrigir ou apagar um cartão desfaz a suspensão que ele originou.',
       'Reabrir um jogo de mata-mata esvazia a vaga que o vencedor havia preenchido.',
+      'Os dois comandos de cada lance são o lápis (corrigir) e o ✕ (remover), à direita da linha.',
     ],
     palavras:
-      'corrigir lance errado editar gol apagar cartao remover evento desfazer errei minuto tempo',
+      'corrigir lance errado editar gol apagar cartao remover evento desfazer errei minuto tempo lapis botao celular',
     onde: ['painel'],
     destino: { painel: { tela: 'competicao', secao: 'aovivo' } },
   },

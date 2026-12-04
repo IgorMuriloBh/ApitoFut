@@ -6,6 +6,8 @@ import {
   type CardapioDaLista,
 } from '../lib/api';
 import { centavosDeTexto, moeda } from '../lib/dominio';
+import { Esqueleto } from '../componentes/Esqueleto';
+import { Vazio } from '../componentes/Vazio';
 
 /**
  * Cardápios da conta (RF035).
@@ -43,17 +45,25 @@ export function Cardapios() {
   }, [carregar]);
 
   return (
-    <div className="space-y-4">
-      <Cartao
-        titulo="📋 Cardápios"
-        sub="Recortes do catálogo, prontos para usar no evento"
-        acao={
-          <Botao onClick={() => setCriando(true)} disabled={criando}>
-            + Novo cardápio
-          </Botao>
-        }
-      >
-        <div className="p-5 pt-4">
+    <div className="max-w-4xl mx-auto p-5 space-y-4">
+      {/* esta tela era a única da conta sem cabeçalho de página: o
+          título vinha do `Cartao`, que emite `<h2>`, e o documento
+          começava no segundo nível. Também não tinha o `p-5 max-w-4xl`
+          das irmãs — encostava na borda da tela. */}
+      <header className="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-3">
+        <div className="flex-1">
+          <h1 className="text-xl font-bold">📋 Cardápios</h1>
+          <p className="text-sm text-slate-500">
+            Recortes do catálogo, prontos para usar no evento.
+          </p>
+        </div>
+        <Botao onClick={() => setCriando(true)} disabled={criando}>
+          + Novo cardápio
+        </Botao>
+      </header>
+
+      <Cartao>
+        <div className="p-5">
           <p className="text-xs text-slate-500">
             O cardápio junta produtos do <b>catálogo</b> e pode redefinir o
             preço deles. Um deles pode ser o <b>padrão</b> da conta: é o que
@@ -78,15 +88,15 @@ export function Cardapios() {
       )}
 
       {lista === null && !erro && (
-        <p className="py-8 text-center text-sm text-slate-500">Carregando…</p>
+        <Esqueleto linhas={3} />
       )}
 
       {lista?.length === 0 && !criando && (
-        <Cartao titulo="Nenhum cardápio ainda">
-          <p className="p-8 text-center text-sm text-slate-500">
+        <Cartao>
+          <Vazio titulo="Nenhum cardápio ainda" icone="📋">
             Enquanto não houver nenhum, os eventos vendem o catálogo inteiro.
             Crie um para escolher o que entra e por quanto.
-          </p>
+          </Vazio>
         </Cartao>
       )}
 
@@ -279,7 +289,7 @@ function EditorDoCardapio({
   if (!dados) {
     return (
       <Cartao>
-        <p className="p-8 text-center text-sm text-slate-500">Carregando…</p>
+        <Esqueleto linhas={5} />
       </Cartao>
     );
   }

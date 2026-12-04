@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Alerta, Botao, Cartao, classeAcao, classeEntrada } from '../componentes/ui';
 import type { TopicoDoManual } from '../lib/api';
 import { api } from '../lib/api';
+import { Esqueleto } from '../componentes/Esqueleto';
 
 /**
  * Manual do sistema.
@@ -83,11 +84,16 @@ export function Ajuda({
 
   return (
     <div className="space-y-4">
-      <Cartao
-        titulo="❓ Ajuda"
-        sub="Escreva sua dúvida como você falaria — o manual encontra e leva você até a tela"
-      >
+      {/* o título saiu do `Cartao` (que emite `<h2>`): esta tela mora em
+          dois lugares — dentro de `Competicao`, que já dá o `<h1>`, e
+          solta no menu da conta, onde o `App` passou a dar. Nos dois o
+          cartão repetia a palavra "Ajuda" um nível abaixo. */}
+      <Cartao>
         <div className="p-5 space-y-3">
+          <p className="text-xs text-slate-500">
+            Escreva sua dúvida como você falaria — o manual encontra e leva
+            você até a tela.
+          </p>
           <input
             autoFocus
             className={classeEntrada}
@@ -101,7 +107,11 @@ export function Ajuda({
               <button
                 key={s}
                 onClick={() => setConsulta(s)}
-                className="text-xs px-3 py-1 rounded-full border border-slate-300 text-slate-600 hover:border-marca hover:text-marca"
+                /* a pílula tinha 26 px de altura: é um atalho de busca,
+                   tocado com o polegar, e estava abaixo do piso de 44 px
+                   da fase 1. O desenho não muda — a moldura é a mesma —,
+                   muda a área que o dedo alcança. */
+                className="inline-flex items-center min-h-11 text-xs px-3 rounded-full border border-slate-300 text-slate-600 hover:border-marca hover:text-marca"
               >
                 {s}
               </button>
@@ -113,7 +123,7 @@ export function Ajuda({
       {erro && <Alerta tom="erro">{erro}</Alerta>}
 
       {topicos === null && !erro && (
-        <p className="text-center text-sm text-slate-500 py-8">Carregando…</p>
+        <Esqueleto linhas={5} />
       )}
 
       {topicos?.length === 0 && (

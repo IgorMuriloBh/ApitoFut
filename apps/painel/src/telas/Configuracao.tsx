@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alerta, Botao, Cartao, classeEntrada } from '../componentes/ui';
+import { Alerta, Botao, Cartao, classeAcao, classeEntrada } from '../componentes/ui';
 import { BarraDeAcao } from '../componentes/BarraDeAcao';
 import { api, type ConfiguracaoDaCategoria, type CompeticaoDoPainel } from '../lib/api';
 import { podeEscrever } from '../lib/permissoes';
+import { Esqueleto } from '../componentes/Esqueleto';
 
 /**
  * Configuração da categoria (RF005) — `VIEWS.configuracao` no protótipo.
@@ -185,7 +186,7 @@ export function Configuracao({ competicao }: { competicao: CompeticaoDoPainel })
             <Alerta tom="erro">{erro}</Alerta>
           </div>
         ) : (
-          <p className="p-8 text-center text-sm text-slate-500">Carregando…</p>
+          <Esqueleto linhas={6} />
         )}
       </Cartao>
     );
@@ -313,12 +314,21 @@ export function Configuracao({ competicao }: { competicao: CompeticaoDoPainel })
       {erro && <Alerta tom="erro">{erro}</Alerta>}
       {aviso && <Alerta tom="info">{aviso}</Alerta>}
 
-      <nav className="flex gap-1 border-b border-slate-200">
+      {/* mesma tira de abas da tela de Estatísticas, e o mesmo aperto:
+          os quatro passos somam ~373 px em 320 de tela. Sem quebrar
+          linha os rótulos se espremiam em seis linhas cada e o
+          documento crescia para 394 px. O `aria-current` faltava aqui e
+          existia lá — a régua do portal vale para as duas pontas. */}
+      <nav
+        aria-label="Passos da configuração"
+        className="flex flex-wrap gap-1 border-b border-slate-200"
+      >
         {ABAS.map(([chave, rotulo]) => (
           <button
             key={chave}
             onClick={() => setAba(chave)}
-            className={`px-4 py-2 text-sm -mb-px border-b-2 ${
+            aria-current={aba === chave ? 'page' : undefined}
+            className={`min-h-11 px-4 py-2 text-sm -mb-px border-b-2 ${
               aba === chave
                 ? 'border-marca text-marca font-medium'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -453,10 +463,14 @@ export function Configuracao({ competicao }: { competicao: CompeticaoDoPainel })
                 {cfg.desempate.map((d, i) => (
                   <div
                     key={d.criterio}
-                    className="flex items-center gap-2 py-2 border-b border-slate-100 last:border-0"
+                    className="flex flex-wrap items-center gap-2 py-2 border-b border-slate-100 last:border-0"
                   >
                     <span className="text-xs text-slate-400 w-6">{i + 1}º</span>
-                    <span className="text-sm flex-1">
+                    {/* `min-w-0` com `basis-24`: o nome do critério é o que
+                        cede quando os quatro comandos tomam seus 44 px. Em
+                        320 px "Saldo de gols" quebra em duas linhas em vez
+                        de empurrar o ✕ para fora da tela. */}
+                    <span className="text-sm flex-1 basis-24 min-w-0">
                       {ROTULO_COLUNA[d.criterio] ?? d.criterio}
                     </span>
                     <button
@@ -473,7 +487,12 @@ export function Configuracao({ competicao }: { competicao: CompeticaoDoPainel })
                         };
                         mexer({ desempate: lista });
                       }}
-                      className="text-xs font-mono px-2 py-1 rounded border border-slate-300"
+                      aria-label={
+                        d.direcao === 'DESC'
+                          ? 'Maior valor classifica melhor — trocar'
+                          : 'Menor valor classifica melhor — trocar'
+                      }
+                      className="inline-flex items-center justify-center min-h-11 min-w-11 text-xs font-mono px-2 rounded border border-slate-300"
                     >
                       {d.direcao}
                     </button>
@@ -484,7 +503,8 @@ export function Configuracao({ competicao }: { competicao: CompeticaoDoPainel })
                         [lista[i - 1], lista[i]] = [lista[i], lista[i - 1]];
                         mexer({ desempate: lista });
                       }}
-                      className="text-sm px-1.5 disabled:opacity-30"
+                      aria-label="Subir um lugar"
+                      className={`${classeAcao} text-sm disabled:opacity-30`}
                     >
                       ↑
                     </button>
@@ -495,7 +515,8 @@ export function Configuracao({ competicao }: { competicao: CompeticaoDoPainel })
                         [lista[i], lista[i + 1]] = [lista[i + 1], lista[i]];
                         mexer({ desempate: lista });
                       }}
-                      className="text-sm px-1.5 disabled:opacity-30"
+                      aria-label="Descer um lugar"
+                      className={`${classeAcao} text-sm disabled:opacity-30`}
                     >
                       ↓
                     </button>
@@ -507,7 +528,8 @@ export function Configuracao({ competicao }: { competicao: CompeticaoDoPainel })
                           ),
                         })
                       }
-                      className="text-sm text-slate-400 hover:text-red-600 px-1"
+                      aria-label="Remover este critério"
+                      className={`${classeAcao} text-sm text-slate-400 hover:text-red-600`}
                     >
                       ✕
                     </button>
@@ -631,22 +653,37 @@ export function Configuracao({ competicao }: { competicao: CompeticaoDoPainel })
           sub="2.4 — o nome completo é sempre pedido e sempre obrigatório"
         >
           <div className="p-5">
-            <div className="grid grid-cols-[1fr_80px_110px] text-xs uppercase text-slate-500 pb-2 border-b border-slate-200">
+            {/* grade com variante responsiva: em 320 px as duas colunas
+                fixas somavam 190 dos 278 px úteis e o nome do campo não
+                cabia no resto — a coluna "Obrigatório" saía pela direita.
+                No computador as larguras são as de antes. */}
+            <div className="grid grid-cols-[1fr_56px_72px] sm:grid-cols-[1fr_80px_110px] gap-1 text-xs uppercase text-slate-500 pb-2 border-b border-slate-200">
               <span>Informação</span>
               <span className="text-center">Pedir</span>
-              <span className="text-center">Obrigatório</span>
+              <span className="text-center">
+                <span className="sm:hidden">Obrigat.</span>
+                <span className="hidden sm:inline">Obrigatório</span>
+              </span>
             </div>
             {cfg.opcoes.camposAtleta.map((c) => {
               const atual = cfg.camposAtleta[c] ?? { pedir: false, obrigatorio: false };
               return (
                 <div
                   key={c}
-                  className="grid grid-cols-[1fr_80px_110px] items-center py-2 border-b border-slate-100 last:border-0"
+                  className="grid grid-cols-[1fr_56px_72px] sm:grid-cols-[1fr_80px_110px] gap-1 items-center border-b border-slate-100 last:border-0"
                 >
-                  <span className="text-sm">{ROTULO_ATLETA[c] ?? c}</span>
-                  <span className="text-center">
+                  <span className="text-sm min-w-0 break-words">
+                    {ROTULO_ATLETA[c] ?? c}
+                  </span>
+                  {/* a caixa mede 16 px e isso não é defeito — desde que o
+                      alvo seja o `<label>`. Aqui ela estava dentro de um
+                      `<span>`, então 16 px era mesmo tudo o que o dedo
+                      tinha. O `aria-label` dá nome à caixa: sem ele o
+                      leitor de tela anuncia uma caixa sem dizer de quê. */}
+                  <label className="flex items-center justify-center min-h-11 cursor-pointer">
                     <input
                       type="checkbox"
+                      aria-label={`Pedir ${ROTULO_ATLETA[c] ?? c}`}
                       className="w-4 h-4 accent-marca"
                       checked={atual.pedir}
                       onChange={(e) =>
@@ -663,10 +700,11 @@ export function Configuracao({ competicao }: { competicao: CompeticaoDoPainel })
                         })
                       }
                     />
-                  </span>
-                  <span className="text-center">
+                  </label>
+                  <label className="flex items-center justify-center min-h-11 cursor-pointer">
                     <input
                       type="checkbox"
+                      aria-label={`${ROTULO_ATLETA[c] ?? c} obrigatório`}
                       className="w-4 h-4 accent-marca"
                       disabled={!atual.pedir}
                       checked={atual.obrigatorio}
@@ -679,7 +717,7 @@ export function Configuracao({ competicao }: { competicao: CompeticaoDoPainel })
                         })
                       }
                     />
-                  </span>
+                  </label>
                 </div>
               );
             })}

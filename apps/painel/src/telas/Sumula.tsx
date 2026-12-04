@@ -127,19 +127,38 @@ export function Sumula({
       </button>
 
       <header className="bg-slate-900 text-white rounded-xl p-5 mt-3 text-center">
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4">
-          <strong className="flex items-center justify-end gap-2 text-right">
+        {/* o confronto É o título desta tela, e era um `<div>`: a súmula
+            era a única do painel sem cabeçalho de nível 1. O Tailwind
+            zera tamanho e peso de `h1` no preflight, então a aparência
+            não muda — muda o que o leitor de tela anuncia ao entrar. */}
+        {/* em 320 px as três colunas espremiam o placar numa coluna de um
+            caractere: o "2 × 1" saía empilhado em três linhas, e é o dado
+            mais olhado da tela. Abaixo de 640 px vira MARCADOR — equipes
+            uma sobre a outra à esquerda, placar à direita —, como a linha
+            da Central ao vivo e o confronto do portal. */}
+        <h1 className="grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_auto_1fr] items-center gap-x-3 gap-y-1 sm:gap-4 text-left sm:text-center">
+          <strong className="flex items-center gap-2 min-w-0 sm:justify-end sm:text-right">
             <Escudo nome={jogo.mandante.nome} url={jogo.mandante.escudoUrl} tamanho="lg" />
             {jogo.mandante.nome}
           </strong>
-          <span className="text-4xl font-bold tabular-nums">
+          <span className="row-span-2 self-center sm:row-span-1 text-3xl sm:text-4xl font-bold tabular-nums">
             {placar.mandante} × {placar.visitante}
           </span>
-          <strong className="flex items-center gap-2 text-left">
+          <strong className="flex items-center gap-2 min-w-0 text-left">
             {jogo.visitante.nome}
-            <Escudo nome={jogo.visitante.nome} url={jogo.visitante.escudoUrl} tamanho="lg" />
+            {/* no computador o escudo do visitante fica DEPOIS do nome,
+                espelhando o mandante. Empilhadas à esquerda as duas
+                equipes, esse espelho desalinha os escudos — aqui o
+                visitante volta a começar pelo escudo. */}
+            <span className="order-first sm:order-none">
+              <Escudo
+                nome={jogo.visitante.nome}
+                url={jogo.visitante.escudoUrl}
+                tamanho="lg"
+              />
+            </span>
           </strong>
-        </div>
+        </h1>
         <p className="mt-3 text-3xl font-mono tabular-nums">{formataCrono(segundos)}</p>
         <p className="text-xs text-white/70 mt-1">
           {encerrado

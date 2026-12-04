@@ -123,8 +123,20 @@ export const LARGURA_DO_CAMPO = {
   largo: 'sm:w-52',
 } as const;
 
+/**
+ * O comando discreto — o "programar", "súmula", "remover" que vivem
+ * dentro de uma linha.
+ *
+ * O piso de 44 px é nas DUAS medidas. A fase 1 pôs só `min-h-11`, e a
+ * altura é de fato o que falta na maioria dos casos: um texto de uma
+ * linha tem 16 px de alto e largura de sobra. Mas rótulo curto não tem
+ * — "✕", "QR", "Sair" ficavam com 26 a 41 px de largura, e o dedo erra
+ * de lado tão bem quanto erra para cima. `justify-center` só aparece
+ * quando a largura mínima é maior que o conteúdo; no rótulo comprido
+ * não muda nada.
+ */
 export const classeAcao =
-  'inline-flex items-center gap-1 min-h-11 px-2 -mx-2 rounded-lg ' +
+  'inline-flex items-center justify-center gap-1 min-h-11 min-w-11 px-2 -mx-2 rounded-lg ' +
   'transition hover:bg-slate-100 disabled:opacity-50 disabled:hover:bg-transparent';
 
 export const classeEntrada =

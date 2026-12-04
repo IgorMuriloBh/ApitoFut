@@ -1982,7 +1982,9 @@ aproximada e a página fica parada.
 **O que ficou para depois.** `ListaOuTabela` foi adotado na
 Classificação, que era o caso mais extremo. As outras telas de tabela
 continuam com rolagem dentro do cartão — funcionam, e a adoção é
-mecânica a partir daqui.
+mecânica a partir daqui. *(A fase 4 desmentiu esta última frase: o
+componente serve tabela de números e não serve tabela com texto e um
+botão por linha. Ver a seção da fase 4.)*
 
 ### Auditoria do PORTAL — fase 1 (dezembro/2026)
 
@@ -2216,6 +2218,69 @@ verde padrão sobre branco. A fase 3 repontuou as regras do
 `globals.css`; style inline nenhuma regra alcança. `.link-cor` resolve
 os dois defeitos de uma vez (44 px e `--cor-tinta`): 17 px → 44 px, 3,30
 → 5,43.
+
+### Auditoria de uso no celular — fase 4: a adoção e a varredura (dezembro/2026)
+
+As três primeiras fases do painel construíram as ferramentas —
+`Botao`/`classeEntrada`/`classeAcao` com o piso de 44 px, `Confronto`,
+`ListaOuTabela`, `Esqueleto`, `Vazio`, `BarraDeAcao`. Esta fase
+**levou-as às telas que ficaram de fora** e, pela primeira vez, mediu
+**todas as 24 telas** em 320 px e 375 px.
+
+**A correção da fase 3 estava errada no seu último parágrafo.** Ele diz
+que a adoção de `ListaOuTabela` "é mecânica a partir daqui". Não é. Ela
+serve tabela de NÚMEROS — Suspensões e Clientes entraram sem atrito —,
+mas não serve Base de atletas nem Equipe, que carregam texto e um botão
+por linha, e o componente não tem lugar para ação dentro da linha. As
+duas continuam com rolagem dentro do cartão, de propósito.
+
+**O piso de 44 px era de uma dimensão só.** `classeAcao` tinha
+`min-h-11` e nada de largura — o que basta para rótulo comprido, e falha
+exatamente onde o alvo é um ícone. A varredura achou dez controles de 12
+a 41 px de largura: o "Sair" da barra superior (41), a carteirinha do
+atleta (30), o 🗑 da categoria (12), o ✎ e o ✕ de cada lance da súmula
+(23 e 21), os ↑ ↓ ✕ dos critérios de desempate (20). `min-w-11` e
+`justify-center` entraram em `classeAcao`, e os controles que não a
+usavam passaram a usá-la.
+
+**Três telas não tinham cabeçalho de nível 1.** Cardápios titulava pelo
+`Cartao`, que emite `<h2>` — e também não tinha o `p-5 max-w-4xl` das
+irmãs, encostando na borda. A Súmula, idem: o confronto É o título dela
+e era um `<div>`. E a tela de login tinha `<h1>` **só no painel lateral
+`hidden lg:flex`**: no celular, onde ela mais é usada, o documento
+começava no segundo nível. A chamada do painel lateral virou `<p>` — ela
+é divulgação, não título — e quem titula passou a ser o formulário.
+
+**Duas tiras de abas empurravam o documento inteiro.** Em Estatísticas
+(cinco rankings, ~400 px) e em Configurações (quatro passos, ~373 px) a
+tira não quebrava linha. O efeito não era local: o documento crescia
+para 416 px e a **barra de navegação do rodapé**, que é `inset-x-0`,
+crescia junto — a tela rolava de lado por causa das abas. Mesma coisa na
+tira do ADM. `flex-wrap` nas três.
+
+**O marcador chegou a mais duas telas.** A linha da Central ao vivo era
+de computador: `w-28` + confronto + `w-32` + botão, ~400 px de largura
+mínima, e o "🔴 Operar" — o único comando dela — terminava fora da tela.
+Esta é a tela operada na beira do campo. Empilha abaixo de 640 px, e o
+confronto dentro dela vira marcador, como o `Confronto` e o portal. O
+cabeçalho da Súmula tinha o mesmo problema pior: as três colunas
+espremiam o placar numa coluna de um caractere e o "2 × 1" saía
+empilhado em três linhas.
+
+**A caixa de seleção de 13 px só é aceitável dentro de um `<label>`** —
+é a regra da fase 1, e a ficha do atleta a quebrava: as caixas estavam
+dentro de `<span>`, então 16 px era mesmo tudo o que o dedo tinha. Viram
+`<label>` com `min-h-11`, e ganharam `aria-label`: sem ele o leitor de
+tela anuncia uma caixa sem dizer de quê. A grade da mesma tela ganhou
+variante responsiva — as duas colunas fixas somavam 190 dos 278 px
+úteis.
+
+**Resultado da varredura**: 24 telas, 320 px e 375 px, **zero
+transbordos e zero alvos abaixo de 44 px**, uma `<h1>` por tela. O
+`Esqueleto` cobriu as 16 telas que ainda diziam "Carregando…", o `Vazio`
+entrou em ~17 estados vazios — incluindo os dois da Central ao vivo, que
+são o MODELO de onde o componente nasceu e eram os últimos a ainda não
+usá-lo.
 
 ## 7. Testes
 

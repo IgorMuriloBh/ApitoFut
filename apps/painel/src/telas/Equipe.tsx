@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alerta, Botao, Campo, Cartao, classeEntrada } from '../componentes/ui';
+import { Alerta, Botao, Campo, Cartao, classeAcao, classeEntrada } from '../componentes/ui';
 import {
   api,
   type PerfilOferecido,
   type UsuarioDaEquipe,
 } from '../lib/api';
+import { Esqueleto } from '../componentes/Esqueleto';
 
 /**
  * Equipe da conta: quem mais entra, e com qual perfil (RF031).
@@ -226,7 +227,7 @@ export function Equipe() {
         sub={usuarios ? `${usuarios.length} no total` : 'carregando…'}
       >
         {usuarios === null ? (
-          <p className="p-8 text-center text-sm text-slate-500">Carregando…</p>
+          <Esqueleto linhas={4} />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -289,7 +290,7 @@ export function Equipe() {
                               situacao: u.situacao === 'ativo' ? 'bloqueado' : 'ativo',
                             })
                           }
-                          className="text-xs text-slate-500 hover:text-slate-900 underline"
+                          className={`${classeAcao} text-xs text-slate-500 hover:text-slate-900 underline`}
                         >
                           {u.situacao === 'ativo' ? 'bloquear' : 'reativar'}
                         </button>

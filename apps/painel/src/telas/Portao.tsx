@@ -230,7 +230,7 @@ export function Portao() {
 
   return (
     <div className="max-w-3xl mx-auto p-5 space-y-4">
-      <header className="flex items-start gap-3 flex-wrap">
+      <header className="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-3">
         <div className="flex-1">
           <h1 className="text-xl font-bold">🚪 Portão</h1>
           <p className="text-sm text-slate-500">
@@ -238,7 +238,7 @@ export function Portao() {
           </p>
         </div>
         {movimento && (
-          <div className="text-right">
+          <div className="sm:text-right">
             <p className="text-2xl font-bold text-marca">{movimento.presentes}</p>
             <p className="text-xs text-slate-500">
               presentes em {formataData(movimento.dia)} · {movimento.emitidos}{' '}
@@ -415,7 +415,8 @@ export function Portao() {
           </select>
           {eventos.length === 0 && (
             <p className="text-sm text-slate-500 mt-2">
-              Nenhum evento cadastrado nesta conta.
+              Nenhum evento cadastrado nesta conta — crie um em{' '}
+              <b>Eventos</b> para o portão ter o que ler.
             </p>
           )}
         </div>

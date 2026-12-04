@@ -399,8 +399,16 @@ ETAPAS = [
         "titulo": "Operar um jogo ao vivo",
         "objetivo": "Lançar os acontecimentos e ver o placar se formar.",
         "passos": [
-            ("Vá em <b>Central ao vivo</b> e escolha um jogo da Sub-13.",
-             "Abre a tela de operação, com as duas equipes e seus elencos."),
+            ("Estreite a janela do navegador até a largura de um celular — ou "
+             "abra o painel no telefone — e vá em <b>Central ao vivo</b>.",
+             "Na lista de partidas as duas equipes ficam <b>uma sobre a outra</b>, "
+             "com o placar numa pílula à direita, e o botão de operar ocupa a linha "
+             "inteira. Nada fica fora da tela: esta é a tela usada em pé, na beira "
+             "do campo."),
+            ("Escolha um jogo da Sub-13.",
+             "Abre a tela de operação, com as duas equipes e seus elencos. No "
+             "celular o cabeçalho também é um <b>marcador</b>: equipes empilhadas à "
+             "esquerda, placar à direita, escudos alinhados."),
             ("Inicie o jogo.",
              "O cronômetro começa a correr e o jogo passa a “ao vivo”."),
             ("Lance um <b>gol</b> para a equipe mandante, escolhendo o autor.",

@@ -82,12 +82,23 @@ export function ListaOuTabela<T>({
                 </div>
               )}
               {apoio.length > 0 && (
-                <p className="mt-0.5 text-xs text-slate-500">
-                  {apoio.map((c, i) => (
-                    <span key={c.chave}>
-                      {i > 0 && <span className="text-slate-300"> · </span>}
+                /* flex com `gap` em vez de separador `·` entre os itens:
+                   com apoio suficiente para quebrar em duas linhas, o
+                   ponto ficava pendurado no fim da primeira, parecendo
+                   que o número seguinte tinha sumido. O par
+                   valor-em-negrito + rótulo-claro já delimita sozinho.
+                   Mesmo conserto que a fase 2 do portal fez lá. */
+                <p className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-slate-500">
+                  {apoio.map((c) => (
+                    /* `min-w-0 break-words`: um item de apoio pode ser um
+                       token sem espaço — e-mail, endereço — e sem isto ele
+                       atravessa a coluna da direita em vez de quebrar.
+                       `flex-wrap` sozinho não parte palavra. */
+                    <span key={c.chave} className="min-w-0 break-words">
                       <span className="tabular-nums">{c.celula(linha)}</span>
-                      <span className="ml-0.5">{c.rotuloCurto ?? c.titulo}</span>
+                      {(c.rotuloCurto ?? c.titulo) && (
+                        <span className="ml-0.5">{c.rotuloCurto ?? c.titulo}</span>
+                      )}
                     </span>
                   ))}
                 </p>

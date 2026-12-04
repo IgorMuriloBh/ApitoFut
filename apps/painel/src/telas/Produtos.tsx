@@ -4,6 +4,8 @@ import { EnvioDeImagem } from '../componentes/EnvioDeImagem';
 import { api, type ProdutoDoCatalogo } from '../lib/api';
 import { centavosDeTexto, moeda, textoDeCentavos } from '../lib/dominio';
 import { podeEscrever } from '../lib/permissoes';
+import { Esqueleto } from '../componentes/Esqueleto';
+import { Vazio } from '../componentes/Vazio';
 
 /**
  * O cardápio da conta (RF035 — ficha de consumo).
@@ -114,7 +116,7 @@ export function Produtos() {
 
   return (
     <div className="max-w-4xl mx-auto p-5 space-y-4">
-      <header className="flex items-start gap-3 flex-wrap">
+      <header className="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-3">
         <div className="flex-1">
           <h1 className="text-xl font-bold">🍺 Produtos</h1>
           <p className="text-sm text-slate-500">
@@ -223,20 +225,16 @@ export function Produtos() {
       )}
 
       {itens === null && (
-        <p className="text-sm text-slate-500 py-8 text-center">Carregando…</p>
+        <Esqueleto linhas={5} />
       )}
 
       {itens?.length === 0 && !form && (
         <Cartao>
-          <div className="p-10 text-center">
-            <p className="text-4xl mb-3">🍺</p>
-            <p className="font-medium">Cardápio vazio.</p>
-            <p className="text-sm text-slate-500 mt-1 max-w-md mx-auto">
-              Cadastre o que você vende no evento — cerveja, espetinho,
-              refrigerante. Depois é só colocar à venda e o cliente retira no
-              balcão lendo o QR da ficha.
-            </p>
-          </div>
+          <Vazio titulo="Catálogo vazio" icone="🍺">
+            Cadastre o que você vende no evento — cerveja, espetinho,
+            refrigerante. Depois é só colocar à venda e o cliente retira no
+            balcão lendo o QR da ficha.
+          </Vazio>
         </Cartao>
       )}
 

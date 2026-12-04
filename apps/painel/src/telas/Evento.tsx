@@ -19,6 +19,8 @@ import {
   textoDeCentavos,
 } from '../lib/dominio';
 import { perfilAtual, podeEscrever } from '../lib/permissoes';
+import { Esqueleto } from '../componentes/Esqueleto';
+import { Vazio } from '../componentes/Vazio';
 
 /**
  * Um evento: lotes, bilheteria de balcão e pedidos (RF035).
@@ -275,7 +277,7 @@ export function Evento({
         {erro ? (
           <Alerta tom="erro">{erro}</Alerta>
         ) : (
-          <p className="text-sm text-slate-500 py-8 text-center">Carregando…</p>
+          <Esqueleto linhas={4} />
         )}
       </div>
     );
@@ -293,7 +295,7 @@ export function Evento({
         ← Todos os eventos
       </button>
 
-      <header className="flex items-start gap-3 flex-wrap">
+      <header className="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <h1 className="text-xl font-bold">{evento.nome}</h1>
@@ -396,7 +398,7 @@ export function Evento({
                 href={urlPublica}
                 target="_blank"
                 rel="noreferrer"
-                className="text-sm text-marca underline ml-auto"
+                className={`${classeAcao} text-sm text-marca underline sm:ml-auto`}
               >
                 Abrir a página pública ↗
               </a>
@@ -491,10 +493,11 @@ export function Evento({
             </div>
           ))}
           {evento.lotes.length === 0 && (
-            <p className="px-5 py-8 text-center text-sm text-slate-500">
-              Nenhum lote. Sem lote ativo o evento não publica — a página
-              pública ficaria sem nada à venda.
-            </p>
+            <Vazio titulo="Nenhum lote criado">
+              O lote é quem vende: ele tem o preço, o estoque e o dia. Sem
+              nenhum ativo o evento não publica — a página pública ficaria sem
+              nada à venda.
+            </Vazio>
           )}
         </div>
 
@@ -823,7 +826,7 @@ export function Evento({
                         href={`${portalUrl()}/i/${i.codigo}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-marca underline text-xs"
+                        className={`${classeAcao} text-marca underline text-xs`}
                       >
                         abrir ingresso com QR ↗
                       </a>
@@ -977,7 +980,7 @@ export function Evento({
                         'Pedido cancelado e ingressos invalidados.',
                       );
                     }}
-                    className="text-sm text-slate-400 hover:text-red-600 disabled:opacity-40"
+                    className={`${classeAcao} text-sm text-slate-500 hover:text-red-600`}
                   >
                     cancelar
                   </button>
@@ -1005,7 +1008,7 @@ export function Evento({
                         href={`${portalUrl()}/i/${i.codigo}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="ml-1 text-marca underline"
+                        className={`${classeAcao} ml-1 text-marca underline`}
                       >
                         QR
                       </a>
@@ -1016,9 +1019,10 @@ export function Evento({
             </div>
           ))}
           {pedidos?.length === 0 && (
-            <p className="px-5 py-8 text-center text-sm text-slate-500">
-              Nenhum pedido ainda.
-            </p>
+            <Vazio titulo="Nenhum pedido ainda">
+              Aparecem aqui tanto a venda pela internet quanto a do balcão,
+              assim que a primeira acontecer.
+            </Vazio>
           )}
         </div>
       </Cartao>

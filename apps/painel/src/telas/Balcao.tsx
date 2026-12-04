@@ -206,7 +206,7 @@ export function Balcao() {
 
   return (
     <div className="max-w-3xl mx-auto p-5 space-y-4">
-      <header className="flex items-start gap-3 flex-wrap">
+      <header className="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-3">
         <div className="flex-1">
           <h1 className="text-xl font-bold">🍺 Balcão</h1>
           <p className="text-sm text-slate-500">
@@ -215,7 +215,7 @@ export function Balcao() {
           </p>
         </div>
         {movimento && (
-          <div className="text-right">
+          <div className="sm:text-right">
             <p className="text-2xl font-bold text-marca">{movimento.pendentes}</p>
             <p className="text-xs text-slate-500">
               a entregar · {movimento.entregues} de {movimento.vendidas} já saíram

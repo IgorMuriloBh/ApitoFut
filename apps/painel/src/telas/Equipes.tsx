@@ -5,6 +5,8 @@ import { Escudo } from '../componentes/Escudo';
 import { api, type CompeticaoDoPainel, type EquipeDoPainel, portalUrl } from '../lib/api';
 import { CORES, UFS } from '../lib/dominio';
 import { podeEscrever } from '../lib/permissoes';
+import { Esqueleto } from '../componentes/Esqueleto';
+import { Vazio } from '../componentes/Vazio';
 
 
 /** Equipes da competição (RF006/RF007) e seu vínculo com as categorias. */
@@ -77,14 +79,12 @@ export function Equipes({ competicao }: { competicao: CompeticaoDoPainel }) {
         }
       >
         {lista === null ? (
-          <p className="p-8 text-center text-sm text-slate-500">Carregando…</p>
+          <Esqueleto linhas={5} />
         ) : lista.length === 0 ? (
-          <div className="p-10 text-center">
-            <p className="font-medium">Nenhuma equipe ainda</p>
-            <p className="text-sm text-slate-500 mt-1">
-              Cadastre as equipes antes de inscrever atletas.
-            </p>
-          </div>
+          <Vazio titulo="Nenhuma equipe ainda" icone="🛡">
+            Cadastre as equipes aqui; depois cada uma é vinculada às
+            categorias que disputa, e só então recebe atletas.
+          </Vazio>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -281,7 +281,10 @@ function FormularioDeEquipe({
                 type="button"
                 onClick={() => setCor(c)}
                 aria-label={`Cor ${c}`}
-                className={`w-7 h-7 rounded-lg border-2 ${cor === c ? 'border-slate-900' : 'border-transparent'}`}
+                /* a amostra tinha 28 px: abaixo do piso de 44 da fase 1, e
+                   são dez alvos coloridos lado a lado — errar um troca a cor
+                   da equipe sem avisar */
+                className={`w-11 h-11 rounded-lg border-2 ${cor === c ? 'border-slate-900' : 'border-transparent'}`}
                 style={{ background: c }}
               />
             ))}

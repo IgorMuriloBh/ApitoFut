@@ -18,6 +18,8 @@ import {
 import { formataData } from '../lib/dominio';
 import { podeEscrever } from '../lib/permissoes';
 import { Evento } from './Evento';
+import { Esqueleto } from '../componentes/Esqueleto';
+import { Vazio } from '../componentes/Vazio';
 
 /**
  * Eventos e venda de ingresso (RF035).
@@ -117,7 +119,12 @@ export function Eventos() {
 
   return (
     <div className="max-w-5xl mx-auto p-5 space-y-4">
-      <header className="flex items-center gap-3 flex-wrap">
+      {/* `flex-col sm:flex-row`: em 320 px o título e o subtítulo dividiam
+          a linha com o botão e caíam numa coluna de ~110 px — "Painel do
+          Organizador" em duas linhas, o subtítulo em três. Mesma correção
+          que a fase 2 fez no `Cartao`; os cabeçalhos das telas não tinham
+          recebido. */}
+      <header className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
         <div className="flex-1">
           <h1 className="text-xl font-bold">🎟 Eventos e ingressos</h1>
           <p className="text-sm text-slate-500">
@@ -248,19 +255,15 @@ export function Eventos() {
       )}
 
       {lista === null && (
-        <p className="text-sm text-slate-500 py-8 text-center">Carregando…</p>
+        <Esqueleto formato="cartoes" linhas={3} />
       )}
 
       {lista?.length === 0 && !criando && (
         <Cartao>
-          <div className="p-10 text-center">
-            <p className="text-4xl mb-3">🎟</p>
-            <p className="font-medium">Nenhum evento ainda.</p>
-            <p className="text-sm text-slate-500 mt-1 max-w-md mx-auto">
-              Um evento tem lotes de ingresso. Cada ingresso vendido vira um
-              código com QR, e o portão dá baixa nele uma vez por dia.
-            </p>
-          </div>
+          <Vazio titulo="Nenhum evento ainda" icone="🎟">
+            Um evento tem lotes de ingresso. Cada ingresso vendido vira um
+            código com QR, e o portão dá baixa nele uma vez por dia.
+          </Vazio>
         </Cartao>
       )}
 
@@ -271,7 +274,11 @@ export function Eventos() {
             onClick={() => setAberto(e.id)}
             className="text-left bg-white border border-slate-200 rounded-xl p-5 hover:border-marca transition"
           >
-            <div className="flex items-start gap-3 flex-wrap">
+            {/* mesmo aperto do cabeçalho da tela, uma camada abaixo: em
+                320 px o nome do evento dividia a linha com a contagem de
+                ingressos e caía numa coluna de ~110 px — "Final da Copa
+                Premium 2026" virava três linhas. */}
+            <div className="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-3">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h2 className="font-semibold">{e.nome}</h2>
@@ -289,8 +296,8 @@ export function Eventos() {
                   </p>
                 )}
               </div>
-              <div className="text-right">
-                <p className="text-2xl font-bold text-marca">
+              <div className="sm:text-right shrink-0">
+                <p className="text-2xl font-bold text-marca leading-tight">
                   {e.ingressosEmitidos}
                 </p>
                 <p className="text-xs text-slate-500">

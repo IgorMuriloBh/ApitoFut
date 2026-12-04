@@ -248,7 +248,7 @@ export function App() {
               setAtual(null);
               setTela({ nome: 'painel' });
             }}
-            className="inline-flex items-center min-h-11 -mx-2 px-2 rounded-lg text-sm text-slate-500 transition hover:bg-slate-100 hover:text-red-600"
+            className="inline-flex items-center justify-center min-h-11 min-w-11 -mx-2 px-2 rounded-lg text-sm text-slate-500 transition hover:bg-slate-100 hover:text-red-600"
           >
             Sair
           </button>
@@ -377,7 +377,16 @@ export function App() {
         />
       )}
 
+      {/* a Ajuda é a única tela que mora nos dois lugares: aqui, como tela
+          da conta, e dentro de `Competicao`, que já dá recuo e `<h1>`. Por
+          isso o invólucro de página fica aqui e não dentro dela — lá ele
+          duplicaria os dois. Sem ele a tela encostava na borda em 320 px e
+          o documento começava no segundo nível. */}
       {tela.nome === 'ajuda' && (
+        <main className="max-w-4xl mx-auto p-5 pb-24 lg:pb-5">
+        <header className="mb-4">
+          <h1 className="text-xl font-bold">❓ Ajuda</h1>
+        </header>
         <Ajuda
           // fora de uma competição não há seção alcançável: a ajuda avisa
           // e leva à lista, em vez de oferecer um botão que não faz nada
@@ -404,6 +413,7 @@ export function App() {
             }
           }}
         />
+        </main>
       )}
 
       {tela.nome === 'equipe' && <Equipe />}

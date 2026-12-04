@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api, type AtletaInscrito, type LanceDaCronologia } from '../lib/api';
+import { classeAcao } from './ui';
 import { Botao, Cartao, classeEntrada } from './ui';
 
 /**
@@ -136,7 +137,8 @@ export function Timeline({
                     <span className="flex gap-1 shrink-0">
                       <button
                         onClick={() => setEditando(editando === l.id ? null : l.id)}
-                        className="text-xs text-slate-400 hover:text-slate-900 px-1.5"
+                        className={`${classeAcao} text-xs text-slate-400 hover:text-slate-900`}
+                        aria-label="Corrigir atleta ou equipe deste lance"
                         title="Corrigir atleta ou equipe"
                       >
                         ✎
@@ -152,7 +154,8 @@ export function Timeline({
                             void agir(() => api.removerLance(jogoId, l.id));
                           }
                         }}
-                        className="text-xs text-slate-400 hover:text-red-600 px-1.5"
+                        className={`${classeAcao} text-xs text-slate-400 hover:text-red-600`}
+                        aria-label="Excluir este lance"
                         title="Excluir lance"
                       >
                         ✕

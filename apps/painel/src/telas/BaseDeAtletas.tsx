@@ -5,6 +5,8 @@ import {
   type HistoricoDoAtleta,
   type PaginaDaBase,
 } from '../lib/api';
+import { Vazio } from '../componentes/Vazio';
+import { Esqueleto } from '../componentes/Esqueleto';
 
 /**
  * Base única de atletas (`VIEWS.baseAtletas`, RF008/RF010).
@@ -76,7 +78,7 @@ export function BaseDeAtletas() {
       )}
 
       <Cartao
-        titulo={dados ? `${dados.total} atleta(s)` : 'Carregando…'}
+        titulo={dados ? `${dados.total} atleta(s)` : 'Base de atletas'}
         acao={
           <form onSubmit={buscar} className="flex gap-2">
             <input
@@ -91,6 +93,15 @@ export function BaseDeAtletas() {
           </form>
         }
       >
+        {/* enquanto a página não chega, a tabela saía com cabeçalho e
+            corpo vazio — a forma de "nenhum atleta", que é outra coisa */}
+        {!dados && (
+          <div className="p-4">
+            <Esqueleto linhas={8} />
+          </div>
+        )}
+
+        {dados && (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -150,7 +161,7 @@ export function BaseDeAtletas() {
                           .then(setHistorico)
                           .catch((e) => setErro(String(e.message ?? e)))
                       }
-                      className="text-xs text-marca font-medium"
+                      className={`${classeAcao} text-xs text-marca font-medium`}
                     >
                       📜 Histórico
                     </button>
@@ -159,16 +170,26 @@ export function BaseDeAtletas() {
               ))}
               {dados?.atletas.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-5 py-10 text-center text-slate-500">
-                    {termo
-                      ? `Nenhum atleta encontrado para “${termo}”.`
-                      : 'Nenhum atleta inscrito ainda. Eles aparecem aqui assim que entram em alguma competição.'}
+                  <td colSpan={6}>
+                    {termo ? (
+                      <Vazio titulo={`Nenhum atleta encontrado para “${termo}”`}>
+                        A busca é por nome, e alcança a conta inteira. Tente
+                        parte do nome, sem acento.
+                      </Vazio>
+                    ) : (
+                      <Vazio titulo="Nenhum atleta na base ainda">
+                        Esta é a base única da conta: o atleta entra aqui ao
+                        ser inscrito em qualquer competição sua, e reaparece
+                        pronto na próxima.
+                      </Vazio>
+                    )}
                   </td>
                 </tr>
               )}
             </tbody>
           </table>
         </div>
+        )}
 
         {paginas > 1 && (
           <div className="p-4 flex items-center justify-center gap-3 border-t border-slate-200">

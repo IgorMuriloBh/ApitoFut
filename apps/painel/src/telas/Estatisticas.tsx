@@ -366,13 +366,20 @@ export function Estatisticas({ competicao }: { competicao: CompeticaoDoPainel })
 
       {dados && (
         <>
-          <nav className="flex gap-1 border-b border-slate-200">
+          {/* `flex-wrap`: os cinco rankings somam ~400 px e a tira não
+              quebrava linha. O documento inteiro ia a 416 px de largura
+              e levava junto a barra de navegação do rodapé, que é
+              `inset-x-0` — a tela rolava de lado por causa das abas. */}
+          <nav
+            aria-label="Rankings"
+            className="flex flex-wrap gap-1 border-b border-slate-200"
+          >
             {RANKINGS.map((r) => (
               <button
                 key={r.chave}
                 onClick={() => setSub(r.chave)}
                 aria-current={r.chave === atual.chave ? 'page' : undefined}
-                className={`px-4 py-2 text-sm -mb-px border-b-2 ${
+                className={`min-h-11 px-4 py-2 text-sm -mb-px border-b-2 ${
                   r.chave === atual.chave
                     ? 'border-marca text-marca font-medium'
                     : 'border-transparent text-slate-500 hover:text-slate-800'

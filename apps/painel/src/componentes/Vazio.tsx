@@ -19,10 +19,19 @@ import type { ReactNode } from 'react';
 
 export function Vazio({
   titulo,
+  icone,
   children,
   acao,
 }: {
   titulo: string;
+  /**
+   * Um emoji, quando a tela tem um que diga de que assunto se trata —
+   * 🎟 evento, 👥 cliente, 🍺 produto. Não é enfeite: numa conta com
+   * sete telas de dinheiro parecidas, ele é o que distingue à distância
+   * de um braço qual delas está vazia. `aria-hidden` porque o título
+   * logo abaixo já diz a mesma coisa em palavras.
+   */
+  icone?: string;
   /** Por que está vazio e o que muda isso. Uma ou duas frases. */
   children?: ReactNode;
   /** O botão do próximo passo, quando esta tela tem um. */
@@ -30,9 +39,14 @@ export function Vazio({
 }) {
   return (
     <div className="px-6 py-10 text-center">
+      {icone && (
+        <p aria-hidden className="text-4xl mb-3">
+          {icone}
+        </p>
+      )}
       <p className="font-medium">{titulo}</p>
       {children && (
-        <p className="mt-1.5 mx-auto max-w-80 text-sm text-slate-500">
+        <p className="mt-1.5 mx-auto max-w-sm text-sm text-slate-500">
           {children}
         </p>
       )}

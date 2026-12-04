@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alerta, Botao, classeAcao, classeEntrada } from '../componentes/ui';
 import { api, type FaseDaCategoria } from '../lib/api';
+import { Esqueleto } from '../componentes/Esqueleto';
 
 /**
  * Configurar fases da categoria (RF017) — o `modalFases` do protótipo.
@@ -188,7 +189,7 @@ export function ConfigurarFases({
           {erro && <Alerta tom="erro">{erro}</Alerta>}
 
           {!linhas ? (
-            <p className="py-8 text-center text-sm text-slate-500">Carregando…</p>
+            <Esqueleto linhas={4} />
           ) : (
             <div className="space-y-2">
               {linhas.map((l, i) => (
@@ -297,7 +298,8 @@ export function ConfigurarFases({
                       }
                       setLinhas(linhas.filter((_, j) => j !== i));
                     }}
-                    className="px-3 py-2 rounded-lg text-sm bg-red-600 text-white hover:bg-red-700"
+                    aria-label="Excluir fase"
+                    className="shrink-0 inline-flex items-center justify-center min-h-11 min-w-11 px-3 rounded-lg text-sm bg-red-600 text-white hover:bg-red-700"
                   >
                     🗑
                   </button>
@@ -319,7 +321,9 @@ export function ConfigurarFases({
                       },
                     ])
                   }
-                  className="w-10 h-10 rounded-full bg-marca text-white text-xl leading-none hover:bg-marca-escura"
+                  /* 40 px era quase o piso, e este é o botão que cria a
+                     fase: errar nele é não conseguir montar o mata-mata */
+                  className="w-11 h-11 rounded-full bg-marca text-white text-xl leading-none hover:bg-marca-escura"
                   title="Adicionar fase"
                 >
                   +

@@ -62,10 +62,15 @@ export function Login({ aoEntrar }: { aoEntrar: (s: Sessao) => void }) {
 
   return (
     <div className="min-h-screen grid lg:grid-cols-2">
+      {/* a chamada do painel lateral era o único `h1` da tela — e ele é
+          `hidden lg:flex`: no celular o documento ficava sem cabeçalho de
+          nível 1 nenhum. Ela é peça de divulgação, não o título da
+          página; quem titula é o formulário, que existe nas duas
+          larguras. */}
       <aside className="hidden lg:flex flex-col justify-center px-14 bg-gradient-to-br from-marca to-marca-escura text-white">
-        <h1 className="text-4xl font-bold leading-tight">
+        <p className="text-4xl font-bold leading-tight">
           Gestão completa de competições de futebol.
-        </h1>
+        </p>
         <p className="mt-4 text-white/80 max-w-md">
           Ligas, federações, escolas e promotoras de eventos. Do cadastro do
           atleta à súmula ao vivo.
@@ -76,7 +81,7 @@ export function Login({ aoEntrar }: { aoEntrar: (s: Sessao) => void }) {
         {modo === 'pendente' ? (
           <div className="w-full max-w-sm text-center">
             <div className="text-5xl">⏳</div>
-            <h2 className="text-2xl font-bold mt-4">Cadastro enviado</h2>
+            <h1 className="text-2xl font-bold mt-4">Cadastro enviado</h1>
             <p className="text-sm text-slate-500 mt-2">
               Sua conta foi criada e está <b>aguardando liberação</b> do
               administrador do sistema. Você receberá acesso assim que ela for
@@ -97,9 +102,9 @@ export function Login({ aoEntrar }: { aoEntrar: (s: Sessao) => void }) {
             <span className="inline-block text-xs font-semibold px-3 py-1 rounded-full bg-green-100 text-green-800">
               🔐 Área do Administrador
             </span>
-            <h2 className="text-2xl font-bold mt-4">
+            <h1 className="text-2xl font-bold mt-4">
               {modo === 'login' ? 'Acesse sua conta' : 'Criar conta'}
-            </h2>
+            </h1>
             <p className="text-sm text-slate-500 mb-6">
               {modo === 'login'
                 ? 'Gerencie suas competições em um só lugar.'
@@ -184,7 +189,7 @@ export function Login({ aoEntrar }: { aoEntrar: (s: Sessao) => void }) {
                 <button
                   type="button"
                   onClick={() => trocarModo('cadastro')}
-                  className="text-marca font-medium"
+                  className={`${classeAcao} text-marca font-medium`}
                 >
                   Primeiro campeonato? Criar conta
                 </button>
@@ -192,7 +197,7 @@ export function Login({ aoEntrar }: { aoEntrar: (s: Sessao) => void }) {
                 <button
                   type="button"
                   onClick={() => trocarModo('login')}
-                  className="text-marca font-medium"
+                  className={`${classeAcao} text-marca font-medium`}
                 >
                   Já tenho conta — entrar
                 </button>

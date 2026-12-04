@@ -14,6 +14,7 @@ import { Vazio } from '../componentes/Vazio';
 import { ConfigurarFases } from './ConfigurarFases';
 import { podeEscrever } from '../lib/permissoes';
 import { arteDaRodada, arteDoJogo } from '../lib/arte';
+import { Esqueleto } from '../componentes/Esqueleto';
 
 /**
  * Tabela de jogos da categoria (RF015/RF017): geração automática e
@@ -254,7 +255,7 @@ export function Tabela({
         }
       >
         {jogos === null ? (
-          <p className="p-8 text-center text-sm text-slate-500">Carregando…</p>
+          <Esqueleto linhas={6} />
         ) : jogos.length === 0 ? (
           <Vazio titulo="Nenhum jogo ainda">
             Vincule as equipes à categoria e gere a tabela automaticamente.

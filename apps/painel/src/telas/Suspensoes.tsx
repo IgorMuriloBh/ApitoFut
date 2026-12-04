@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alerta, Cartao, classeEntrada } from '../componentes/ui';
 import { api, type CompeticaoDoPainel, type SituacaoDisciplinar } from '../lib/api';
+import { Esqueleto } from '../componentes/Esqueleto';
+import { Vazio } from '../componentes/Vazio';
+import {
+  ListaOuTabela,
+  type ColunaDaLista,
+} from '../componentes/ListaOuTabela';
 
 /**
  * Situação disciplinar (`VIEWS.suspensoes` do protótipo, RF032).
@@ -76,14 +82,15 @@ export function Suspensoes({ competicao }: { competicao: CompeticaoDoPainel }) {
 
       {erro && <Alerta tom="erro">{erro}</Alerta>}
       {!dados && !erro && (
-        <p className="py-8 text-center text-sm text-slate-500">Carregando…</p>
+        <Esqueleto linhas={4} />
       )}
 
       {dados && dados.atletas.length === 0 && (
-        <Cartao titulo="Sem ocorrências">
-          <p className="p-8 text-center text-sm text-slate-500">
-            Nenhum cartão registrado nesta categoria.
-          </p>
+        <Cartao>
+          <Vazio titulo="Nenhum cartão registrado nesta categoria">
+            Os cartões entram pela súmula das partidas. A suspensão automática
+            só começa a contar depois que o primeiro for lançado.
+          </Vazio>
         </Cartao>
       )}
 
@@ -114,6 +121,14 @@ export function Suspensoes({ competicao }: { competicao: CompeticaoDoPainel }) {
   );
 }
 
+/**
+ * A situação disciplinar: tabela no computador, lista no celular.
+ *
+ * É a tabela do painel que mais pede isso depois da classificação —
+ * seis colunas, cinco delas número, lida no celular à beira do campo
+ * minutos antes de escalar. "Quantos amarelos faltam?" exige ver o
+ * nome e o ciclo ao mesmo tempo, e rolar de lado perde um dos dois.
+ */
 function Tabela({
   atletas,
   destaque,
@@ -128,48 +143,78 @@ function Tabela({
         ? 'text-amber-700'
         : '';
 
+  type Linha = SituacaoDisciplinar['atletas'][number];
+
+  const colunas: ColunaDaLista<Linha>[] = [
+    {
+      chave: 'nome',
+      titulo: 'Atleta',
+      papel: 'principal',
+      celula: (a) => a.nome,
+    },
+    {
+      // sem rótulo: o nome da equipe se explica sozinho ao lado do atleta
+      chave: 'equipe',
+      titulo: 'Equipe',
+      rotuloCurto: '',
+      papel: 'apoio',
+      celula: (a) => a.timeNome,
+    },
+    {
+      chave: 'amarelos',
+      titulo: 'CA',
+      titulolongo: 'Cartões amarelos',
+      papel: 'apoio',
+      alinhamento: 'centro',
+      largura: 'w-14',
+      celula: (a) => a.amarelos,
+    },
+    {
+      chave: 'vermelhos',
+      titulo: 'CV',
+      titulolongo: 'Cartões vermelhos',
+      papel: 'apoio',
+      alinhamento: 'centro',
+      largura: 'w-14',
+      celula: (a) => a.vermelhos,
+    },
+    {
+      chave: 'ciclo',
+      titulo: 'Ciclo',
+      titulolongo: 'Ciclo de amarelos',
+      papel: 'apoio',
+      alinhamento: 'centro',
+      largura: 'w-24',
+      // quantos amarelos faltam para fechar o ciclo: é o número que o
+      // técnico pergunta antes de escalar
+      celula: (a) => (a.numAmarelos ? `${a.ciclo} / ${a.numAmarelos}` : '—'),
+    },
+    {
+      // o que decide: pode jogar ou não. Vai à ponta direita, e o
+      // `text-sm` desfaz o `text-lg` que o componente dá ao número do
+      // fim — aqui a ponta é frase, não placar
+      chave: 'situacao',
+      titulo: 'Situação',
+      papel: 'fim',
+      alinhamento: 'direita',
+      largura: 'w-32',
+      celula: (a) => (
+        <span className={`text-sm font-medium ${cor}`}>
+          {a.suspenso
+            ? `${a.jogosACumprir} jogo(s)`
+            : a.pendurado
+              ? 'Pendurado'
+              : '—'}
+        </span>
+      ),
+    },
+  ];
+
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="text-xs text-slate-500 border-b border-slate-200">
-            <th className="px-5 py-2 text-left">Atleta</th>
-            <th className="px-2 py-2 text-left">Equipe</th>
-            <th className="px-2 py-2 w-14 text-center" title="Cartões amarelos">
-              CA
-            </th>
-            <th className="px-2 py-2 w-14 text-center" title="Cartões vermelhos">
-              CV
-            </th>
-            <th className="px-2 py-2 w-24 text-center" title="Ciclo de amarelos">
-              Ciclo
-            </th>
-            <th className="px-5 py-2 w-32 text-right">Situação</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-slate-100">
-          {atletas.map((a) => (
-            <tr key={a.atletaId}>
-              <td className="px-5 py-2 font-medium">{a.nome}</td>
-              <td className="px-2 py-2 text-slate-600">{a.timeNome}</td>
-              <td className="px-2 py-2 text-center tabular-nums">{a.amarelos}</td>
-              <td className="px-2 py-2 text-center tabular-nums">{a.vermelhos}</td>
-              <td className="px-2 py-2 text-center text-xs text-slate-500">
-                {/* quantos amarelos faltam para fechar o ciclo: é o número
-                    que o técnico pergunta antes de escalar */}
-                {a.numAmarelos ? `${a.ciclo} / ${a.numAmarelos}` : '—'}
-              </td>
-              <td className={`px-5 py-2 text-right font-medium ${cor}`}>
-                {a.suspenso
-                  ? `${a.jogosACumprir} jogo(s)`
-                  : a.pendurado
-                    ? 'Pendurado'
-                    : '—'}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <ListaOuTabela
+      colunas={colunas}
+      linhas={atletas}
+      chave={(a) => a.atletaId}
+    />
   );
 }

@@ -6,6 +6,7 @@ import {
   type CampoDoPainel,
   type CompeticaoDoPainel,
 } from '../lib/api';
+import { Vazio } from '../componentes/Vazio';
 
 /**
  * Campos e árbitros da competição (RF013, RF014).
@@ -112,10 +113,10 @@ export function Estrutura({ competicao }: { competicao: CompeticaoDoPainel }) {
               </div>
             ))}
             {campos?.length === 0 && (
-              <p className="px-5 py-8 text-center text-sm text-slate-500">
-                Nenhum campo cadastrado. Sem eles a súmula sai com “Local a
-                definir”.
-              </p>
+              <Vazio titulo="Nenhum campo cadastrado">
+                O campo é escolhido ao programar cada jogo. Sem nenhum, a
+                súmula impressa sai com “Local a definir”.
+              </Vazio>
             )}
           </div>
 
@@ -202,9 +203,10 @@ export function Estrutura({ competicao }: { competicao: CompeticaoDoPainel }) {
               </div>
             ))}
             {arbitros?.length === 0 && (
-              <p className="px-5 py-8 text-center text-sm text-slate-500">
-                Nenhum árbitro cadastrado.
-              </p>
+              <Vazio titulo="Nenhum árbitro cadastrado">
+                O árbitro é escalado ao programar o jogo, e o nome dele sai na
+                súmula impressa e no portal.
+              </Vazio>
             )}
           </div>
 

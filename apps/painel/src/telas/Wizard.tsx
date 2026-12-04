@@ -222,7 +222,10 @@ export function Wizard({
                       type="button"
                       onClick={() => setCor(c)}
                       aria-label={`Cor ${c}`}
-                      className={`w-7 h-7 rounded-lg border-2 ${cor === c ? 'border-slate-900' : 'border-transparent'}`}
+                      /* a amostra tinha 28 px: abaixo do piso de 44 da fase 1, e
+                         são dez alvos coloridos lado a lado — errar um troca a cor
+                         da equipe sem avisar */
+                      className={`w-11 h-11 rounded-lg border-2 ${cor === c ? 'border-slate-900' : 'border-transparent'}`}
                       style={{ background: c }}
                     />
                   ))}
