@@ -213,6 +213,8 @@ export interface CompeticaoDoPainel {
   cor: string;
   dominioPersonalizado: string | null;
   logoUrl: string | null;
+  /** O texto do RF003, editável na Visão geral. `null` = não há. */
+  regulamento: string | null;
   categorias: {
     id: string;
     nome: string;
@@ -1795,6 +1797,12 @@ export const api = {
     requisitar<{ id: string; dominioPersonalizado: string | null }>(
       `/painel/competicoes/${id}/dominio`,
       { metodo: 'PUT', corpo: { dominio } },
+    ),
+
+  definirRegulamento: (id: string, regulamento: string | null) =>
+    requisitar<{ id: string; regulamento: string | null }>(
+      `/painel/competicoes/${id}/regulamento`,
+      { metodo: 'PUT', corpo: { regulamento } },
     ),
 
   mudarStatus: (id: string, status: string) =>

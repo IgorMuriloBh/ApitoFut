@@ -599,6 +599,23 @@ export const TOPICOS: TopicoDoManual[] = [
     acao: 'Abrir o portal',
   },
   {
+    id: 'regulamento',
+    titulo: 'Escrever e corrigir o regulamento',
+    resumo: 'O texto que a torcida e as equipes leem no portal.',
+    corpo: [
+      'O regulamento é perguntado ao criar o campeonato, mas não é definitivo: o campo fica em Visão geral, no fim da página, e pode ser alterado a qualquer momento.',
+      'Escreva ou cole o texto, clique em "Salvar regulamento" e ele já vale no portal — não é preciso republicar a competição.',
+      'No portal ele aparece na aba Tabela de jogos, abaixo dos confrontos. As quebras de linha são preservadas, então um artigo por linha sai como um artigo por linha.',
+      'Apagar o texto e salvar remove a seção do portal: nada de título "Regulamento" com a área vazia embaixo.',
+      'Para regulamento muito extenso, publique o PDF onde você já publica e deixe aqui o resumo com o essencial — número de atletas, critérios de desempate e disciplina. É o que as equipes consultam no celular, em pé, no dia do jogo.',
+    ],
+    palavras:
+      'regulamento regras artigos alterar regulamento mudar regra corrigir texto editar regulamento onde muda o regulamento nao acho o regulamento criterios',
+    onde: ['painel'],
+    destino: { painel: { tela: 'competicao', secao: 'visao' } },
+    acao: 'Ir para Visão geral',
+  },
+  {
     id: 'dominio-proprio',
     titulo: 'Domínio próprio da competição',
     resumo: 'Usar o endereço da sua liga em vez do padrão.',

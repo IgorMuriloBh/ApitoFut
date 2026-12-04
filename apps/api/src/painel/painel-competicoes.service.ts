@@ -168,6 +168,56 @@ export class PainelCompeticoesService {
   }
 
   /**
+   * Regulamento da competição (RF003). O wizard pergunta na criação e
+   * nunca mais — e regulamento é justamente o texto que muda: a liga
+   * publica, a arbitragem aponta um furo, o artigo é reescrito na
+   * semana seguinte. Sem esta porta a única saída era recriar a
+   * competição inteira.
+   *
+   * Texto em branco vira `null`, como no wizard: o portal testa
+   * `c.regulamento &&` para decidir se desenha a seção, e uma string de
+   * espaços deixaria no ar um título "Regulamento" com nada embaixo.
+   */
+  async definirRegulamento(
+    organizacaoId: string,
+    competicaoId: string,
+    textoBruto: unknown,
+  ) {
+    if (
+      textoBruto !== null &&
+      textoBruto !== undefined &&
+      typeof textoBruto !== 'string'
+    ) {
+      throw new BadRequestException('O regulamento deve ser um texto.');
+    }
+
+    const texto = typeof textoBruto === 'string' ? textoBruto.trim() : '';
+
+    // o campo é `text` no banco, sem teto: o limite existe para que um
+    // colar acidental de arquivo inteiro não vire uma resposta de MB em
+    // toda leitura do painel. 60 mil caracteres são ~20 páginas
+    if (texto.length > 60_000) {
+      throw new BadRequestException(
+        'O regulamento passou de 60.000 caracteres. Publique o texto completo em PDF e deixe aqui o resumo.',
+      );
+    }
+
+    return this.prisma.comOrganizacao(organizacaoId, async (tx) => {
+      const atual = await tx.competicoes.findUnique({
+        where: { id: competicaoId },
+      });
+      if (!atual) throw new NotFoundException('Competição não encontrada.');
+
+      const alterada = await tx.competicoes.update({
+        where: { id: competicaoId },
+        data: { regulamento: texto || null },
+      });
+
+      return { id: alterada.id, regulamento: alterada.regulamento };
+    });
+  }
+
+  /**
    * Logo e banner da competição (RF003). Recebe o caminho devolvido por
    * `POST /painel/uploads`; `null` limpa. Cada campo é opcional — mandar só
    * o logo não apaga o banner.

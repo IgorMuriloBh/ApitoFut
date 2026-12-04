@@ -241,6 +241,12 @@ Estas foram validadas no protótipo e várias estão garantidas por constraint/t
 - **Premiação empatada não escolhe sozinha** — a lista volta com todos os
   empatados e a tela avisa; e equipe que ainda não jogou não concorre a
   "melhor defesa" nem a "fair play"
+- **O regulamento se altera depois da criação**, em Visão geral
+  (`PUT /painel/competicoes/:id/regulamento`). O wizard pergunta e nunca
+  mais perguntaria — e regulamento é o texto que mais muda depois de
+  pronto. Texto em branco vira **`null`**, não string de espaços: o
+  portal decide com `c.regulamento &&` se desenha a seção, e espaços
+  deixariam um título "Regulamento" com nada embaixo
 - **CSV do sistema abre no Excel em português**: BOM UTF-8, separador `;` e
   aspas simples em célula que começa com `=`, `+`, `-` ou `@` (fórmula)
 - **A tabela é lida por data e hora em TODA ponta que a mostra** —

@@ -375,6 +375,15 @@ ETAPAS = [
              "Confirmação."),
             ("Recarregue o portal.",
              "Agora aparecem as escalações e os elencos."),
+            ("De volta à <b>Visão geral</b>, role até o fim e escreva alguns "
+             "artigos no campo <b>Regulamento</b>, um por linha. Salve.",
+             "Aviso de que o regulamento já vale no portal."),
+            ("Recarregue o portal, na aba <b>Tabela de jogos</b>.",
+             "O regulamento aparece abaixo dos confrontos, com as quebras de "
+             "linha preservadas — um artigo por linha."),
+            ("Volte, apague tudo do campo e salve de novo.",
+             "A seção <b>some</b> do portal; não fica um título “Regulamento” "
+             "com nada embaixo."),
         ],
         "observar": "Essa é a regra mais sensível do sistema. Se você conseguir ver "
                     "nome de atleta com a competição apenas “Publicada”, isso é um "

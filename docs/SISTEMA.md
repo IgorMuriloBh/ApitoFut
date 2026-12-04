@@ -47,7 +47,7 @@ docker compose up -d      # PostgreSQL 18 + Adminer (migrations rodam sozinhas)
 npm run api:dev           # API      → localhost:3000
 npm run portal:dev        # portal   → localhost:3001
 npm run painel:dev        # painel   → localhost:5173
-npm test                  # 572 testes (exige o banco de pé)
+npm test                  # 809 testes (exige o banco de pé)
 ```
 
 Login de desenvolvimento: `demo@apitofut.com` / `demo`.
@@ -301,6 +301,7 @@ isso o `categoriaId` seria porta lateral para ler dados de outra organização.
 | `PATCH` | `/painel/competicoes/:id/status` | Publicação controlada |
 | `PUT` | `/painel/competicoes/:id/dominio` | CNAME próprio; 409 se já usado |
 | `PUT` | `/painel/competicoes/:id/imagens` | Logo e banner |
+| `PUT` | `/painel/competicoes/:id/regulamento` | O texto do RF003 depois da criação; em branco vira `null` |
 | `GET` `PUT` | `/painel/categorias/:id/configuracao` | RF005 inteiro; envio parcial aceito |
 | `POST` | `/painel/categorias/:id/configuracao/replicar` | Copia para as categorias irmãs |
 | `PUT` | `/painel/categorias/:id/coluna-extra` | Ajuste manual por equipe; aceita negativo |
@@ -1932,7 +1933,7 @@ mecânica a partir daqui.
 
 ## 7. Testes
 
-572 testes em 39 arquivos, ~40s, **sem nenhuma dependência de teste**. Runner
+809 testes em 52 arquivos, ~30s, **sem nenhuma dependência de teste**. Runner
 nativo do Node 24 e `fetch` global.
 
 ```bash
@@ -1988,6 +1989,7 @@ outro — falhava de verdade, com corrida real.
 | `escudo.e2e.spec.ts` | O escudo saindo em **toda** rota que expõe equipe |
 | `exportacao.e2e.spec.ts` | CSVs e premiações |
 | `dominio.e2e.spec.ts` | CNAME não fura a visibilidade |
+| `regulamento.e2e.spec.ts` | Regulamento depois da criação: painel grava, portal mostra, branco vira nulo |
 | `localidades.e2e.spec.ts` | IBGE + logo no wizard |
 
 Os unitários são **exaustivos sobre os enums** de propósito: acrescentar um
@@ -2177,4 +2179,5 @@ Registro do que foi decidido e **por quê** — para não refazer a discussão.
 | Reordenar fase passa por faixa temporária | Update direto | `uq_fase_ordem` não é DEFERRABLE: inverter duas colidiria no meio |
 | CSV com BOM e `;` | UTF-8 puro com vírgula | O destino é o Excel em português, onde sem BOM o acento quebra e a vírgula é separador decimal |
 | `qrcode-svg` | `qrcode` clássico | Zero dependências transitivas; o clássico arrasta yargs@15 |
+| Regulamento editável na Visão geral, em cartão de largura inteira | Deixar no wizard, ou abrir uma tela "Editar competição" | O wizard perguntava na criação e nunca mais — e regulamento é o texto que mais muda depois de pronto; uma tela nova para um campo só seria cerimônia, e numa coluna de 340 px cada artigo viraria seis linhas |
 | Regras curadas em `.claude/settings.json` | Commitar `settings.local.json` | O arquivo local é reescrito pelo próprio Claude Code a cada permissão — versioná-lo geraria diff toda sessão |

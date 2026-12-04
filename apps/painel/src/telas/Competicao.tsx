@@ -132,6 +132,19 @@ export function Competicao({
   const [dominioSalvo, setDominioSalvo] = useState(false);
   const [erroDominio, setErroDominio] = useState<string | null>(null);
   const [erroLogo, setErroLogo] = useState<string | null>(null);
+  const [regulamento, setRegulamento] = useState(competicao.regulamento ?? '');
+  /**
+   * O que está gravado, para o botão saber se há o que salvar.
+   *
+   * Não dá para comparar com a prop: `aoMudar()` recarrega a LISTA de
+   * competições, e o objeto que chega aqui só é trocado ao reabrir a
+   * tela — o botão continuaria aceso depois de salvar, convidando a
+   * salvar de novo o mesmo texto.
+   */
+  const [gravado, setGravado] = useState(competicao.regulamento ?? '');
+  const [salvandoRegulamento, setSalvandoRegulamento] = useState(false);
+  const [regulamentoSalvo, setRegulamentoSalvo] = useState(false);
+  const [erroRegulamento, setErroRegulamento] = useState<string | null>(null);
 
   const publico = status !== 'em_criacao';
 
@@ -166,6 +179,30 @@ export function Competicao({
       );
     } finally {
       setSalvandoDominio(false);
+    }
+  }
+
+  async function salvarRegulamento() {
+    setErroRegulamento(null);
+    setRegulamentoSalvo(false);
+    setSalvandoRegulamento(true);
+    try {
+      const r = await api.definirRegulamento(
+        competicao.id,
+        regulamento.trim() || null,
+      );
+      // a API devolve o que de fato gravou (texto em branco vira nulo):
+      // mostrar isso evita o organizador achar que salvou espaços
+      setRegulamento(r.regulamento ?? '');
+      setGravado(r.regulamento ?? '');
+      setRegulamentoSalvo(true);
+      aoMudar();
+    } catch (e) {
+      setErroRegulamento(
+        e instanceof Error ? e.message : 'Falha ao salvar o regulamento.',
+      );
+    } finally {
+      setSalvandoRegulamento(false);
     }
   }
 
@@ -490,6 +527,65 @@ export function Competicao({
                   abre o portal.
                 </p>
               )}
+            </div>
+          </Cartao>
+
+          {/* Ocupa a largura inteira: regulamento é texto corrido, e numa
+              coluna de 340 px cada artigo viraria seis linhas. Fica por
+              último porque é o que menos se consulta no dia a dia — mas
+              existe, que é o que faltava: o wizard perguntava na criação
+              e não havia por onde corrigir depois. */}
+          <Cartao
+            titulo="Regulamento"
+            sub="Aparece no portal público, na aba Tabela de jogos"
+            className="lg:col-span-2"
+          >
+            <div className="p-5">
+              {erroRegulamento && (
+                <div className="mb-3">
+                  <Alerta tom="erro">{erroRegulamento}</Alerta>
+                </div>
+              )}
+              {regulamentoSalvo && (
+                <div className="mb-3">
+                  <Alerta tom="info">
+                    {regulamento
+                      ? 'Regulamento salvo — já vale no portal.'
+                      : 'Regulamento removido; a seção some do portal.'}
+                  </Alerta>
+                </div>
+              )}
+
+              <textarea
+                className={`${classeEntrada} min-h-56 font-normal`}
+                value={regulamento}
+                onChange={(e) => {
+                  setRegulamento(e.target.value);
+                  setRegulamentoSalvo(false);
+                }}
+                disabled={!podeEscrever('competicao')}
+                placeholder="Cole aqui o regulamento da competição…"
+                spellCheck
+              />
+
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3 mt-3">
+                <Botao
+                  onClick={salvarRegulamento}
+                  disabled={
+                    salvandoRegulamento ||
+                    regulamento.trim() === gravado ||
+                    !podeEscrever('competicao')
+                  }
+                  variante="neutro"
+                >
+                  {salvandoRegulamento ? 'Salvando…' : 'Salvar regulamento'}
+                </Botao>
+                <p className="text-xs text-slate-500">
+                  {podeEscrever('competicao')
+                    ? 'As quebras de linha são preservadas no portal.'
+                    : SOMENTE_LEITURA}
+                </p>
+              </div>
             </div>
           </Cartao>
         </div>

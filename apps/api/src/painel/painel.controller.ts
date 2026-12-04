@@ -76,6 +76,21 @@ export class PainelController {
     return this.competicoes.definirImagens(req.sessao.org, id, corpo ?? {});
   }
 
+  /** PUT /painel/competicoes/:id/regulamento — o texto do RF003. */
+  @Exige('competicao')
+  @Put('competicoes/:id/regulamento')
+  definirRegulamento(
+    @Req() req: RequestAutenticado,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() corpo: { regulamento?: string | null },
+  ) {
+    return this.competicoes.definirRegulamento(
+      req.sessao.org,
+      id,
+      corpo?.regulamento,
+    );
+  }
+
   /** GET /painel/categorias/:id/configuracao — RF005 completo. */
   @Get('categorias/:id/configuracao')
   lerConfiguracao(
@@ -180,6 +195,7 @@ export class PainelController {
           status: c.status,
           dataInicio: c.data_inicio.toISOString().slice(0, 10),
           dataFim: c.data_fim ? c.data_fim.toISOString().slice(0, 10) : null,
+          regulamento: c.regulamento,
           cidade: c.cidade,
           estado: c.estado,
           cor: c.cor_primaria,

@@ -6,14 +6,19 @@ export function Cartao({
   sub,
   acao,
   children,
+  className = '',
 }: {
   titulo?: string;
   sub?: string;
   acao?: ReactNode;
   children: ReactNode;
+  /** Como o cartão se encaixa na grade de quem o usa — `lg:col-span-2`. */
+  className?: string;
 }) {
   return (
-    <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+    <section
+      className={`bg-white border border-slate-200 rounded-xl overflow-hidden ${className}`}
+    >
       {/*
         `flex-col sm:flex-row`: no celular o título caía numa coluna de
         60 px ao dividir a linha com dois botões — "Tabela de jogos"
