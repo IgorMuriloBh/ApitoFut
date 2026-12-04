@@ -2158,6 +2158,65 @@ em quatro superfícies (faixa, pílula, aba ativa, anel de foco) × dez
 cores. Na âmbar, o pior caso: 2,94 → 4,57 na faixa, 2,34 → 6,49 na
 pílula, 2,62 → 4,77 na aba.
 
+### Auditoria do PORTAL — fase 4: estrutura (dezembro/2026)
+
+A faixa 4 do diagnóstico, em quatro frentes. Como nas duas anteriores,
+medir ampliou o achado em cada uma delas.
+
+**O `<h1>` e a trilha do detalhe do jogo.** Era a única página do portal
+sem cabeçalho de nível 1 — o confronto estava desenhado como `<strong>`
+de 18 px, que não entra no sumário de quem navega por cabeçalhos. E o
+caminho de volta era um link só, "← Categoria · Competição", que levava
+à categoria: o nome da competição estava ali como texto, sem ser
+clicável. Virou `<nav aria-label>` com dois degraus de 44 px, **sem
+mudar destino nenhum** — a página da categoria continua tendo quem a
+alcance.
+
+**Os estados vazios**, num `Vazio` do portal (`componentes/Vazio.tsx`),
+com a régua do painel: o que não há, por que, e o próximo passo quando
+existe. São doze chamadas. A diferença de propósito em relação ao painel
+está no componente: quem lê o portal é o público, e quase nada do que
+falta é ação dele — o "próximo passo" aqui é normalmente **quando
+aquilo muda**.
+
+O pior deles era "Escalação não divulgada.", e a auditoria dizia que ele
+confundia três situações. Medindo, são outras: a da privacidade (status
+`publicada`, que retém nomes) **não passa por ali** — a API devolve
+`escalacoes: null`, o cartão não é desenhado e o 🔒 explica no lugar.
+As que estavam de fato coladas numa frase só são quatro, e cada uma quer
+uma resposta diferente: jogo que ainda não começou (vai encher), jogo
+encerrado sem lançamento (não vai), W.O. e cancelado (não houve
+escalação). `CronologiaVazia` e `EscalacaoVazia` decidem pelo
+`jogo.status`. O caso do W.O. é o que mais enganava: placar sem nenhum
+lance parece defeito do portal.
+
+**A linha do jogo abaixo de 360 px**, e aqui a medição repetiu a
+descoberta da fase 2: **havia duas linhas de jogo**, no mesmo par de
+páginas em que havia duas classificações. A da página de abas tinha
+escudo e a linha de data/hora/campo; a de `/{slug}/{categoriaId}` era
+uma cópia antiga, sem nenhum dos dois. Viraram
+`componentes/LinhaDoJogo.tsx` — e a página da categoria ganhou de volta
+onde e quando cada jogo acontece.
+
+O empilhamento é CSS, no mesmo molde da fase 2. Divergência consciente
+em relação ao `Confronto` do painel: lá os gols ficam na linha de cada
+equipe, porque no painel são dois números separados no markup; aqui o
+placar é UMA pílula, e separá-la exigiria emitir a linha duas vezes no
+HTML — dobrar o DOM de cada jogo de uma tabela de cinquenta por causa
+de uma largura de 320 px. A pílula fica à direita, centrada entre os
+dois nomes empilhados. Medido em 320 px com nomes de 51 caracteres:
+zero cortes.
+
+**As quatro telas não medidas** — carteirinha, evento, ingresso e
+pedido. Carteirinha e pedido: zero achados. Evento e ingresso: um alvo
+de 17 px cada. Mas a medição achou o que não estava na lista: **quatro
+links escritos com `color: var(--cor)` no style do elemento**, nas três
+telas de dinheiro. É a cor crua do organizador virando texto — 3,30:1 do
+verde padrão sobre branco. A fase 3 repontuou as regras do
+`globals.css`; style inline nenhuma regra alcança. `.link-cor` resolve
+os dois defeitos de uma vez (44 px e `--cor-tinta`): 17 px → 44 px, 3,30
+→ 5,43.
+
 ## 7. Testes
 
 832 testes em 52 arquivos, ~30s, **sem nenhuma dependência de teste**. Runner

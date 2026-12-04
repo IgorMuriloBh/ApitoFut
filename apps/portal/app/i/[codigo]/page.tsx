@@ -181,7 +181,7 @@ export default async function PaginaDoIngresso({ params }: Props) {
           </dl>
 
           <p style={{ marginTop: 14, fontSize: 14 }}>
-            <Link href={`/e/${i.evento.slug}`} style={{ color: 'var(--cor)' }}>
+            <Link href={`/e/${i.evento.slug}`} className="link-cor">
               Ver a página do evento →
             </Link>
           </p>

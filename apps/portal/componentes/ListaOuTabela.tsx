@@ -82,11 +82,18 @@ export function ListaOuTabela<T>({
   colunas: ColunaDaLista<T>[];
   linhas: T[];
   chave: (linha: T) => string;
-  /** O que mostrar quando não há linha nenhuma. */
+  /**
+   * O que mostrar quando não há linha nenhuma — normalmente um `Vazio`.
+   *
+   * Vai para a tela como veio, sem embrulho: quem monta a tela decide a
+   * forma. Envolvendo num `<p>`, como era antes da fase 4, um `Vazio`
+   * passado aqui produziria `<div>` dentro de `<p>` — HTML inválido, que
+   * o navegador conserta fechando o parágrafo antes da hora.
+   */
   vazio?: ReactNode;
 }) {
   if (!linhas.length) {
-    return vazio ? <p className="vazio">{vazio}</p> : null;
+    return vazio ? <>{vazio}</> : null;
   }
 
   const inicio = colunas.find((c) => c.papel === 'inicio');

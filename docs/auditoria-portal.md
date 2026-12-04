@@ -368,7 +368,7 @@ que derruba o número abaixo do que esta tabela calculou para branco cheio.
 
 Resultado medido nas dez cores × quatro superfícies: **zero reprovações**.
 
-### Faixa 4 — estrutura (precisa de discussão antes de entrar na fila)
+### Faixa 4 — estrutura — ✅ FEITA (dezembro/2026)
 
 - **Detalhe do jogo**: `<h1>`, caminho de volta de verdade (não um link de
   15 px), e os dois estados vazios reescritos pela régua da fase 2.
@@ -380,6 +380,48 @@ Resultado medido nas dez cores × quatro superfícies: **zero reprovações**.
 - **As quatro telas não medidas** (carteirinha, evento, ingresso, pedido):
   semear dados em produção e repetir a medição antes de prometer qualquer
   coisa sobre elas.
+
+**Feito, as quatro — e três correções a este diagnóstico, todas da
+medição.**
+
+1. **"Escalação não divulgada" não confundia três situações: confundia
+   quatro, e nenhuma delas é a privacidade.** Com a competição em
+   `publicada` a API devolve `escalacoes: null` — o cartão não chega a
+   ser desenhado e o aviso de 🔒 responde no lugar. As que estavam de
+   fato coladas numa frase só: jogo que ainda não começou (vai encher),
+   jogo encerrado sem lançamento (não vai), **W.O.** e **cancelado**
+   (não houve escalação). O W.O. é o que mais engana, e este documento
+   não o tinha visto: placar na faixa, cronologia vazia, nenhuma
+   explicação.
+2. **Havia duas linhas de jogo**, no mesmo par de páginas em que a fase
+   2 encontrou duas classificações — e a cópia de
+   `/{slug}/{categoriaId}` estava mais atrás: sem escudo e **sem a
+   linha de data, hora e campo**. Viraram um componente só, e a página
+   da categoria ganhou de volta onde e quando cada jogo acontece.
+3. **As quatro telas não medidas tinham pouco, mas o que tinham não
+   estava nesta lista.** Carteirinha e pedido: zero achados. Evento e
+   ingresso: um alvo de 17 px cada. E então **quatro links escritos com
+   `color: var(--cor)` no style do elemento**, nas três telas de
+   dinheiro — a cor crua do organizador virando texto, 3,30:1 do verde
+   padrão sobre branco. É resíduo da fase 3, que repontuou as REGRAS do
+   `globals.css` e não alcança style inline. `.link-cor` conserta os
+   dois de uma vez: 17 → 44 px, 3,30 → 5,43.
+
+Duas notas de escopo:
+
+- **o empilhamento entra em 360 px, não em 340.** 320 e 350 passam a
+  empilhar; 375 (o iPhone mais estreito ainda em uso) fica como estava,
+  porque ali a medição não achou corte;
+- **o marcador empilhado não traz os gols por linha**, como o do
+  `Confronto` do painel. Lá eles são dois números separados no markup;
+  aqui o placar é UMA pílula, e separá-la exigiria emitir a linha do
+  jogo duas vezes no HTML — dobrar o DOM de uma tabela de cinquenta
+  jogos por causa de uma largura. A pílula fica à direita, centrada
+  entre os dois nomes.
+
+Medido em 320, 360, 375 e 1024 px, com nomes de equipe de 51
+caracteres: **zero elementos cortados, zero rolagem horizontal de
+página, zero alvos abaixo de 44 px** nas quatro telas que faltavam.
 
 ---
 

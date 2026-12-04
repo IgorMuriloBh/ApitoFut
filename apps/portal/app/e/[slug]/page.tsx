@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Vazio } from '@/componentes/Vazio';
 import { Comprar } from './Comprar';
 
 /**
@@ -163,7 +164,7 @@ export default async function PaginaDoEvento({ params }: Props) {
           {e.competicao && (
             <p style={{ margin: '10px 0 0', fontSize: 14 }}>
               🏆 Parte de{' '}
-              <Link href={`/${e.competicao.slug}`} style={{ color: 'var(--cor)' }}>
+              <Link href={`/${e.competicao.slug}`} className="link-cor">
                 {e.competicao.nome}
               </Link>
             </p>
@@ -184,9 +185,10 @@ export default async function PaginaDoEvento({ params }: Props) {
           <h2>Ingressos</h2>
 
           {e.lotes.length === 0 ? (
-            <p style={{ margin: 0, color: 'var(--tinta2)' }}>
-              Nenhum lote à venda neste momento.
-            </p>
+            <Vazio titulo="Nenhum lote à venda neste momento">
+              O organizador ainda não abriu a venda deste evento, ou os lotes
+              já foram esgotados. Esta página é a mesma quando a venda abrir.
+            </Vazio>
           ) : (
             <table>
               <thead>

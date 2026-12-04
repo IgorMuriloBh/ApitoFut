@@ -1,4 +1,5 @@
 import { ListaOuTabela, type ColunaDaLista } from './ListaOuTabela';
+import { Vazio } from './Vazio';
 import type { Classificacao, LinhaClassificacao } from '@/lib/api';
 
 /**
@@ -162,7 +163,13 @@ export function TabelaDeClassificacao({
             linhas={g.times}
             chave={(t) => t.timeId}
             colunas={definicoes}
-            vazio="Nenhuma equipe inscrita nesta categoria."
+            vazio={
+              <Vazio titulo="Nenhuma equipe inscrita nesta categoria">
+                A classificação lista toda equipe inscrita, mesmo sem ter
+                jogado — então esta tabela enche no momento da inscrição, não
+                no do primeiro jogo.
+              </Vazio>
+            }
           />
         </div>
       ))}

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Brasao } from './Brasao';
 import FormularioDeAtleta from './FormularioDeAtleta';
 import { type Chamar, criarCliente, enviarImagem } from './cliente';
+import { Vazio } from '@/componentes/Vazio';
 import { variaveisDaCor } from '@/lib/cor';
 import type {
   AtletaDoElenco,
@@ -821,10 +822,12 @@ function AbaDaCategoria({
             {k.atletas.length === 0 && (
               <tr>
                 <td colSpan={3}>
-                  <div className="vazio">
-                    🎽 Nenhum atleta inscrito
-                    {k.maxAtletas && ` — limite de ${k.maxAtletas} nesta categoria.`}
-                  </div>
+                  <Vazio titulo="🎽 Nenhum atleta inscrito">
+                    Use o botão acima para cadastrar o elenco desta categoria
+                    {k.maxAtletas
+                      ? ` — o limite é de ${k.maxAtletas} atletas nela.`
+                      : '.'}
+                  </Vazio>
                 </td>
               </tr>
             )}
@@ -968,9 +971,10 @@ function ComissaoDaCategoria({
           {k.comissao.length === 0 && (
             <tr>
               <td colSpan={4}>
-                <div className="vazio">
-                  Nenhum membro cadastrado nesta categoria.
-                </div>
+                <Vazio titulo="Nenhum membro cadastrado nesta categoria">
+                  A comissão técnica é por categoria: quem você cadastrar aqui
+                  não aparece nas outras, e é esta lista que sai na súmula.
+                </Vazio>
               </td>
             </tr>
           )}

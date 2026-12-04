@@ -465,6 +465,16 @@ ETAPAS = [
              "direita, com os demais números numa linha embaixo. "
              "<b>Nenhuma coluna fica de fora</b> — confira que gols contra e saldo "
              "de gols continuam legíveis."),
+            ("Ainda na janela estreita, vá à aba <b>Tabela de jogos</b> e estreite "
+             "mais um pouco, abaixo de 360 px de largura.",
+             "A linha do jogo vira <b>marcador</b>: as duas equipes empilhadas, "
+             "mandante em cima, e o placar numa pílula à direita. Nome de equipe "
+             "comprido deixa de ser cortado pela borda do cartão."),
+            ("Toque num jogo para abrir a página dele.",
+             "No alto, a trilha <b>“competição › categoria”</b> — os dois degraus "
+             "são clicáveis. Se o jogo ainda não começou, a cronologia e as "
+             "escalações <b>explicam por que estão vazias</b>, em vez de dizer "
+             "apenas “nenhum lance registrado”."),
             ("Vá em Configurações › Regras e marque <b>Habilitar suspensões "
              "automáticas</b>. Confira o número de amarelos que suspende (o padrão "
              "é 3). Salve.",

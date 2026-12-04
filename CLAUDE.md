@@ -665,6 +665,58 @@ portal; vale conferir as duas pontas.
   nada, e ele próprio reprovava (3,30). Página que esqueça de injetar as
   variáveis cai numa que passa
 
+### Estrutura e estados vazios do portal (fase 4 da auditoria do portal)
+
+- **O portal tem o seu `Vazio`** (`apps/portal/componentes/Vazio.tsx`),
+  e não é o do painel: o painel é Tailwind, o portal é `globals.css`. A
+  régua viaja, o código não. Diferença de propósito, e é por isso que
+  quase nenhuma chamada passa `acao`: quem lê o portal é o público, e
+  quase nada do que falta é ação dele — o "próximo passo" aqui é
+  normalmente **quando aquilo muda**
+- **"Escalação não divulgada" eram quatro respostas numa frase.** Não
+  três, e não incluindo a privacidade: com a competição em `publicada`
+  a API devolve `escalacoes: null`, o cartão nem é desenhado e o 🔒
+  responde no lugar. As coladas eram jogo que não começou (vai encher),
+  jogo encerrado sem lançamento (não vai), W.O. e cancelado (não houve
+  escalação). `CronologiaVazia`/`EscalacaoVazia` decidem pelo
+  `jogo.status` — e o W.O. é o que mais engana, porque tem placar sem
+  nenhum lance
+- **Nome de equipe não aceita artigo antes.** "do {equipe}" sai errado
+  metade das vezes — "do União FC" e "do Associação Atlética" não levam
+  o mesmo —, e o nome é texto livre do organizador. O nome entra em
+  posição de sujeito
+- **`ListaOuTabela` entrega o `vazio` como veio**, sem embrulhar em
+  `<p>`: um `Vazio` dentro de um parágrafo é `<div>` dentro de `<p>`, e
+  o navegador "conserta" fechando o parágrafo antes da hora
+- **A linha do jogo mora num componente só**
+  (`componentes/LinhaDoJogo.tsx`), usado pela página de abas e pela da
+  categoria. Eram duas — o mesmo par de páginas das duas classificações
+  —, e a segunda era uma cópia antiga, sem escudo e **sem a linha de
+  data, hora e campo**
+- **Abaixo de 360 px a linha do jogo e o confronto da faixa empilham.**
+  Em 320 px o cartão oferece 286 px para uma linha que pede 300, e nome
+  de equipe não trunca: transborda. Divergência consciente do
+  `Confronto` do painel — lá os gols ficam na linha de cada equipe,
+  porque são dois números no markup; aqui o placar é UMA pílula, e
+  separá-la exigiria emitir a linha do jogo duas vezes no HTML. A
+  pílula fica à direita, centrada; o mandante é a linha de cima, como é
+  o lado esquerdo acima de 360 px
+- **A media query do empilhamento vem DEPOIS das regras que ela
+  sobrescreve.** `.jogo .lado` aparece duas vezes em `globals.css` (a
+  segunda dá `display:flex`), e com a mesma especificidade quem vence é
+  quem vem por último — a regra dentro do `@media` não ganha por estar
+  num media query
+- **O detalhe do jogo tem `<h1>` e trilha de dois degraus.** Era a
+  única página do portal sem cabeçalho de nível 1, e o caminho de volta
+  era um link só com o nome da competição ali como texto, sem ser
+  clicável. Os **destinos não mudaram**: `/{slug}/{categoriaId}`
+  continua tendo quem a alcance
+- **`var(--cor)` nunca vira texto, nem em style inline.** A fase 3
+  repontuou as regras do `globals.css` para `--cor-tinta`, mas quatro
+  links das telas de dinheiro escreviam a cor no style do elemento —
+  3,30:1 do verde padrão sobre branco. Link de ação em meio ao texto
+  entra por `.link-cor`, que carrega a cor certa e o piso de 44 px
+
 ### A classificação do portal (fase 2 da auditoria do portal)
 
 - **`ListaOuTabela` do portal é tabela no computador e LISTA no
@@ -932,6 +984,11 @@ apps/painel/       React 19 + Vite 8 + Tailwind 4 — SPA do organizador
                      telas da CONTA, fora do menu da competição
 apps/portal/       Next.js 16 (App Router) — portal público SSR
   lib/api.ts         cliente dos endpoints públicos (o portal nunca autentica)
+  lib/cor.ts         a cor da competição virando fundo e tinta que passam
+  componentes/Classificacao.tsx  a classificação: a das abas E a da categoria
+  componentes/ListaOuTabela.tsx  tabela no computador, lista no celular
+  componentes/LinhaDoJogo.tsx    a linha do jogo: marcador empilhado < 360 px
+  componentes/Vazio.tsx          o vazio do portal: o que falta e o que muda
   proxy.ts           domínio próprio: host → slug por rewrite (Next 16 renomeou
                      middleware.ts para proxy.ts). `/api`, `/ajuda`, `/c`,
                      `/e` e `/i` não levam prefixo: não são da competição

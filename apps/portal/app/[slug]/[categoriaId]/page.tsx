@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { TabelaDeClassificacao } from '@/componentes/Classificacao';
-import { api, type JogoPublico } from '@/lib/api';
+import { LinhaDoJogo } from '@/componentes/LinhaDoJogo';
+import { Vazio } from '@/componentes/Vazio';
+import { api } from '@/lib/api';
 import { variaveisDaCor } from '@/lib/cor';
 
 interface Props {
@@ -57,12 +59,22 @@ export default async function PaginaCategoria({ params }: Props) {
               <div key={r.rodada}>
                 <div className="rodada">{r.rodada}ª rodada</div>
                 {r.jogos.map((j) => (
-                  <LinhaJogo key={j.id} jogo={j} slug={slug} categoriaId={categoriaId} />
+                  <LinhaDoJogo key={j.id} jogo={j} slug={slug} categoriaId={categoriaId} />
                 ))}
               </div>
             ))}
           </div>
         ))}
+
+        {tabela.totalJogos === 0 && (
+          <div className="cartao">
+            <Vazio titulo="Tabela ainda não gerada">
+              O organizador ainda não sorteou os jogos desta categoria. A
+              classificação acima já lista as equipes inscritas, todas com
+              zero.
+            </Vazio>
+          </div>
+        )}
 
         {tabela.mataMata.length > 0 && (
           <div className="cartao">
@@ -71,7 +83,7 @@ export default async function PaginaCategoria({ params }: Props) {
               <div key={f.chave}>
                 <div className="rodada">{f.nome}</div>
                 {f.jogos.map((j) => (
-                  <LinhaJogo key={j.id} jogo={j} slug={slug} categoriaId={categoriaId} />
+                  <LinhaDoJogo key={j.id} jogo={j} slug={slug} categoriaId={categoriaId} />
                 ))}
               </div>
             ))}
@@ -79,30 +91,5 @@ export default async function PaginaCategoria({ params }: Props) {
         )}
       </div>
     </main>
-  );
-}
-
-function LinhaJogo({
-  jogo: j,
-  slug,
-  categoriaId,
-}: {
-  jogo: JogoPublico;
-  slug: string;
-  categoriaId: string;
-}) {
-  return (
-    <Link href={`/${slug}/${categoriaId}/${j.id}`} className="jogo">
-      <span className="lado">{j.mandante.nome}</span>
-      {j.placar ? (
-        <span className="placar">
-          {j.placar.mandante} × {j.placar.visitante}
-          {j.aoVivo && ' ●'}
-        </span>
-      ) : (
-        <span className="placar pendente">{j.hora ?? '—'}</span>
-      )}
-      <span className="lado fora">{j.visitante.nome}</span>
-    </Link>
   );
 }

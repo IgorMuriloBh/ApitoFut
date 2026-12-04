@@ -613,9 +613,12 @@ export const TOPICOS: TopicoDoManual[] = [
       'O que aparece depende do status: antes de publicar, nada; publicada, tabela e classificação sem nomes de atleta; em andamento, tudo.',
       'A cor que você escolheu para a competição é usada como está nos detalhes — véus de fundo, bordas, realce —, e **escurecida o quanto for preciso** onde precisa carregar texto branco, como a faixa do topo e os botões. Metade das cores da paleta não enxergava o texto por cima; a cor gravada continua a sua, o ajuste é só na hora de desenhar.',
       'Jogo em andamento mostra o placar ao vivo, atualizando sozinho.',
+      'Tocar num jogo abre a página dele, com a cronologia de lances e a escalação de cada lado. No topo dela há a trilha "competição › categoria": os dois são clicáveis e levam de volta.',
+      'Em tela estreita, a linha do jogo vira um marcador: as duas equipes empilhadas e o placar à direita, com o mandante na linha de cima. Nome de equipe comprido deixava de caber e era cortado.',
+      'Quando alguma lista está vazia — sem resultado ainda, sem artilheiro, sem escalação lançada —, o portal diz o motivo e o que muda aquilo, em vez de só mostrar a frase "nenhum registro".',
     ],
     palavras:
-      'portal publico site pagina competicao divulgar torcida acompanhar jogos link publico categoria sub trocar categoria onde e o jogo local horario',
+      'portal publico site pagina competicao divulgar torcida acompanhar jogos link publico categoria sub trocar categoria onde e o jogo local horario detalhe do jogo cronologia voltar trilha nome cortado celular vazio',
     onde: ['portal', 'painel'],
     destino: { portal: '/{slug}' },
     acao: 'Abrir o portal',

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { TabelaDeClassificacao } from '@/componentes/Classificacao';
+import { LinhaDoJogo } from '@/componentes/LinhaDoJogo';
+import { Vazio } from '@/componentes/Vazio';
 import { api, type Competicao, type JogoPublico } from '@/lib/api';
 import { variaveisDaCor } from '@/lib/cor';
 
@@ -48,16 +50,23 @@ const SUB_ESTATISTICAS: {
   campo: 'gols' | 'assistencias' | 'defesas' | 'cartoesAmarelos';
   /** cabeçalho da coluna do número: sem ele, "5" ao lado do nome não diz nada */
   metrica: string;
+  /** o título do vazio: o que não há */
   vazio: string;
+  /** e por que — todo ranking do portal enche do mesmo lugar, a súmula */
+  porque: string;
 }[] = [
   { chave: 'artilharia', rotulo: '🥇 Artilharia', campo: 'gols',
-    metrica: 'Gols', vazio: 'Nenhum gol registrado ainda.' },
+    metrica: 'Gols', vazio: 'Nenhum gol registrado ainda',
+    porque: 'A artilharia é somada dos gols lançados na súmula das partidas.' },
   { chave: 'assistencias', rotulo: '🅰️ Assistências', campo: 'assistencias',
-    metrica: 'Assistências', vazio: 'Nenhuma assistência registrada ainda.' },
+    metrica: 'Assistências', vazio: 'Nenhuma assistência registrada ainda',
+    porque: 'A assistência é lançada junto com o gol, na súmula da partida.' },
   { chave: 'goleiros', rotulo: '🧤 Goleiros', campo: 'defesas',
-    metrica: 'Defesas', vazio: 'Nenhuma defesa registrada ainda.' },
+    metrica: 'Defesas', vazio: 'Nenhuma defesa difícil registrada ainda',
+    porque: 'A defesa difícil é um lance da súmula, como o gol e o cartão.' },
   { chave: 'disciplina', rotulo: '🟨 Disciplina', campo: 'cartoesAmarelos',
-    metrica: 'Amarelos', vazio: 'Nenhum cartão registrado ainda.' },
+    metrica: 'Amarelos', vazio: 'Nenhum cartão registrado ainda',
+    porque: 'Os cartões vêm da súmula das partidas desta categoria.' },
 ];
 
 /**
@@ -231,10 +240,11 @@ export default async function PaginaCompeticao({ params, searchParams }: Props) 
       <div className="miolo" style={{ paddingBottom: 40 }}>
         {!categoria ? (
           <div className="cartao">
-            <h2>Competição sem categorias</h2>
-            <p style={{ fontSize: 14, color: 'var(--tinta2)' }}>
-              O organizador ainda não configurou as categorias.
-            </p>
+            <Vazio titulo="Competição sem categorias">
+              Toda tabela, classificação e estatística do portal é de uma
+              categoria. Esta competição ainda não tem nenhuma cadastrada — a
+              página enche assim que o organizador criar a primeira.
+            </Vazio>
           </div>
         ) : (
           <Conteudo
@@ -300,6 +310,7 @@ async function Conteudo({
       campo: 'gols' | 'assistencias' | 'defesas' | 'cartoesAmarelos',
       metrica: string,
       vazio: string,
+      porque: string,
     ) => {
       const lista = est.atletas
         .filter((a) => a[campo] > 0)
@@ -308,7 +319,7 @@ async function Conteudo({
       return (
         <div className="cartao">
           {lista.length === 0 ? (
-            <p style={{ fontSize: 14, color: 'var(--tinta2)' }}>{vazio}</p>
+            <Vazio titulo={vazio}>{porque}</Vazio>
           ) : (
             <table>
               <thead>
@@ -370,7 +381,7 @@ async function Conteudo({
             </Link>
           ))}
         </nav>
-        {ranking(atual.campo, atual.metrica, atual.vazio)}
+        {ranking(atual.campo, atual.metrica, atual.vazio, atual.porque)}
       </>
     );
   }
@@ -382,7 +393,10 @@ async function Conteudo({
     if (elencos.equipes.length === 0) {
       return (
         <div className="cartao">
-          <h2>Nenhuma equipe inscrita</h2>
+          <Vazio titulo="Nenhuma equipe inscrita">
+            As escalações saem do elenco de cada equipe desta categoria, e ela
+            ainda não tem equipes inscritas.
+          </Vazio>
         </div>
       );
     }
@@ -435,13 +449,13 @@ async function Conteudo({
       <div className="cartao">
         <h2>🔴 Partidas em tempo real</h2>
         {vivos.length === 0 ? (
-          <p style={{ fontSize: 14, color: 'var(--tinta2)' }}>
-            Nenhuma partida ao vivo agora. Quando uma começar, o placar e a
-            cronologia aparecem aqui.
-          </p>
+          <Vazio titulo="Nenhuma partida ao vivo agora">
+            Quando o organizador iniciar um jogo desta categoria, o placar e a
+            cronologia aparecem aqui e atualizam sozinhos.
+          </Vazio>
         ) : (
           vivos.map((j) => (
-            <Jogo key={j.id} jogo={j} slug={slug} categoriaId={categoriaId} />
+            <LinhaDoJogo key={j.id} jogo={j} slug={slug} categoriaId={categoriaId} />
           ))
         )}
       </div>
@@ -454,13 +468,13 @@ async function Conteudo({
       <div className="cartao">
         <h2>Resultados — {encerrados.length} jogo(s)</h2>
         {encerrados.length === 0 ? (
-          <p style={{ fontSize: 14, color: 'var(--tinta2)' }}>
-            Nenhum resultado ainda. Os placares aparecem assim que as partidas
-            forem encerradas.
-          </p>
+          <Vazio titulo="Nenhum resultado ainda">
+            Os placares aparecem aqui assim que as partidas forem encerradas na
+            súmula. Até lá, a aba Tabela mostra data, hora e local de cada jogo.
+          </Vazio>
         ) : (
           encerrados.map((j) => (
-            <Jogo key={j.id} jogo={j} slug={slug} categoriaId={categoriaId} />
+            <LinhaDoJogo key={j.id} jogo={j} slug={slug} categoriaId={categoriaId} />
           ))
         )}
       </div>
@@ -476,7 +490,7 @@ async function Conteudo({
             <div key={r.rodada}>
               <div className="rodada">{r.rodada}ª rodada</div>
               {r.jogos.map((j) => (
-                <Jogo key={j.id} jogo={j} slug={slug} categoriaId={categoriaId} />
+                <LinhaDoJogo key={j.id} jogo={j} slug={slug} categoriaId={categoriaId} />
               ))}
             </div>
           ))}
@@ -487,17 +501,18 @@ async function Conteudo({
         <div className="cartao" key={f.chave}>
           <h2>{f.nome}</h2>
           {f.jogos.map((j) => (
-            <Jogo key={j.id} jogo={j} slug={slug} categoriaId={categoriaId} />
+            <LinhaDoJogo key={j.id} jogo={j} slug={slug} categoriaId={categoriaId} />
           ))}
         </div>
       ))}
 
       {tabela.totalJogos === 0 && (
         <div className="cartao">
-          <h2>Tabela ainda não gerada</h2>
-          <p style={{ fontSize: 14, color: 'var(--tinta2)' }}>
-            O organizador ainda não montou os jogos desta categoria.
-          </p>
+          <Vazio titulo="Tabela ainda não gerada">
+            O organizador ainda não sorteou os jogos desta categoria. A
+            classificação também só começa a contar depois do primeiro jogo
+            encerrado.
+          </Vazio>
         </div>
       )}
     </>
@@ -508,69 +523,12 @@ async function Conteudo({
 function Travado() {
   return (
     <div className="cartao">
-      <h2>🔒 Conteúdo ainda não liberado</h2>
-      <p style={{ fontSize: 14, color: 'var(--tinta2)' }}>
+      <Vazio titulo="🔒 Conteúdo ainda não liberado">
         Escalações, estatísticas individuais e cronologia de lances ficam
-        disponíveis quando a competição entrar em andamento.
-      </p>
+        disponíveis quando a competição entrar em andamento. Até lá o portal
+        mostra tabela de jogos e classificação, sem nome de atleta.
+      </Vazio>
     </div>
-  );
-}
-
-function Jogo({
-  jogo,
-  slug,
-  categoriaId,
-}: {
-  jogo: JogoPublico;
-  slug: string;
-  categoriaId: string;
-}) {
-  /**
-   * Onde e quando, sempre visível na lista.
-   *
-   * O placar do meio já mostrava a hora enquanto o jogo não tinha
-   * resultado, mas era só isso: encerrado o jogo, a hora sumia junto, e a
-   * data e o campo nunca apareciam — quem abria a tabela para saber onde
-   * jogar tinha de entrar jogo a jogo.
-   *
-   * Peça faltando é omitida em vez de virar travessão: uma linha cheia de
-   * "—" não informa nada. Sem nada marcado, a linha diz isso com todas as
-   * letras, que é a informação útil para quem espera a definição.
-   */
-  const quando = [
-    jogo.data ? formata(jogo.data) : null,
-    jogo.hora,
-    jogo.campo?.nome,
-  ].filter(Boolean);
-
-  return (
-    <Link href={`/${slug}/${categoriaId}/${jogo.id}`} className="jogo">
-      <span className="lado">
-        {jogo.mandante.nome}
-        {jogo.mandante.escudoUrl && (
-          <img src={jogo.mandante.escudoUrl} alt="" className="escudo" />
-        )}
-      </span>
-      <span
-        className={`placar ${jogo.placar ? '' : 'pendente'} ${
-          jogo.status === 'ao_vivo' ? 'vivo' : ''
-        }`}
-      >
-        {jogo.placar
-          ? `${jogo.placar.mandante} × ${jogo.placar.visitante}`
-          : (jogo.hora ?? '—')}
-      </span>
-      <span className="lado fora">
-        {jogo.visitante.escudoUrl && (
-          <img src={jogo.visitante.escudoUrl} alt="" className="escudo" />
-        )}
-        {jogo.visitante.nome}
-      </span>
-      <span className="quando">
-        {quando.length > 0 ? quando.join(' · ') : 'Data e local a definir'}
-      </span>
-    </Link>
   );
 }
 

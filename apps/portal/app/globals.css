@@ -66,6 +66,75 @@ a { color: inherit; text-decoration: none; }
 }
 .voltar:hover { text-decoration: underline; }
 
+/* O link de ação em meio ao texto — "Ver a página do evento →", "Abrir a
+   página deste ingresso →" (fase 4).
+   Dois defeitos no mesmo lugar, e os dois herdados de auditorias que não
+   mediram as telas de dinheiro:
+   · 17 px de altura, contra o piso de 44 px da fase 1;
+   · `color: var(--cor)` escrito à mão no style do elemento, que é a cor
+     crua do organizador — 3,30:1 do verde padrão sobre branco. A fase 3
+     repontuou as REGRAS do globals.css para `--cor-tinta`, mas style
+     inline nenhuma regra alcança. */
+.link-cor {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--cor-tinta, #117a38);
+  font-weight: 600;
+}
+.link-cor:hover { text-decoration: underline; }
+
+/* A trilha de navegação da página do jogo (fase 4). Dois níveis
+   clicáveis onde havia um link só; cada degrau tem os 44 px do piso.
+   Dentro da faixa, branco cheio — a fase 3 tirou a opacidade do texto
+   sobre a cor da competição, e um degrau de trilha é texto como outro. */
+.trilha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 2px;
+  margin: 0 -8px;   /* devolve o respiro ao layout, como no .voltar */
+  font-size: 13px;
+}
+.trilha a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+}
+.trilha a:hover { text-decoration: underline; }
+.trilha a:last-child { font-weight: 600; }
+
+/* O confronto como <h1>: esta era a única página do portal sem cabeçalho
+   de nível 1. O tamanho vem daqui e não do navegador — um h1 solto na
+   faixa sairia em 32 px e empurraria o placar para fora da linha. */
+.confronto {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 14px;
+  align-items: center;
+  margin-top: 10px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.confronto-lado { text-align: right; }
+.confronto-lado.fora { text-align: left; }
+
+/* Abaixo de 360 px o confronto empilha, pelo mesmo motivo da linha da
+   tabela: três colunas numa largura de 286 px cortam os nomes. */
+@media (max-width: 359px) {
+  .confronto {
+    grid-template-columns: 1fr auto;
+    gap: 4px 10px;
+    text-align: left;
+  }
+  .confronto-lado,
+  .confronto-lado.fora { grid-column: 1; text-align: left; }
+  .confronto > :not(.confronto-lado) { grid-column: 2; grid-row: 1 / 3; }
+}
+
 .cartao {
   background: #fff;
   border: 1px solid var(--linha);
@@ -254,6 +323,7 @@ tbody tr:nth-child(even) { background: #fbfcfe; }
   color: var(--tinta2);
   margin-top: -2px;
 }
+
 
 .rodada {
   font-size: 11px;
@@ -644,6 +714,19 @@ input[type='color'].cor {
   color: var(--tinta2);
   font-size: 13.5px;
 }
+/* O estado vazio da fase 4: o que não há em destaque, por que embaixo.
+   A largura máxima é do texto explicativo, não do cartão — linha de 90
+   caracteres centralizada se lê pior que o vazio que ela explica. */
+.vazio-titulo {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tinta);
+}
+.vazio-porque {
+  max-width: 46ch;
+  margin: 5px auto 0;
+}
+.vazio-acao { margin-top: 14px; }
 
 .etiqueta {
   display: inline-block;
@@ -736,4 +819,32 @@ input[type='color'].cor {
   height: 22px;
   object-fit: contain;
   flex-shrink: 0;
+}
+
+/* O marcador empilhado (fase 4).
+   Em 320 px o cartão oferece 286 px para uma linha que pede 300: a
+   pílula tem 58 px de mínimo, os dois escudos 22 px cada, e o que sobra
+   para cada nome são 74 px — o visitante perdia os últimos caracteres,
+   porque o nome não trunca, transborda.
+
+   Empilhado, cada nome recebe a largura toda do cartão. O mandante é a
+   linha de cima, como é o lado esquerdo acima de 360 px. */
+@media (max-width: 359px) {
+  .jogo {
+    grid-template-columns: 1fr auto;
+    gap: 3px 10px;
+  }
+  .jogo .lado,
+  .jogo .lado.fora {
+    grid-column: 1;
+    justify-content: flex-start;
+    text-align: left;
+  }
+  /* a pílula atravessa as duas linhas de nome e fica centrada entre elas */
+  .jogo .placar {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: center;
+  }
+  .jogo .quando { text-align: left; }
 }

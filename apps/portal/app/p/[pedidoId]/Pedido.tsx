@@ -169,7 +169,7 @@ export function Pedido({ pedidoId }: { pedidoId: string }) {
                 Se a câmera não ler, informe este código na entrada.
               </p>
               <p style={{ margin: '10px 0 0', fontSize: 14 }}>
-                <Link href={`/i/${i.codigo}`} style={{ color: 'var(--cor)', fontWeight: 600 }}>
+                <Link href={`/i/${i.codigo}`} className="link-cor">
                   Abrir a página deste ingresso →
                 </Link>
               </p>
@@ -194,7 +194,7 @@ export function Pedido({ pedidoId }: { pedidoId: string }) {
               : 'A reserva expirou antes do pagamento. Os ingressos voltaram para a venda — se ainda houver, dá para comprar de novo.'}
           </p>
           <p style={{ marginTop: 12 }}>
-            <Link href={`/e/${dados.evento.slug}`} style={{ color: 'var(--cor)' }}>
+            <Link href={`/e/${dados.evento.slug}`} className="link-cor">
               Voltar ao evento →
             </Link>
           </p>
