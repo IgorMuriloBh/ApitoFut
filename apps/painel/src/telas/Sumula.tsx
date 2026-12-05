@@ -75,6 +75,14 @@ export function Sumula({
   const [campoSumula, setCampoSumula] = useState<Record<string, boolean> | null>(null);
   const [configFalhou, setConfigFalhou] = useState(false);
   const [modoCampo, setModoCampo] = useState(modoDeCampoInicial);
+  const [decidindoEmpate, setDecidindoEmpate] = useState(false);
+  /**
+   * Quem sabe a fase é o SERVIDOR, não quem abriu a tela: a Central ao
+   * vivo monta o jogo com `fase: null`, e era por lá que a mesa abria o
+   * jogo. Começa com o que a tabela souber e é corrigido pela
+   * cronologia, que carrega na montagem.
+   */
+  const [mataMata, setMataMata] = useState(jogo.fase?.tipo === 'mata');
   const desde = useRef<number>(Date.now());
 
   useEffect(() => {
@@ -102,6 +110,7 @@ export function Sumula({
     try {
       const r = await api.cronologia(jogo.id);
       setLances(r.lances);
+      setMataMata(r.jogo.mataMata);
       setEstado((atual) => ({ ...atual, placar: r.jogo.placar }));
     } catch {
       /* a timeline é apoio: falhar nela não pode travar a operação */
@@ -138,6 +147,11 @@ export function Sumula({
   const emAndamento = estado.status === 'ao_vivo';
   const encerrado = estado.status === 'encerrado';
   const placar = estado.placar;
+  /**
+   * O empate que precisa de decisão é só o do mata-mata: na fase de
+   * grupos empate é resultado, não impasse.
+   */
+  const empateNoMataMata = mataMata && placar.mandante === placar.visitante;
 
   // a tela só fica acesa com jogo correndo E modo de campo: no notebook
   // da secretaria segurar a tela acesa é só gastar bateria alheia
@@ -261,6 +275,13 @@ export function Sumula({
             <Botao
               variante="perigo"
               onClick={() => {
+                /* Mata-mata empatado não se encerra no confirm() do
+                   navegador: são duas saídas possíveis, e uma delas pede
+                   um placar. Ver `DecisaoDoEmpate`. */
+                if (empateNoMataMata) {
+                  setDecidindoEmpate(true);
+                  return;
+                }
                 if (confirm('Encerrar a partida?')) {
                   void acao(() => api.encerrarJogo(jogo.id));
                 }
@@ -353,6 +374,171 @@ export function Sumula({
           }}
         />
       )}
+
+      {decidindoEmpate && (
+        <DecisaoDoEmpate
+          mandante={jogo.mandante.nome}
+          visitante={jogo.visitante.nome}
+          aoFechar={() => setDecidindoEmpate(false)}
+          aoDecidir={(decisao) => {
+            setDecidindoEmpate(false);
+            void acao(() => api.encerrarJogo(jogo.id, decisao));
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+/**
+ * Empate no mata-mata: encerrar assim, ou decidir nos pênaltis?
+ *
+ * A tela antes não perguntava nada — mandava encerrar, a API recusava
+ * com "informe o placar dos pênaltis", e **não havia onde informá-los**.
+ * O jogo ficava preso em "ao vivo" para sempre; foi assim que o defeito
+ * apareceu, numa competição em produção.
+ *
+ * As duas saídas são legítimas e nenhuma é a óbvia, então nenhuma é o
+ * padrão: o pênalti é o caso do mata-mata de jogo único, e o empate
+ * encerrado é o do jogo de ida, ou do chaveamento em que quem passa se
+ * decide fora do sistema. O aviso de que a vaga seguinte fica vazia
+ * acompanha a segunda opção, porque é consequência dela — e é o que o
+ * organizador descobriria tarde demais, na fase que não começa.
+ */
+function DecisaoDoEmpate({
+  mandante,
+  visitante,
+  aoDecidir,
+  aoFechar,
+}: {
+  mandante: string;
+  visitante: string;
+  aoDecidir: (
+    decisao:
+      | { penaltis: { mandante: number; visitante: number } }
+      | { empateAceito: true },
+  ) => void;
+  aoFechar: () => void;
+}) {
+  const [penaltis, setPenaltis] = useState(false);
+  const [penM, setPenM] = useState('');
+  const [penV, setPenV] = useState('');
+
+  const m = Number(penM);
+  const v = Number(penV);
+  const placarValido =
+    penM !== '' && penV !== '' &&
+    Number.isInteger(m) && Number.isInteger(v) &&
+    m >= 0 && v >= 0 && m !== v;
+
+  return (
+    <div
+      className="fixed inset-0 bg-black/40 grid place-items-center p-4 z-30"
+      onClick={aoFechar}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Empate na fase eliminatória"
+        className="bg-white rounded-xl w-full max-w-lg max-h-[90vh] overflow-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <header className="p-5 border-b border-slate-200">
+          <h2 className="font-bold text-lg">Empate na fase eliminatória</h2>
+          <p className="text-xs text-slate-500">
+            {mandante} e {visitante} terminaram empatados. Como encerrar?
+          </p>
+        </header>
+
+        <div className="p-5 space-y-3">
+          <label className="flex gap-3 items-start border border-slate-200 rounded-xl p-3 cursor-pointer has-[:checked]:border-marca has-[:checked]:bg-marca/5">
+            <input
+              type="radio"
+              name="decisao-do-empate"
+              className="mt-1"
+              checked={!penaltis}
+              onChange={() => setPenaltis(false)}
+            />
+            <span>
+              <span className="block font-medium">Encerrar empatado</span>
+              <span className="block text-xs text-slate-500">
+                O placar do jogo fica como está. A vaga da próxima fase{' '}
+                <b>não é preenchida</b> — não há vencedor a promover; defina
+                quem passa pelo confronto da fase seguinte.
+              </span>
+            </span>
+          </label>
+
+          <label className="flex gap-3 items-start border border-slate-200 rounded-xl p-3 cursor-pointer has-[:checked]:border-marca has-[:checked]:bg-marca/5">
+            <input
+              type="radio"
+              name="decisao-do-empate"
+              className="mt-1"
+              checked={penaltis}
+              onChange={() => setPenaltis(true)}
+            />
+            <span>
+              <span className="block font-medium">Decidir nos pênaltis</span>
+              <span className="block text-xs text-slate-500">
+                Quem vencer sobe sozinho para a fase seguinte.
+              </span>
+            </span>
+          </label>
+
+          {penaltis && (
+            <div className="grid grid-cols-2 gap-3 pt-1">
+              <label>
+                <span className="block text-xs text-slate-500 mb-1">{mandante}</span>
+                <input
+                  type="number"
+                  min={0}
+                  inputMode="numeric"
+                  autoFocus
+                  className={classeEntrada}
+                  value={penM}
+                  onChange={(e) => setPenM(e.target.value)}
+                />
+              </label>
+              <label>
+                <span className="block text-xs text-slate-500 mb-1">{visitante}</span>
+                <input
+                  type="number"
+                  min={0}
+                  inputMode="numeric"
+                  className={classeEntrada}
+                  value={penV}
+                  onChange={(e) => setPenV(e.target.value)}
+                />
+              </label>
+              {penM !== '' && penV !== '' && !placarValido && (
+                <p className="col-span-2 text-xs text-red-700">
+                  Os pênaltis precisam de um vencedor: dois números inteiros,
+                  diferentes entre si.
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+
+        <footer className="p-5 pt-0 flex flex-wrap justify-end gap-2">
+          <Botao variante="neutro" onClick={aoFechar}>
+            Cancelar
+          </Botao>
+          <Botao
+            variante="perigo"
+            disabled={penaltis && !placarValido}
+            onClick={() =>
+              aoDecidir(
+                penaltis
+                  ? { penaltis: { mandante: m, visitante: v } }
+                  : { empateAceito: true },
+              )
+            }
+          >
+            ⏹ Encerrar partida
+          </Botao>
+        </footer>
+      </div>
     </div>
   );
 }

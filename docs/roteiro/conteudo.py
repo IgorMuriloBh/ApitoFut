@@ -583,6 +583,19 @@ ETAPAS = [
              "jogo de mata-mata que já tem as duas equipes.",
              "A opção <b>não aparece</b> em nenhum dos dois: só há rótulo para "
              "corrigir enquanto a vaga está aberta."),
+            ("Opere uma semifinal, deixe o jogo <b>empatado</b> e clique em "
+             "<b>Encerrar</b>.",
+             "O sistema <b>pergunta</b> como encerrar: “Encerrar empatado” ou "
+             "“Decidir nos pênaltis”. Nenhuma das duas vem marcada — a escolha "
+             "é sua."),
+            ("Escolha <b>Decidir nos pênaltis</b> e informe o placar.",
+             "Só aceita com um vencedor: dois números diferentes. Encerrada a "
+             "partida, quem venceu nos pênaltis <b>sobe sozinho</b> para a "
+             "fase seguinte."),
+            ("Numa outra semifinal empatada, escolha <b>Encerrar empatado</b>.",
+             "A partida encerra com o placar que está no jogo, e a vaga da fase "
+             "seguinte <b>continua vazia</b> — não houve vencedor a promover. "
+             "Quem passa você define pelo confronto da fase seguinte."),
         ],
         "observar": "Se duas equipes empatarem em todos os critérios na posição que "
                     "decide a vaga, o sistema <b>não escolhe</b>: mostra as duas e "

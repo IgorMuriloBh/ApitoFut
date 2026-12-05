@@ -234,4 +234,61 @@ describe('encerramento', () => {
     assert.equal(ok.code, 201);
     assert.deepEqual(ok.corpo.penaltis, { mandante: 4, visitante: 2 });
   });
+
+  /**
+   * A outra saída do empate no mata-mata. Sem ela o jogo ficava preso em
+   * "ao vivo": a tela mandava encerrar, a API respondia "informe os
+   * pênaltis" e não havia onde informá-los nem como desistir. Visto numa
+   * competição em produção.
+   *
+   * O corpo vazio CONTINUA sendo erro — é ele que impede encerrar um
+   * mata-mata empatado por esquecimento do cliente.
+   */
+  test('mata-mata empatado também encerra empatado, mas só por decisão', async () => {
+    const semi = await admin.jogos.create({
+      data: {
+        categoria_id: CAT,
+        fase_id: 'eeeeeeee-0000-0000-0000-000000000002',
+        rodada: 9, // o after() deste arquivo limpa a rodada 9
+        mandante_id: UNIAO,
+        visitante_id: 'bbbbbbbb-0000-0000-0000-000000000003',
+        status: 'ao_vivo',
+        periodo: 2,
+      },
+    });
+
+    const esquecido = await api(`/painel/jogos/${semi.id}/encerrar`, 'POST', {});
+    assert.equal(esquecido.code, 400);
+
+    const ok = await api(`/painel/jogos/${semi.id}/encerrar`, 'POST', {
+      empateAceito: true,
+    });
+    assert.equal(ok.code, 201);
+    assert.equal(ok.corpo.status, 'encerrado');
+    assert.equal(ok.corpo.penaltis, null);
+
+    // sem vencedor, a vaga da fase seguinte continua vazia (migration 13)
+    const depois = await admin.jogos.findUnique({ where: { id: semi.id } });
+    assert.equal(depois?.penaltis_mandante, null);
+  });
+
+  /** Meio placar de pênaltis é engano, não decisão. */
+  test('pênaltis de um lado só são recusados', async () => {
+    const semi = await admin.jogos.create({
+      data: {
+        categoria_id: CAT,
+        fase_id: 'eeeeeeee-0000-0000-0000-000000000002',
+        rodada: 9, // o after() deste arquivo limpa a rodada 9
+        mandante_id: UNIAO,
+        visitante_id: 'bbbbbbbb-0000-0000-0000-000000000003',
+        status: 'ao_vivo',
+        periodo: 2,
+      },
+    });
+
+    const meio = await api(`/painel/jogos/${semi.id}/encerrar`, 'POST', {
+      penaltis: { mandante: 4 },
+    });
+    assert.equal(meio.code, 400);
+  });
 });

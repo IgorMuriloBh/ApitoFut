@@ -11,7 +11,7 @@ sem servidor, dados em `localStorage`. Todas as telas e regras de negócio foram
 ali com o cliente.
 
 **O protótipo já foi reimplementado por inteiro.** As 23 telas dele têm equivalente
-na API, no painel e no portal, com 835 testes automatizados. O protótipo continua
+na API, no painel e no portal, com 837 testes automatizados. O protótipo continua
 sendo a **especificação executável**: antes de decidir o comportamento de uma tela,
 consulte-o — várias regras deste sistema só existem porque foram lidas de lá, não da
 documentação. Use as âncoras do *Mapa do protótipo*, abaixo.
@@ -648,6 +648,28 @@ toda tela nova:
   visitante volta a vir ANTES do nome (`order-first sm:order-none`) —
   o espelho do computador desalinha os escudos quando as equipes ficam
   uma sobre a outra
+
+### Empate no mata-mata tem DUAS saídas
+
+- **Encerrar um mata-mata empatado exige uma decisão explícita**:
+  `penaltis` **ou** `empateAceito: true` no corpo de
+  `POST /painel/jogos/:id/encerrar`. Corpo vazio continua respondendo
+  400 de propósito — era ele que impedia encerrar um mata-mata empatado
+  por esquecimento do cliente, e o defeito a consertar era a tela sem
+  saída, não a proteção
+- **Encerrado empatado, a vaga da fase seguinte fica vazia.**
+  `trg_avanca_mata_mata` já previa isso (`ELSE NULL`, migration 13): sem
+  vencedor não há quem promover. A tela diz isso **na opção**, não
+  depois — o organizador descobriria na fase que não começa. Quem passa
+  se define por `PATCH /painel/jogos/:id/confronto`
+- **Nenhuma das duas é o padrão.** Pênalti é o caso do mata-mata de jogo
+  único; empate encerrado é o do jogo de ida e o do chaveamento decidido
+  fora do sistema. Marcar uma responderia pelo organizador
+- **Quem sabe que o jogo é de mata-mata é o servidor**
+  (`jogo.mataMata`, em `GET /painel/jogos/:id/lances`), não quem abriu a
+  tela: a **Central ao vivo** monta o jogo com `fase: null`, e era por
+  ali que a mesa abria o jogo — a pergunta feita no cliente aparecia
+  vindo da tabela e sumia vindo da Central
 
 ### Modo de campo na Central ao vivo
 

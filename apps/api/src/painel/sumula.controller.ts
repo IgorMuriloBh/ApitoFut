@@ -42,9 +42,13 @@ export class SumulaController {
   encerrar(
     @Req() req: RequestAutenticado,
     @Param('jogoId', ParseUUIDPipe) jogoId: string,
-    @Body() corpo: { penaltis?: { mandante?: number; visitante?: number } },
+    @Body()
+    corpo: {
+      penaltis?: { mandante?: number; visitante?: number };
+      empateAceito?: boolean;
+    },
   ) {
-    return this.sumula.encerrar(req.sessao.org, jogoId, corpo?.penaltis);
+    return this.sumula.encerrar(req.sessao.org, jogoId, corpo);
   }
 
   @Post('reabrir')

@@ -111,13 +111,31 @@ export class SumulaService {
   }
 
   /**
-   * encerrarJogo: no mata-mata empatado, os pênaltis são obrigatórios —
-   * é a regra que o protótipo impõe via modal antes de finalizar.
+   * encerrarJogo: no mata-mata empatado, quem decide é o organizador.
+   *
+   * O protótipo abre um modal pedindo os pênaltis e não oferece outra
+   * saída. Na prática isso travava a tela: jogo de ida de uma fase de
+   * dois jogos, ou chaveamento em que o empate se resolve fora do
+   * sistema, não tem pênaltis para informar — e a mensagem de erro era
+   * o fim da linha, sem caminho nenhum.
+   *
+   * Agora são duas saídas, e **nenhuma delas é o silêncio**: ou vêm os
+   * pênaltis, ou vem `empateAceito`. A ausência das duas continua sendo
+   * erro de propósito — era ela que impedia um cliente desatualizado de
+   * encerrar um mata-mata empatado sem ninguém ter decidido isso.
+   *
+   * Encerrado empatado, `trg_avanca_mata_mata` não tem vencedor a
+   * promover e deixa a vaga da fase seguinte vazia (migration 13, ramo
+   * `ELSE NULL`). Quem define quem passa é o organizador, por
+   * `PATCH /painel/jogos/:id/confronto`.
    */
   encerrar(
     organizacaoId: string,
     jogoId: string,
-    penaltis?: { mandante?: number; visitante?: number },
+    opcoes?: {
+      penaltis?: { mandante?: number; visitante?: number };
+      empateAceito?: boolean;
+    },
   ) {
     return this.prisma.comOrganizacao(organizacaoId, async (tx) => {
       const jogo = await this.carregarJogo(tx, jogoId);
@@ -129,12 +147,20 @@ export class SumulaService {
       let penV: number | null = null;
 
       if (mataMata && empatado) {
-        penM = penaltis?.mandante ?? null;
-        penV = penaltis?.visitante ?? null;
-        exigir(penM !== null && penV !== null,
-          'Empate na fase eliminatória: informe o placar dos pênaltis.');
-        exigir(penM >= 0 && penV >= 0 && penM !== penV,
-          'Pênaltis não podem terminar empatados.');
+        penM = opcoes?.penaltis?.mandante ?? null;
+        penV = opcoes?.penaltis?.visitante ?? null;
+        const temPenaltis = penM !== null || penV !== null;
+
+        exigir(temPenaltis || opcoes?.empateAceito === true,
+          'Empate na fase eliminatória: informe o placar dos pênaltis ou ' +
+            'confirme o encerramento empatado.');
+
+        if (temPenaltis) {
+          exigir(penM !== null && penV !== null,
+            'Informe os pênaltis das duas equipes.');
+          exigir(penM >= 0 && penV >= 0 && penM !== penV,
+            'Pênaltis não podem terminar empatados.');
+        }
       }
 
       await tx.jogos.update({
@@ -205,6 +231,18 @@ export class SumulaService {
             mandante: jogo.placar_mandante,
             visitante: jogo.placar_visitante,
           },
+          /**
+           * Quem decide se o empate precisa de pênaltis é o SERVIDOR, e
+           * a tela pergunta aqui.
+           *
+           * A tela de operação é aberta por dois caminhos — a tabela e a
+           * Central ao vivo — e a Central monta o jogo com `fase: null`
+           * (ela traz um recorte menor). Deixar a decisão com o cliente
+           * fazia o aviso de empate aparecer vindo da tabela e NÃO
+           * aparecer vindo da Central, que é justamente por onde a mesa
+           * abre o jogo.
+           */
+          mataMata: jogo.fases?.tipo === 'mata',
         },
         lances: lances.map((l: any) => ({
           id: l.id,

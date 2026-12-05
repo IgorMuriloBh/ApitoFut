@@ -415,6 +415,8 @@ export interface Cronologia {
     status: string;
     periodo: number;
     placar: { mandante: number; visitante: number };
+    /** Fase eliminatória: aqui o empate precisa de decisão ao encerrar. */
+    mataMata: boolean;
   };
   lances: LanceDaCronologia[];
 }
@@ -1539,13 +1541,20 @@ export const api = {
       corpo: { periodo },
     }),
 
+  /**
+   * No mata-mata empatado a API exige uma DECISÃO: ou os pênaltis, ou
+   * `empateAceito`. Mandar o corpo vazio continua dando erro — é o que
+   * impede encerrar um mata-mata empatado por esquecimento.
+   */
   encerrarJogo: (
     jogoId: string,
-    penaltis?: { mandante: number; visitante: number },
+    decisao?:
+      | { penaltis: { mandante: number; visitante: number } }
+      | { empateAceito: true },
   ) =>
     requisitar<EstadoDoJogo>(`/painel/jogos/${jogoId}/encerrar`, {
       metodo: 'POST',
-      corpo: penaltis ? { penaltis } : {},
+      corpo: decisao ?? {},
     }),
 
   registrarLance: (jogoId: string, lance: Record<string, unknown>) =>

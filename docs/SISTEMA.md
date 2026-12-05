@@ -47,7 +47,7 @@ docker compose up -d      # PostgreSQL 18 + Adminer (migrations rodam sozinhas)
 npm run api:dev           # API      → localhost:3000
 npm run portal:dev        # portal   → localhost:3001
 npm run painel:dev        # painel   → localhost:5173
-npm test                  # 835 testes (exige o banco de pé)
+npm test                  # 837 testes (exige o banco de pé)
 ```
 
 Login de desenvolvimento: `demo@apitofut.com` / `demo`.
@@ -2351,9 +2351,52 @@ consultar a categoria. O protótipo faz igual. O teste não aprova nem
 reprova a escolha — **prende a lista**, para que um terceiro tipo não
 entre nessa condição sem alguém decidir.
 
+### Empate no mata-mata: a tela não tinha saída (dezembro/2026)
+
+Defeito relatado numa competição em produção. Semifinal 0×0, o operador
+clica em **Encerrar**, e a API responde `Empate na fase eliminatória:
+informe o placar dos pênaltis` — **sem haver onde informá-los**. O jogo
+ficava preso em "ao vivo" para sempre, e a competição não terminava.
+
+Era um defeito de **tela**, não de regra: a API já aceitava `penaltis`
+no corpo de `POST /painel/jogos/:id/encerrar` desde sempre, e o cliente
+(`api.encerrarJogo`) já tinha o parâmetro. A tela nunca o passava — ela
+mandava encerrar dentro de um `confirm('Encerrar a partida?')` e exibia
+o erro. O protótipo faz certo: `encerrarJogo` abre modal pedindo os
+pênaltis antes de finalizar.
+
+**Mas o conserto não é só reproduzir o protótipo.** Lá a única saída é
+informar os pênaltis — e há empate de mata-mata que não se decide nos
+pênaltis: o jogo de ida de uma fase de dois jogos, e o chaveamento em
+que quem passa se resolve fora do sistema. Agora são **duas saídas**, e
+o organizador escolhe:
+
+- **Encerrar empatado** — grava o placar como está. A vaga da fase
+  seguinte **não é preenchida**: `trg_avanca_mata_mata` já previa esse
+  caso (`ELSE NULL`, migration 13) e não tem vencedor a promover. O
+  aviso acompanha a opção, na própria tela, porque é consequência dela
+  — e é o que o organizador descobriria tarde, na fase que não começa.
+- **Decidir nos pênaltis** — pede o placar, que precisa ter vencedor.
+
+**Nenhuma das duas é o padrão.** Marcar uma seria responder pelo
+organizador uma pergunta que é dele.
+
+**A ausência de decisão continua sendo erro.** `encerrar` exige
+`penaltis` **ou** `empateAceito: true`; corpo vazio segue respondendo
+400. Era esse 400 que impedia um cliente desatualizado de encerrar um
+mata-mata empatado sem ninguém ter decidido isso, e trocá-lo por um
+"deixa passar" perderia a proteção junto com o defeito.
+
+**Quem sabe se o jogo é de mata-mata é o SERVIDOR.** A primeira versão
+perguntava a `jogo.fase?.tipo` no cliente — e não funcionava vindo da
+**Central ao vivo**, que monta o jogo com `fase: null` (ela traz um
+recorte menor que o da tabela). Era justamente o caminho por onde a mesa
+abre o jogo. `GET /painel/jogos/:id/lances` passou a devolver
+`jogo.mataMata`, e a tela lê de lá: os dois caminhos acertam.
+
 ## 7. Testes
 
-835 testes em 53 arquivos, ~30s, **sem nenhuma dependência de teste**. Runner
+837 testes em 53 arquivos, ~30s, **sem nenhuma dependência de teste**. Runner
 nativo do Node 24 e `fetch` global.
 
 ```bash

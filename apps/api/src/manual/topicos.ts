@@ -524,10 +524,11 @@ export const TOPICOS: TopicoDoManual[] = [
       'Escanteio é o único lance sem atleta. Assistência nunca é do próprio autor do gol e é lançada junto com ele.',
       'A tela é feita para o celular, em pé, na beira do campo: na lista de partidas as equipes ficam uma sobre a outra com o placar ao lado, e o botão de operar ocupa a linha inteira.',
       'Os botões de lance são **os que a categoria pede**. Quem liga "desarme" ou "falta" em Configurações → Classificação e súmula ganha o botão; quem desliga "cartão amarelo" deixa de vê-lo. Antes a tela mostrava seis botões fixos, e um lance habilitado não tinha como ser lançado.',
+      '**Empate na fase eliminatória**: ao encerrar, o sistema pergunta como. "Encerrar empatado" grava o placar como está e **não preenche a vaga da fase seguinte** — não houve vencedor a promover, e quem passa você define pelo confronto da próxima fase. "Decidir nos pênaltis" pede o placar, que precisa ter um vencedor, e aí sim o vencedor sobe sozinho.',
       '**Modo de campo**: o interruptor no alto da tela de operação. Ligado, os lances viram blocos grandes, o formulário sobe do rodapé em vez de aparecer lá embaixo, a equipe se escolhe por escudo e o atleta pela camisa, o placar fica grudado no topo e **a tela não apaga** enquanto o jogo corre. No celular ele já nasce ligado; no computador, desligado. A escolha vale por aparelho — o telefone da beira do campo e o computador da secretaria não precisam concordar.',
     ],
     palavras:
-      'ao vivo tempo real operar jogo iniciar cronometro periodo lance gol placar marcar gol sumula online celular telefone beira do campo botao operar modo de campo tela apaga bloqueio botao grande falta desarme botao sumiu nao aparece lance faltando',
+      'ao vivo tempo real operar jogo iniciar cronometro periodo lance gol placar marcar gol sumula online celular telefone beira do campo botao operar modo de campo tela apaga bloqueio botao grande falta desarme botao sumiu nao aparece lance faltando empate mata mata eliminatoria penaltis disputa de penaltis nao consigo encerrar jogo travado ao vivo informe o placar dos penaltis empatou semifinal final',
     onde: ['painel'],
     destino: { painel: { tela: 'competicao', secao: 'aovivo' } },
     acao: 'Ir para Central ao vivo',
