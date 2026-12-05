@@ -480,6 +480,80 @@ describe('confronto do mata-mata lançado à mão', () => {
     await admin.jogo_eventos.delete({ where: { id: lance.id } });
   });
 
+  /**
+   * O caso de produção. Uma semifinal empatada foi encerrada como
+   * empate, o gatilho não tinha vencedor e esvaziou a vaga da FINAL —
+   * que já tinha sido disputada, com placar e lances. A tela recusava, a
+   * API recusava, e só restava SQL no banco.
+   *
+   * PREENCHER não é TROCAR: ninguém sai, nenhum lance é removido ou
+   * reatribuído, e o placar é derivado dos lances. O resultado e o autor
+   * de cada gol ficam exatamente como estavam.
+   */
+  test('vaga vazia é preenchida mesmo com o jogo encerrado e com lance', async () => {
+    await admin.jogos.update({
+      where: { id: final },
+      data: { mandante_id: times[0], visitante_id: null, status: 'encerrado' },
+    });
+    const lance = await admin.jogo_eventos.create({
+      // escanteio é o único lance sem atleta (`ck_evento_atleta`)
+      data: { jogo_id: final, tipo: 'escanteio', time_id: times[0], minuto: 10, periodo: 1 },
+    });
+
+    const r = await api(`/painel/jogos/${final}/confronto`, 'PATCH', {
+      visitanteId: times[1],
+    });
+    assert.equal(r.code, 200);
+
+    const depois = await admin.jogos.findUniqueOrThrow({ where: { id: final } });
+    assert.equal(depois.visitante_id, times[1]);
+    assert.equal(depois.status, 'encerrado', 'preencher não reabre o jogo');
+    assert.equal(
+      await admin.jogo_eventos.count({ where: { jogo_id: final } }),
+      1,
+      'nenhum lance foi tocado',
+    );
+
+    await admin.jogo_eventos.delete({ where: { id: lance.id } });
+    await admin.jogos.update({
+      where: { id: final },
+      data: { mandante_id: times[0], visitante_id: times[1], status: 'agendado' },
+    });
+  });
+
+  /**
+   * O jogo sabe quem jogou: escalação e lance guardam `time_id`. Se há
+   * registro de uma equipe naquele lado, pôr outra na vaga reescreveria
+   * a história da partida em silêncio.
+   */
+  test('preencher a vaga com equipe diferente da que tem lance é recusado', async () => {
+    await admin.jogos.update({
+      where: { id: final },
+      data: { mandante_id: times[0], visitante_id: null, status: 'encerrado' },
+    });
+    const lance = await admin.jogo_eventos.create({
+      data: { jogo_id: final, tipo: 'escanteio', time_id: times[1], minuto: 20, periodo: 1 },
+    });
+
+    const r = await api(`/painel/jogos/${final}/confronto`, 'PATCH', {
+      visitanteId: times[2],
+    });
+    assert.equal(r.code, 409);
+    assert.match(r.corpo.message, /outra equipe neste lado/i);
+
+    // a equipe que o próprio jogo registra entra sem reclamação
+    const certa = await api(`/painel/jogos/${final}/confronto`, 'PATCH', {
+      visitanteId: times[1],
+    });
+    assert.equal(certa.code, 200);
+
+    await admin.jogo_eventos.delete({ where: { id: lance.id } });
+    await admin.jogos.update({
+      where: { id: final },
+      data: { mandante_id: times[0], visitante_id: times[1], status: 'agendado' },
+    });
+  });
+
   test('o mesário não troca equipe: é configuração, não operação', async () => {
     const email = `${PREFIXO.toLowerCase().replace(/ /g, '-')}-mesario@teste.com`;
     const convite = await api('/equipe', 'POST', {

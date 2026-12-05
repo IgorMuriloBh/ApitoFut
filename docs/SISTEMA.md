@@ -47,7 +47,7 @@ docker compose up -d      # PostgreSQL 18 + Adminer (migrations rodam sozinhas)
 npm run api:dev           # API      → localhost:3000
 npm run portal:dev        # portal   → localhost:3001
 npm run painel:dev        # painel   → localhost:5173
-npm test                  # 837 testes (exige o banco de pé)
+npm test                  # 842 testes (exige o banco de pé)
 ```
 
 Login de desenvolvimento: `demo@apitofut.com` / `demo`.
@@ -2394,9 +2394,59 @@ recorte menor que o da tabela). Era justamente o caminho por onde a mesa
 abre o jogo. `GET /painel/jogos/:id/lances` passou a devolver
 `jogo.mataMata`, e a tela lê de lá: os dois caminhos acertam.
 
+### O empate encerrado apagou a final (migration 36, dezembro/2026)
+
+Consequência imediata da entrega anterior, vista em produção no mesmo
+dia. Uma semifinal empatada foi encerrada pela saída nova ("Encerrar
+empatado"); sem vencedor, `fn_avanca_mata_mata` caiu no ramo `ELSE NULL`
+e escreveu **NULL na vaga da final** — uma final que já tinha sido
+disputada, com placar 4×2 e lances registrados. A equipe sumiu da
+tabela.
+
+**O aviso da tela estava errado por omissão.** Ele dizia que a vaga
+"não é preenchida". O que acontece é mais forte: ela é **esvaziada**,
+inclusive quando foi preenchida à mão e o jogo já aconteceu.
+
+**E não havia conserto.** Nem pela tela ("⚔ definir equipes" só
+aparecia em `agendado`/`adiado`), nem pela API (`definirConfronto`
+recusa duas vezes: pelo status e por haver lance), nem reabrindo (a rota
+existe e nenhuma tela chamava). Sobrava SQL no banco de produção.
+
+Três mudanças:
+
+**1. O gatilho não apaga vaga de jogo disputado** (migration 36). O
+`NULL` existe para o outro caso — reabrir um jogo tem de esvaziar a vaga
+que o vencedor dele preencheu, senão o vencedor antigo fica na fase
+seguinte. Isso continua, mas só enquanto o jogo de destino ainda não
+aconteceu: saiu de `agendado`/`adiado`, ou tem escalação ou lance, a
+vaga fica como está. **Promover vencedor sobrescreve como antes** — a
+guarda é contra apagar, não contra corrigir quem passou.
+
+**2. PREENCHER deixou de ser tratado como TROCAR** (`definirConfronto`).
+A regra antiga era uma só para as duas operações, e o que ela protege é
+real: tirar uma equipe deixa os lances dela órfãos, falando de quem não
+entrou em campo. Preencher vaga vazia não tira ninguém — nenhum lance é
+removido ou reatribuído, e o placar é derivado dos lances. Agora vale em
+qualquer status; trocar continua exigindo jogo parado e sem registro.
+
+Com uma trava: **o jogo sabe quem jogou.** `jogo_escalacoes.time_id` e
+`jogo_eventos.time_id` guardam isso. Se há registro de uma equipe
+naquele lado, só ela pode entrar na vaga — pôr outra reescreveria a
+história da partida em silêncio. Quando não há pista (o caso real: os
+dois gols do visitante foram contra, então todo lance é do mandante),
+qualquer equipe inscrita entra.
+
+**3. O jogo encerrado passou a abrir na súmula**, com "corrigir súmula →"
+em vez de "operar súmula →", e ganhou o botão **"↺ Reabrir partida"** —
+a rota `POST /painel/jogos/:id/reabrir` existia desde sempre e nenhuma
+tela chamava, embora o manual já ensinasse a reabrir. A cronologia já
+aceitava correção depois do apito (`podeEditar`), e esse caminho não
+existia em tela nenhuma. Reabrir **não toca nos lances**; o que ele
+limpa é o placar dos pênaltis, e o aviso só fala neles quando existem.
+
 ## 7. Testes
 
-837 testes em 53 arquivos, ~30s, **sem nenhuma dependência de teste**. Runner
+842 testes em 53 arquivos, ~30s, **sem nenhuma dependência de teste**. Runner
 nativo do Node 24 e `fetch` global.
 
 ```bash

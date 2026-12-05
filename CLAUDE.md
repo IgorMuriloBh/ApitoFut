@@ -11,7 +11,7 @@ sem servidor, dados em `localStorage`. Todas as telas e regras de negócio foram
 ali com o cliente.
 
 **O protótipo já foi reimplementado por inteiro.** As 23 telas dele têm equivalente
-na API, no painel e no portal, com 837 testes automatizados. O protótipo continua
+na API, no painel e no portal, com 842 testes automatizados. O protótipo continua
 sendo a **especificação executável**: antes de decidir o comportamento de uma tela,
 consulte-o — várias regras deste sistema só existem porque foram lidas de lá, não da
 documentação. Use as âncoras do *Mapa do protótipo*, abaixo.
@@ -74,6 +74,7 @@ instanciação do Nest deixa a suíte inteira muda. São tropeços já conhecido
 - `db/33-rearranjo-de-confrontos.sql` — permissão, por categoria, de mexer em confronto sorteado (RF015)
 - `db/34-cardapios.sql` — cardápio: recorte do catálogo com preço próprio (RF035)
 - `db/35-cardapio-do-evento.sql` — o cardápio aplicado ao evento vira lote de ficha (RF035)
+- `db/36-nao-apagar-vaga-disputada.sql` — o avanço do mata-mata não esvazia vaga de jogo já disputado
 
 ## Banco de dados
 
@@ -670,6 +671,30 @@ toda tela nova:
   tela: a **Central ao vivo** monta o jogo com `fase: null`, e era por
   ali que a mesa abria o jogo — a pergunta feita no cliente aparecia
   vindo da tabela e sumia vindo da Central
+- **O gatilho NÃO apaga a vaga de um jogo que já foi disputado**
+  (migration 36). O `NULL` de `fn_avanca_mata_mata` é para reabrir — ali
+  esvaziar é o certo, senão o vencedor antigo fica na fase seguinte. Com
+  o empate encerrado ele passou a cair sobre finais já jogadas: numa
+  competição em produção apagou a equipe de uma final 4×2. Destino fora
+  de `agendado`/`adiado`, ou com escalação ou lance, fica como está.
+  **Promover vencedor continua sobrescrevendo** — a guarda é contra
+  apagar, não contra corrigir quem passou
+- **PREENCHER vaga vazia não é TROCAR equipe.** `definirConfronto`
+  tratava as duas como uma coisa só e recusava fora de
+  `agendado`/`adiado` ou com qualquer lance. Trocar merece isso — tirar
+  a equipe deixa os lances dela órfãos. Preencher não tira ninguém, não
+  mexe em lance, e o placar é derivado dos lances: vale em qualquer
+  status
+- **Mas o jogo sabe quem jogou.** `jogo_escalacoes.time_id` e
+  `jogo_eventos.time_id` guardam isso: havendo registro de uma equipe
+  naquele lado, só ela entra na vaga. Sem pista nenhuma (todos os lances
+  são do outro lado — gol contra faz isso), qualquer equipe inscrita
+  entra
+- **Jogo encerrado abre na súmula** ("corrigir súmula →") e tem **"↺
+  Reabrir partida"**. A rota existia desde sempre sem nenhuma tela
+  chamando, e a `Timeline` já aceitava correção depois do apito — o
+  caminho é que não existia. Reabrir não toca nos lances; limpa os
+  pênaltis, e o aviso só fala neles quando existem
 
 ### Modo de campo na Central ao vivo
 

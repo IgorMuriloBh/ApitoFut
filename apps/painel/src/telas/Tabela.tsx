@@ -555,17 +555,24 @@ function LinhaDeJogo({
     }
   }
 
-  // só faz sentido operar jogo com as duas equipes definidas
-  const podeOperar = j.mandante.id && j.visitante.id && j.status !== 'encerrado';
-
-  // o jogo que já começou não troca de equipe: a súmula passaria a falar
-  // de quem não entrou em campo. A API recusa igual — isto é só a tela
-  const podeTrocarConfronto =
-    j.fase?.tipo === 'mata' && (j.status === 'agendado' || j.status === 'adiado');
+  // só faz sentido operar jogo com as duas equipes definidas. O jogo
+  // encerrado também abre: a cronologia aceita correção depois do apito,
+  // e era um caminho que não existia em tela nenhuma — nem o "reabrir"
+  const podeOperar = Boolean(j.mandante.id && j.visitante.id);
 
   // o rótulo só é lido enquanto a vaga está aberta: com as duas equipes
   // definidas ele existe no banco mas não aparece em tela nenhuma
   const temVagaAberta = !j.mandante.id || !j.visitante.id;
+
+  // o jogo que já começou não TROCA de equipe: a súmula passaria a falar
+  // de quem não entrou em campo. A API recusa igual — isto é só a tela
+  const podeTrocarConfronto =
+    j.fase?.tipo === 'mata' && (j.status === 'agendado' || j.status === 'adiado');
+
+  // PREENCHER vaga vazia é outra coisa: não tira ninguém, não mexe em
+  // lance e o placar é derivado dos lances. Vale em qualquer status —
+  // é como se recoloca a equipe numa final cuja vaga foi esvaziada
+  const podeDefinirConfronto = j.fase?.tipo === 'mata' && temVagaAberta;
 
   return (
     <div className="px-5 py-2.5 border-t border-slate-100 text-sm">
@@ -584,13 +591,13 @@ function LinhaDeJogo({
         )}
         {/* só no mata-mata: na fase de grupos o confronto vem do rodízio,
             e trocar uma equipe de lugar desmonta a rodada inteira */}
-        {podeEscrever('tabela') && podeTrocarConfronto && (
+        {podeEscrever('tabela') && (podeTrocarConfronto || podeDefinirConfronto) && (
           <button
             onClick={() => void abrirConfronto()}
             className={`${classeAcao} text-xs text-slate-500 hover:text-slate-900`}
             title="Lançar ou trocar as equipes deste jogo"
           >
-            {j.mandante.id && j.visitante.id ? 'trocar equipes' : '⚔ definir equipes'}
+            {temVagaAberta ? '⚔ definir equipes' : 'trocar equipes'}
           </button>
         )}
         {/* renomear a VAGA, não a equipe: só aparece onde há vaga aberta,
@@ -632,7 +639,7 @@ function LinhaDeJogo({
         )}
         {podeOperar && (
           <button onClick={aoOperar} className="text-xs text-marca font-medium">
-            operar súmula →
+            {j.status === 'encerrado' ? 'corrigir súmula →' : 'operar súmula →'}
           </button>
         )}
       </div>

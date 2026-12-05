@@ -1557,6 +1557,17 @@ export const api = {
       corpo: decisao ?? {},
     }),
 
+  /**
+   * Volta o jogo a "ao vivo" para correção. **Não toca nos lances**, e o
+   * placar é derivado deles — reabrir não muda resultado nem autor de
+   * gol. Os pênaltis, esses sim, são limpos: eles pertencem ao
+   * encerramento, e quem reabrir decide de novo ao encerrar.
+   */
+  reabrirJogo: (jogoId: string) =>
+    requisitar<EstadoDoJogo>(`/painel/jogos/${jogoId}/reabrir`, {
+      metodo: 'POST',
+    }),
+
   registrarLance: (jogoId: string, lance: Record<string, unknown>) =>
     requisitar<LanceRegistrado>(`/painel/jogos/${jogoId}/lances`, {
       metodo: 'POST',

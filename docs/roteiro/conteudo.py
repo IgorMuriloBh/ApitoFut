@@ -596,6 +596,16 @@ ETAPAS = [
              "A partida encerra com o placar que está no jogo, e a vaga da fase "
              "seguinte <b>continua vazia</b> — não houve vencedor a promover. "
              "Quem passa você define pelo confronto da fase seguinte."),
+            ("Nesse jogo da fase seguinte, com a vaga em aberto, clique em "
+             "<b>⚔ definir equipes</b> e escolha quem passou.",
+             "A vaga é preenchida. Isso vale <b>mesmo com o jogo já encerrado</b>: "
+             "preencher não tira ninguém nem mexe em lance, então placar e autor "
+             "de gol ficam como estão. Trocar uma equipe que já está lá, essa sim, "
+             "continua exigindo o jogo parado e sem lançamento."),
+            ("Encerre um jogo por engano e procure <b>corrigir súmula</b> na "
+             "tabela; lá dentro, <b>↺ Reabrir partida</b>.",
+             "O jogo volta a “ao vivo” com o relógio parado. Confira: os lances e "
+             "o placar <b>não mudaram</b>."),
         ],
         "observar": "Se duas equipes empatarem em todos os critérios na posição que "
                     "decide a vaga, o sistema <b>não escolhe</b>: mostra as duas e "

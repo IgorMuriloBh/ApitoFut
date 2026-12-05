@@ -291,6 +291,39 @@ export function Sumula({
             </Botao>
           </>
         )}
+        {/* Reabrir existia na API desde sempre e NENHUMA tela chamava: o
+            manual já ensinava a reabrir, e encerrar por engano só se
+            desfazia por SQL. Apareceu de vez quando um empate de
+            mata-mata encerrado esvaziou a vaga de uma final já
+            disputada, e não havia por onde recolocar a equipe.
+
+            Reabrir **não toca nos lances** — e o placar é derivado
+            deles, então resultado e autor de gol ficam como estão. O que
+            some é o placar dos pênaltis, que pertence ao encerramento:
+            por isso o aviso só fala neles quando existem. */}
+        {encerrado && (
+          <Botao
+            variante="neutro"
+            onClick={() => {
+              const temPenaltis = estado.penaltis !== null;
+              if (
+                confirm(
+                  'Reabrir a partida?\n\n' +
+                    'Os lances e o placar NÃO mudam — reabrir serve para ' +
+                    'corrigir escalação, equipes e lançamentos.' +
+                    (temPenaltis
+                      ? '\n\nO placar dos pênaltis será apagado; informe-o ' +
+                        'de novo ao encerrar.'
+                      : ''),
+                )
+              ) {
+                void acao(() => api.reabrirJogo(jogo.id));
+              }
+            }}
+          >
+            ↺ Reabrir partida
+          </Botao>
+        )}
       </div>
 
       {/* Registro à esquerda, cronologia à direita: o operador lança e

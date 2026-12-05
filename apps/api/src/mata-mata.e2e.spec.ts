@@ -228,3 +228,69 @@ describe('limites do avanço', () => {
     assert.deepEqual(await finalAtual(), antes, 'grupos não alimenta o mata-mata');
   });
 });
+
+/**
+ * Migration 36. O defeito veio de uma competição em produção: uma
+ * semifinal empatada foi encerrada como empate, o gatilho não tinha
+ * vencedor a promover e escreveu NULL na vaga da FINAL — uma final que
+ * já tinha sido disputada, com placar e lances. O adversário sumiu, e
+ * não havia em tela nenhuma como recolocá-lo.
+ *
+ * Esvaziar continua certo enquanto o jogo de destino não aconteceu: é
+ * o que impede o vencedor antigo de ficar na fase seguinte quando se
+ * reabre o jogo que o promoveu.
+ */
+describe('a vaga de um jogo já disputado não é apagada', () => {
+  test('final em andamento não perde a equipe quando a semifinal empata', async () => {
+    await encerrar(semi1, [2, 0]);
+    await encerrar(semi2, [2, 0]);
+    const cheia = await finalAtual();
+    assert.equal(cheia.visitante, ATLETICO, 'cenário: a final está montada');
+
+    await db.jogos.update({
+      where: { id: final },
+      data: { status: 'ao_vivo', periodo: 1 },
+    });
+
+    await reabrir(semi2);
+    await encerrar(semi2, [1, 1]); // empate sem pênaltis
+
+    assert.equal(
+      (await finalAtual()).visitante,
+      ATLETICO,
+      'a final já começou: apagar a equipe de lá destrói resultado',
+    );
+  });
+
+  test('final ainda agendada continua sendo esvaziada', async () => {
+    await db.jogos.update({
+      where: { id: final },
+      data: { status: 'agendado', periodo: 0 },
+    });
+    await encerrar(semi2, [3, 0]);
+    assert.equal((await finalAtual()).visitante, ATLETICO);
+
+    await reabrir(semi2);
+    await encerrar(semi2, [1, 1]);
+    assert.equal(
+      (await finalAtual()).visitante,
+      null,
+      'sem vencedor e sem jogo disputado, a vaga volta a ficar aberta',
+    );
+  });
+
+  test('promover vencedor sobrescreve mesmo com a final em andamento', async () => {
+    await db.jogos.update({
+      where: { id: final },
+      data: { status: 'ao_vivo', periodo: 1 },
+    });
+    await reabrir(semi2);
+    await encerrar(semi2, [0, 2]); // Guarani
+
+    assert.equal(
+      (await finalAtual()).visitante,
+      GUARANI,
+      'a guarda é contra APAGAR, não contra corrigir quem passou',
+    );
+  });
+});

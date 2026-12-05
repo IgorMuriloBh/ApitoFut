@@ -653,29 +653,99 @@ export class TabelaService {
           'grupos o confronto vem do rodízio da geração da tabela.',
       );
 
-      if (jogo.status !== 'agendado' && jogo.status !== 'adiado') {
-        throw new ConflictException(
-          'O jogo já saiu do agendado. Reabra-o antes de trocar as equipes.',
-        );
-      }
-
-      const [escalados, lances] = await Promise.all([
-        tx.jogo_escalacoes.count({ where: { jogo_id: jogoId } }),
-        tx.jogo_eventos.count({ where: { jogo_id: jogoId } }),
-      ]);
-      if (escalados > 0 || lances > 0) {
-        throw new ConflictException(
-          'Este jogo já tem escalação ou lance registrado. Apague-os antes ' +
-            'de trocar as equipes — eles ficariam vinculados a quem saiu.',
-        );
-      }
-
       // o lado que não veio no corpo fica como está; `null` desmarca e a
       // vaga volta a mostrar o rótulo do chaveamento
       const mandanteId =
         dados.mandanteId !== undefined ? dados.mandanteId : jogo.mandante_id;
       const visitanteId =
         dados.visitanteId !== undefined ? dados.visitanteId : jogo.visitante_id;
+
+      /**
+       * TROCAR é diferente de PREENCHER, e só a troca precisa do jogo
+       * parado.
+       *
+       * A regra antiga tratava as duas como uma coisa só: fora de
+       * `agendado`/`adiado`, ou com qualquer lance no jogo, recusava.
+       * O que ela protege é real — tirar uma equipe deixa os lances dela
+       * órfãos, falando de quem não entrou em campo.
+       *
+       * Mas PREENCHER uma vaga vazia não tira ninguém: nenhum lance é
+       * removido ou reatribuído, e o placar é derivado dos lances, então
+       * resultado e autor de gol não mudam. E é exatamente o que faltava
+       * quando um empate de mata-mata encerrado esvaziou a vaga de uma
+       * final JÁ DISPUTADA: a tela recusava, a API recusava, e só restava
+       * SQL no banco de produção.
+       */
+      const trocando =
+        (dados.mandanteId !== undefined &&
+          jogo.mandante_id !== null &&
+          dados.mandanteId !== jogo.mandante_id) ||
+        (dados.visitanteId !== undefined &&
+          jogo.visitante_id !== null &&
+          dados.visitanteId !== jogo.visitante_id);
+
+      const [escalados, lances] = await Promise.all([
+        tx.jogo_escalacoes.count({ where: { jogo_id: jogoId } }),
+        tx.jogo_eventos.count({ where: { jogo_id: jogoId } }),
+      ]);
+
+      if (trocando) {
+        if (jogo.status !== 'agendado' && jogo.status !== 'adiado') {
+          throw new ConflictException(
+            'O jogo já saiu do agendado. Reabra-o antes de trocar as equipes.',
+          );
+        }
+        if (escalados > 0 || lances > 0) {
+          throw new ConflictException(
+            'Este jogo já tem escalação ou lance registrado. Apague-os antes ' +
+              'de trocar as equipes — eles ficariam vinculados a quem saiu.',
+          );
+        }
+      } else if (escalados > 0 || lances > 0) {
+        /**
+         * Preenchendo vaga vazia num jogo que já tem registro: o próprio
+         * jogo sabe quem jogou. Escalação e lance guardam `time_id`, e
+         * uma equipe que apareça neles e não seja o outro lado só pode
+         * ser a que falta — recolocar outra reescreveria a história da
+         * partida em silêncio.
+         *
+         * Quando não há essa pista (o caso real: os dois gols do
+         * visitante eram contra, então todos os lances são do mandante),
+         * não há o que conferir e qualquer equipe inscrita entra.
+         */
+        const outro = { mandante: visitanteId, visitante: mandanteId };
+        for (const lado of ['mandante', 'visitante'] as const) {
+          const entrando = lado === 'mandante' ? mandanteId : visitanteId;
+          const jaEstava =
+            lado === 'mandante' ? jogo.mandante_id : jogo.visitante_id;
+          if (!entrando || jaEstava) continue;
+
+          const vistos = new Set<string>();
+          for (const e of await tx.jogo_escalacoes.findMany({
+            where: { jogo_id: jogoId },
+            select: { time_id: true },
+            distinct: ['time_id'],
+          })) {
+            vistos.add(e.time_id);
+          }
+          for (const l of await tx.jogo_eventos.findMany({
+            where: { jogo_id: jogoId },
+            select: { time_id: true },
+            distinct: ['time_id'],
+          })) {
+            if (l.time_id) vistos.add(l.time_id);
+          }
+          vistos.delete(outro[lado] ?? '');
+
+          if (vistos.size > 0 && !vistos.has(entrando)) {
+            throw new ConflictException(
+              'Este jogo já tem escalação ou lance de outra equipe neste ' +
+                'lado. Preencher a vaga com uma equipe diferente mudaria ' +
+                'de quem são os lances já registrados.',
+            );
+          }
+        }
+      }
 
       for (const timeId of [mandanteId, visitanteId]) {
         if (!timeId) continue;
