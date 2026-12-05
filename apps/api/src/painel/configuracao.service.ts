@@ -48,7 +48,7 @@ const COLUNAS: coluna_classificacao[] = [
  * Como consequência, tudo que sai daqui é filtrado por esta lista: o que
  * não é configurável não é lido, não é gravado e não é replicado.
  */
-const CAMPOS_SUMULA: tipo_evento[] = [
+export const CAMPOS_SUMULA: tipo_evento[] = [
   'assistencia',
   'cartao_amarelo',
   'cartao_vermelho',

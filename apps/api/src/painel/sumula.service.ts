@@ -25,10 +25,17 @@ import { PrismaService } from '../prisma/prisma.service';
 /** Únicos lances sem atleta (SEM_ATLETA no protótipo). */
 const SEM_ATLETA: tipo_evento[] = ['escanteio'];
 
-/** Núcleo sempre disponível; o resto depende de categoria_campo_sumula. */
-const TIPOS_NUCLEO: tipo_evento[] = ['gol', 'penalti', 'escanteio', 'substituicao'];
+/**
+ * Núcleo sempre disponível; o resto depende de categoria_campo_sumula.
+ *
+ * Exportado porque o painel desenha os botões da tela de operação a
+ * partir desta divisão — núcleo + o que a categoria habilitou. Um teste
+ * de contrato (`sumula.spec.ts`) garante que nenhum tipo válido fique de
+ * fora das duas listas e, portanto, inalcançável pela tela.
+ */
+export const TIPOS_NUCLEO: tipo_evento[] = ['gol', 'penalti', 'escanteio', 'substituicao'];
 
-const TIPOS_VALIDOS = new Set<string>([
+export const TIPOS_VALIDOS = new Set<string>([
   'gol', 'penalti', 'assistencia', 'cartao_amarelo', 'cartao_vermelho',
   'cartao_azul', 'substituicao', 'falta', 'falta_recebida', 'escanteio',
   'defesa_dificil', 'defesa_penalti', 'desarme', 'passe_correto',

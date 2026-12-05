@@ -4,6 +4,7 @@ import { BarraDeAcao } from '../componentes/BarraDeAcao';
 import { api, type ConfiguracaoDaCategoria, type CompeticaoDoPainel } from '../lib/api';
 import { podeEscrever } from '../lib/permissoes';
 import { Esqueleto } from '../componentes/Esqueleto';
+import { lance } from '../lib/dominio';
 
 /**
  * Configuração da categoria (RF005) — `VIEWS.configuracao` no protótipo.
@@ -28,26 +29,6 @@ const ROTULO_COLUNA: Record<string, string> = {
   cartao_vermelho: 'Cartões vermelhos',
   cartao_azul: 'Cartões azuis',
   coluna_extra: 'Coluna extra (ajuste manual)',
-};
-
-const ROTULO_SUMULA: Record<string, string> = {
-  assistencia: 'Assistência',
-  cartao_amarelo: 'Cartão amarelo',
-  cartao_vermelho: 'Cartão vermelho',
-  cartao_azul: 'Cartão azul',
-  substituicao: 'Substituição',
-  falta: 'Falta cometida',
-  falta_recebida: 'Falta recebida',
-  escanteio: 'Escanteio',
-  defesa_dificil: 'Defesa difícil',
-  defesa_penalti: 'Defesa de pênalti',
-  desarme: 'Desarme',
-  passe_correto: 'Passe certo',
-  passe_errado: 'Passe errado',
-  finalizacao_certa: 'Finalização certa',
-  finalizacao_errada: 'Finalização errada',
-  finalizacao_trave: 'Finalização na trave',
-  jogador_destaque: 'Jogador destaque',
 };
 
 const ROTULO_ATLETA: Record<string, string> = {
@@ -566,7 +547,10 @@ export function Configuracao({ competicao }: { competicao: CompeticaoDoPainel })
                 {cfg.opcoes.camposSumula.map((c) => (
                   <Interruptor
                     key={c}
-                    rotulo={ROTULO_SUMULA[c] ?? c}
+                    /* o rótulo e o ícone saem do vocabulário único: antes
+                       havia uma tabela aqui e outra na cronologia, e os
+                       dois nomes do mesmo lance podiam divergir */
+                    rotulo={`${lance(c).icone} ${lance(c).rotulo}`}
                     valor={Boolean(cfg.campoSumula[c])}
                     aoMudar={(v) =>
                       mexer({ campoSumula: { ...cfg.campoSumula, [c]: v } })

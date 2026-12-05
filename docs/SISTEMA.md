@@ -47,7 +47,7 @@ docker compose up -d      # PostgreSQL 18 + Adminer (migrations rodam sozinhas)
 npm run api:dev           # API      → localhost:3000
 npm run portal:dev        # portal   → localhost:3001
 npm run painel:dev        # painel   → localhost:5173
-npm test                  # 832 testes (exige o banco de pé)
+npm test                  # 835 testes (exige o banco de pé)
 ```
 
 Login de desenvolvimento: `demo@apitofut.com` / `demo`.
@@ -2282,9 +2282,78 @@ entrou em ~17 estados vazios — incluindo os dois da Central ao vivo, que
 são o MODELO de onde o componente nasceu e eram os últimos a ainda não
 usá-lo.
 
+### Modo de campo na Central ao vivo (dezembro/2026)
+
+A fase 4 fechou a varredura do painel: zero transbordos, zero alvos
+abaixo de 44 px. **Isso mede o que não cabe, não o que a tela pede ao
+operador.** Esta entrega é a tela de operação da súmula vista de outro
+ângulo: quantos toques custa lançar um gol em pé, na beira do campo, e
+se o botão certo está lá.
+
+**O defeito que apareceu ao ler a tela era maior que o layout.** Os
+botões de lance estavam **fixos no código** — uma lista de seis em
+`Sumula.tsx` — e ignoravam os 17 interruptores de "Campos da súmula" que
+o organizador tem em Configurações. Duas consequências, as duas reais:
+12 lances habilitados (falta, desarme, defesa difícil, jogador destaque…)
+**não tinham botão nenhum**, e os dois cartões, que **não** são de
+núcleo, continuavam na tela mesmo desligados na categoria — a API
+recusava com `O lance "..." não está habilitado`, vindo de um botão que
+ela mesma oferecia. O protótipo, que é a especificação executável, já
+filtrava certo (`VIEWS.operar`, linha 2840).
+
+**O vocabulário de lances estava em três tabelas parciais e
+divergentes**: 6 em `Sumula.tsx` (com ícone), 9 em `Timeline.tsx` (com
+ícone e cor), 17 em `Configuracao.tsx` (sem ícone). Um lance fora dos
+nove conhecidos aparecia na cronologia como `• desarme`, em minúsculas.
+Agora há uma só, em `lib/dominio.ts`, com os 19 tipos — e `LANCES_NUCLEO`
+espelhando `TIPOS_NUCLEO` da API. Nenhum ícone se repete: no modo de
+campo o ícone é o que o polegar mira, e 🎯 estava em "pênalti" e em
+"finalização certa".
+
+**O modo de campo** é um interruptor no alto da tela de operação, gravado
+em `localStorage` — preferência do APARELHO, não da conta: o mesmo
+organizador usa o notebook na secretaria e o telefone na beira do campo.
+Sem nada gravado, **nasce ligado abaixo de 640 px**. Ligado:
+
+- o cabeçalho com placar e cronômetro **gruda no topo** (`sticky top-14`);
+- os lances viram blocos de ~88 px em duas colunas, com o rótulo curto;
+- o formulário **sobe do rodapé** em vez de ser renderizado depois da
+  cronologia — era o pior dos defeitos de uso: tocar em "⚽ Gol" abria o
+  formulário fora da vista, e parecia que o toque não tinha pegado;
+- a equipe se escolhe por **dois botões com escudo**, não por `<select>`
+  (são sempre duas, e o `<select>` nativo abre a roda do sistema);
+- o atleta, por **grade de camisas** — número grande, nome abaixo, três
+  colunas, com busca acima de 20 atletas;
+- a cronologia **recolhe aos três últimos**, com "ver todos";
+- **a tela não apaga**: `navigator.wakeLock` enquanto o jogo está ao
+  vivo, repedido no `visibilitychange` porque o navegador solta o lock
+  sozinho ao esconder a aba. Onde a API não existir, silêncio.
+
+Desligado, a tela é exatamente a de hoje — com os botões corrigidos.
+
+A folha que sobe do rodapé **já existia**, dentro do `MenuLateral`, para
+o "Mais" do celular. Saiu de lá para `componentes/Folha.tsx` e ganhou o
+que faltava aos dois: Esc fecha e a página de trás para de rolar.
+
+**O que ficou de fora, registrado como pendência**: `↺ Reabrir partida`
+(`POST /painel/jogos/:id/reabrir` existe na API e **nenhuma tela do
+painel chama**, embora o manual já cite reabrir), o botão "1º tempo" e o
+aviso de cronômetro parado no intervalo. Os três existem no protótipo.
+
+**Teste de contrato** (`apps/api/src/painel/sumula.spec.ts`): o painel
+não tem runner, mas o que ele passou a depender é um contrato da API —
+todo tipo de `TIPOS_VALIDOS` está em `TIPOS_NUCLEO` ou em
+`CAMPOS_SUMULA`. Sem isso um tipo novo no enum nasceria inalcançável
+pela tela, sem ninguém notar. Ao escrevê-lo apareceu que `escanteio` e
+`substituicao` estão nas DUAS listas: têm interruptor em "Campos da
+súmula" que, na prática, não desliga nada, porque a API os aceita sem
+consultar a categoria. O protótipo faz igual. O teste não aprova nem
+reprova a escolha — **prende a lista**, para que um terceiro tipo não
+entre nessa condição sem alguém decidir.
+
 ## 7. Testes
 
-832 testes em 52 arquivos, ~30s, **sem nenhuma dependência de teste**. Runner
+835 testes em 53 arquivos, ~30s, **sem nenhuma dependência de teste**. Runner
 nativo do Node 24 e `fetch` global.
 
 ```bash
@@ -2478,6 +2547,8 @@ operacional — seção 8 — e um item de tela:
 |---|---|
 | Vincular funcionário a competições específicas | O perfil vale para TODAS as competições da conta. Decidido assim com o cliente: é o que a operação real pede, e por competição exigiria tabela de vínculo e RLS filtrando por competição, não só por organização |
 | Recuperar senha esquecida | Continua sem fluxo por e-mail. Convidado que perde a senha depende do ADM do sistema redefinir — o convite não pode ser reemitido para o mesmo e-mail |
+| Reabrir partida encerrada | **A API tem** (`POST /painel/jogos/:id/reabrir`) e **nenhuma tela do painel chama** — o manual já cita reabrir, e o protótipo tem o botão. Encerrar por engano hoje só se desfaz pelo banco |
+| Botão "1º tempo" e aviso de cronômetro parado | A tela de operação oferece "Intervalo", "2º tempo" e "Encerrar"; voltar ao 1º tempo não tem botão, e o intervalo não avisa que o relógio está parado. Os dois existem no protótipo |
 | Edição manual do jogo (`modalJogo` do protótipo, RF016) | **Parcial.** Escolher mandante e visitante à mão existe desde `PATCH /painel/jogos/:id/confronto`, mas **só no mata-mata**. Continua sem equivalente: criar jogo avulso, e mover equipe dentro da fase de grupos — lá o confronto vem do rodízio, e trocar um nome de lugar desmontaria a rodada |
 
 ### Deixado de fora de propósito

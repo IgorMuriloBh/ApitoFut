@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api, type AtletaInscrito, type LanceDaCronologia } from '../lib/api';
+import { lance as aparencia, SEM_ATLETA } from '../lib/dominio';
 import { classeAcao } from './ui';
 import { Botao, Cartao, classeEntrada } from './ui';
 
@@ -15,39 +16,14 @@ import { Botao, Cartao, classeEntrada } from './ui';
  * instante do registro, e reescrevê-lo depois desfaria a cronologia.
  */
 
-const APARENCIA: Record<string, { icone: string; rotulo: string; cor: string }> = {
-  gol: { icone: '⚽', rotulo: 'Gol', cor: 'bg-green-100 text-green-800' },
-  penalti: { icone: '🎯', rotulo: 'Pênalti', cor: 'bg-green-100 text-green-800' },
-  assistencia: { icone: '🅰️', rotulo: 'Assistência', cor: 'bg-blue-100 text-blue-800' },
-  cartao_amarelo: {
-    icone: '🟨',
-    rotulo: 'Cartão amarelo',
-    cor: 'bg-amber-100 text-amber-800',
-  },
-  cartao_vermelho: {
-    icone: '🟥',
-    rotulo: 'Cartão vermelho',
-    cor: 'bg-red-100 text-red-800',
-  },
-  cartao_azul: { icone: '🟦', rotulo: 'Cartão azul', cor: 'bg-blue-100 text-blue-800' },
-  substituicao: {
-    icone: '🔄',
-    rotulo: 'Substituição',
-    cor: 'bg-slate-100 text-slate-700',
-  },
-  escanteio: { icone: '🚩', rotulo: 'Escanteio', cor: 'bg-slate-100 text-slate-700' },
-  falta: { icone: '✋', rotulo: 'Falta', cor: 'bg-slate-100 text-slate-700' },
-};
-
-const aparencia = (tipo: string) =>
-  APARENCIA[tipo] ?? {
-    icone: '•',
-    rotulo: tipo.replace(/_/g, ' '),
-    cor: 'bg-slate-100 text-slate-700',
-  };
-
-/** Escanteio é o único lance sem atleta (CLAUDE.md). */
-const SEM_ATLETA = ['escanteio'];
+/**
+ * Ícone, rótulo e cor vêm de `lib/dominio.ts`.
+ *
+ * Esta tabela tinha nove dos dezenove tipos que a API aceita, e um tipo
+ * fora dela caía no `tipo.replace(/_/g,' ')` — "desarme" em minúsculas,
+ * sem ícone. O organizador pode habilitar qualquer um dos dezessete em
+ * "Campos da súmula": o conjunto não é fechado.
+ */
 
 export function Timeline({
   lances,
@@ -56,6 +32,7 @@ export function Timeline({
   podeEditar,
   jogoId,
   aoMudar,
+  recolhida = false,
 }: {
   lances: LanceDaCronologia[];
   mandante: { id: string; nome: string; atletas: AtletaInscrito[] };
@@ -64,10 +41,22 @@ export function Timeline({
   podeEditar: boolean;
   jogoId: string;
   aoMudar: () => void;
+  /**
+   * No modo de campo a cronologia começa com os três últimos lances: ela
+   * é conferência, e os botões de lançar é que precisam estar à mão. Quem
+   * quer corrigir abre a lista inteira num toque.
+   */
+  recolhida?: boolean;
 }) {
   const [editando, setEditando] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const [tudo, setTudo] = useState(false);
+
+  // a API devolve do mais recente para o mais antigo
+  // (`orderBy: periodo desc, minuto desc`), então os últimos são os do topo
+  const encolhida = recolhida && !tudo && lances.length > 3;
+  const visiveis = encolhida ? lances.slice(0, 3) : lances;
 
   async function agir(acao: () => Promise<unknown>) {
     setErro(null);
@@ -103,8 +92,10 @@ export function Timeline({
           Nenhum lance registrado ainda.
         </p>
       ) : (
-        <div className="p-3 space-y-2 max-h-[28rem] overflow-y-auto">
-          {lances.map((l) => {
+        <div
+          className={`p-3 space-y-2 ${encolhida ? '' : 'max-h-[28rem] overflow-y-auto'}`}
+        >
+          {visiveis.map((l) => {
             const visual = aparencia(l.tipo);
             const doMandante = l.timeId === mandante.id;
 
@@ -179,6 +170,15 @@ export function Timeline({
               </div>
             );
           })}
+
+          {encolhida && (
+            <button
+              onClick={() => setTudo(true)}
+              className={`${classeAcao} w-full justify-center text-sm text-marca font-medium`}
+            >
+              Ver todos os {lances.length} lances
+            </button>
+          )}
         </div>
       )}
     </Cartao>

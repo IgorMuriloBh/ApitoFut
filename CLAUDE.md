@@ -11,7 +11,7 @@ sem servidor, dados em `localStorage`. Todas as telas e regras de negócio foram
 ali com o cliente.
 
 **O protótipo já foi reimplementado por inteiro.** As 23 telas dele têm equivalente
-na API, no painel e no portal, com 572 testes automatizados. O protótipo continua
+na API, no painel e no portal, com 835 testes automatizados. O protótipo continua
 sendo a **especificação executável**: antes de decidir o comportamento de uma tela,
 consulte-o — várias regras deste sistema só existem porque foram lidas de lá, não da
 documentação. Use as âncoras do *Mapa do protótipo*, abaixo.
@@ -649,6 +649,45 @@ toda tela nova:
   o espelho do computador desalinha os escudos quando as equipes ficam
   uma sobre a outra
 
+### Modo de campo na Central ao vivo
+
+- **Os botões de lance saem da categoria, não do código.** `LANCES_NUCLEO`
+  (gol, pênalti, escanteio, substituição) sempre; o resto conforme
+  `categoria_campo_sumula`, que o organizador liga em Configurações →
+  "Campos da súmula". Eram seis fixos no código: 12 lances habilitados
+  não tinham botão, e os dois cartões — que **não** são de núcleo —
+  apareciam mesmo desligados, para a API recusar depois. O protótipo já
+  filtrava assim (`VIEWS.operar`)
+- **Falha fechada**: se a configuração não carregar, caem só os quatro de
+  núcleo, com aviso. Botão que a API vai recusar é pior que botão a menos
+- **O vocabulário de lances mora num lugar só** (`lib/dominio.ts`), e
+  **nenhum ícone se repete**: no modo de campo o ícone é o que o polegar
+  mira e o rótulo é pequeno — 🎯 em "pênalti" e em "finalização certa"
+  punha dois botões idênticos a um palmo um do outro. `assistencia` não é
+  botão: ela é lançada junto com o gol, nunca sozinha
+- **`escanteio` e `substituicao` estão nas duas listas** — são núcleo e
+  têm interruptor em "Campos da súmula" que não desliga nada, porque a
+  API os aceita sem consultar a categoria. O protótipo faz igual.
+  `sumula.spec.ts` **prende** essa lista: um terceiro tipo não entra
+  nessa condição sem alguém decidir
+- **O modo de campo é preferência do APARELHO** (`localStorage`), não da
+  conta: o mesmo organizador usa o notebook na secretaria e o telefone na
+  beira do campo. Sem nada gravado, nasce ligado abaixo de 640 px
+- **No celular, o que aparece abaixo do que já está na tela não
+  aparece.** O formulário do lance era renderizado DEPOIS da cronologia:
+  tocar em "⚽ Gol" abria-o fora da vista e parecia que o toque não
+  pegara. Por isso a `Folha` — que já existia dentro do `MenuLateral`,
+  saiu para `componentes/Folha.tsx` e ganhou Esc e travamento da rolagem
+  de trás
+- **Equipe por botão, não por `<select>`.** São sempre duas; o `<select>`
+  nativo abre a roda do sistema para escolher entre duas opções. O atleta
+  vai por grade de camisas, com busca acima de 20
+- **A tela não apaga enquanto o jogo corre** (`lib/tela-acesa.ts`,
+  `navigator.wakeLock`), e o pedido é **repetido no
+  `visibilitychange`**: o navegador solta o lock sozinho ao esconder a
+  aba. Onde a API não existir, silêncio — não há aviso útil a dar sobre
+  algo que o operador não pode resolver
+
 ### O portal é outra aplicação (fase 1 da auditoria do portal)
 
 As três fases da auditoria foram do **painel**. `Confronto`,
@@ -993,7 +1032,9 @@ apps/api/          NestJS — a única app existente hoje
     balcao.service.ts    a leitura do balcão; responde O QUE entregar
 apps/painel/       React 19 + Vite 8 + Tailwind 4 — SPA do organizador
   src/lib/api.ts     cliente autenticado; token em sessionStorage
-  src/lib/dominio.ts vocabulário do protótipo (STATUS, CORES, FASES…)
+  src/lib/dominio.ts vocabulário do protótipo (STATUS, CORES, FASES…) e o
+                     dos LANCES: ícone, rótulo, rótulo curto e cor, num lugar só
+  src/lib/tela-acesa.ts  wake lock do modo de campo + a preferência do aparelho
   src/componentes/ui.tsx  Botao, Alerta, Cartao, Campo + `classeEntrada` e
                      `classeAcao`: é daqui que sai o piso de 44 px
   src/lib/arte.ts    SVG da API → PNG pelo canvas do navegador (RF033)
@@ -1004,8 +1045,10 @@ apps/painel/       React 19 + Vite 8 + Tailwind 4 — SPA do organizador
   src/componentes/Esqueleto.tsx    carregamento com a forma do que vai chegar
   src/componentes/Vazio.tsx        o estado vazio: o que falta e o próximo passo
   src/componentes/BarraDeAcao.tsx  confirmação fixa no celular, só quando há o que salvar
+  src/componentes/Folha.tsx        a folha que sobe do rodapé: menu "Mais" e lance
   src/componentes/Escudo.tsx       escudo + nome; sem imagem, iniciais coloridas
-  src/componentes/Timeline.tsx     cronologia da súmula, com correção de lance
+  src/componentes/Timeline.tsx     cronologia da súmula, com correção de lance;
+                     recolhe aos 3 últimos no modo de campo
   src/componentes/MenuLateral.tsx  navegação por seções, como o protótipo
                      (duas: a global da conta e a da competição aberta).
                      Em tela estreita QUEBRA LINHA — rolar na horizontal

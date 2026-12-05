@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { Folha } from './Folha';
 
 /**
  * Menu lateral da competição — o `renderSidebar` do protótipo (linha 816).
@@ -209,33 +210,18 @@ export function MenuLateral({
         </button>
       </nav>
 
-      {/* a folha com o menu inteiro: nenhum destino some da barra */}
+      {/* a folha com o menu inteiro: nenhum destino some da barra.
+          O invólucro saiu daqui para `Folha` quando o modo de campo
+          precisou da mesma coisa — e trouxe de volta Esc para fechar e o
+          travamento da rolagem de trás, que faltavam aqui. */}
       {folhaAberta && (
-        <div className="lg:hidden fixed inset-0 z-50 flex flex-col justify-end">
-          <button
-            aria-label="Fechar o menu"
-            onClick={() => setFolhaAberta(false)}
-            className="absolute inset-0 bg-slate-900/40"
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Todas as seções"
-            className="relative max-h-[85vh] overflow-y-auto rounded-t-2xl bg-white pb-[env(safe-area-inset-bottom)] shadow-2xl"
-          >
-            <div className="sticky top-0 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3">
-              <span className="font-semibold">Ir para</span>
-              <span className="flex-1" />
-              <button
-                onClick={() => setFolhaAberta(false)}
-                className="inline-flex items-center min-h-11 -mr-2 px-2 rounded-lg text-sm text-slate-500 transition hover:bg-slate-100"
-              >
-                Fechar
-              </button>
-            </div>
-            {listaCompleta}
-          </div>
-        </div>
+        <Folha
+          titulo="Ir para"
+          aoFechar={() => setFolhaAberta(false)}
+          className="lg:hidden"
+        >
+          {listaCompleta}
+        </Folha>
       )}
     </>
   );

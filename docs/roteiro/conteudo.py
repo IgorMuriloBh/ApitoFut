@@ -408,12 +408,19 @@ ETAPAS = [
             ("Escolha um jogo da Sub-13.",
              "Abre a tela de operação, com as duas equipes e seus elencos. No "
              "celular o cabeçalho também é um <b>marcador</b>: equipes empilhadas à "
-             "esquerda, placar à direita, escudos alinhados."),
+             "esquerda, placar à direita, escudos alinhados. E o <b>modo de "
+             "campo</b>, no alto da tela, já vem <b>ligado</b>: os lances são "
+             "blocos grandes, não pílulas."),
             ("Inicie o jogo.",
-             "O cronômetro começa a correr e o jogo passa a “ao vivo”."),
+             "O cronômetro começa a correr e o jogo passa a “ao vivo”. Deixe o "
+             "telefone parado um minuto: a tela <b>não apaga</b> enquanto o jogo "
+             "está correndo e o modo de campo está ligado."),
             ("Lance um <b>gol</b> para a equipe mandante, escolhendo o autor.",
-             "O placar muda para 1 a 0 <b>sozinho</b>. Você não digita o placar em "
-             "lugar nenhum — ele é calculado a partir dos lances."),
+             "O formulário <b>sobe do rodapé</b>, sob o seu dedo — não lá embaixo, "
+             "depois da cronologia. A equipe se escolhe por escudo e o atleta pelo "
+             "número da camisa. O placar muda para 1 a 0 <b>sozinho</b>: você não "
+             "digita o placar em lugar nenhum, ele é calculado a partir dos "
+             "lances."),
             ("Lance um gol com <b>assistência</b>.",
              "A assistência é escolhida junto com o gol, e o sistema não deixa "
              "escolher o próprio autor do gol como assistente."),
@@ -429,6 +436,17 @@ ETAPAS = [
              "vale a partir do próximo jogo."),
             ("Abra o portal público numa outra aba, no jogo em questão.",
              "O placar aparece atualizado, <b>sem precisar recarregar a página</b>."),
+            ("Desligue o <b>modo de campo</b> no alto da tela.",
+             "Volta a tela de computador: lances em pílulas, formulário no corpo "
+             "da página e a cronologia inteira. A escolha fica gravada <b>neste "
+             "aparelho</b> — o telefone da beira do campo e o computador da "
+             "secretaria não precisam concordar."),
+            ("Vá em <b>Configurações › Classificação e súmula</b>, desligue "
+             "“cartão amarelo”, ligue “desarme” e salve. Volte à operação.",
+             "O botão de amarelo <b>some</b> e o de desarme <b>aparece</b>. Os "
+             "botões de lance são os que a categoria pede — gol, pênalti, "
+             "escanteio e substituição estão sempre lá, porque sem gol e pênalti "
+             "não haveria placar. Religue o amarelo antes de seguir."),
             ("Encerre o jogo.",
              "O placar final é registrado e o jogo sai de “ao vivo”."),
         ],
