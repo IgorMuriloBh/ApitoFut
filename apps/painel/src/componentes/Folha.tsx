@@ -1,4 +1,5 @@
-import { useEffect, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { useDialogo } from '../lib/dialogo';
 
 /**
  * A folha que sobe do rodapé.
@@ -29,20 +30,11 @@ export function Folha({
   children: ReactNode;
   className?: string;
 }) {
-  // Esc fecha, e a página de trás para de rolar enquanto a folha está
-  // aberta. As duas coisas eram só do menu; agora valem para toda folha.
-  useEffect(() => {
-    const tecla = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') aoFechar();
-    };
-    const antes = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', tecla);
-    return () => {
-      document.body.style.overflow = antes;
-      window.removeEventListener('keydown', tecla);
-    };
-  }, [aoFechar]);
+  // Esc e o travamento da rolagem nasceram aqui, para o menu do celular.
+  // Saíram para `useDialogo` quando o modal centrado precisou dos mesmos
+  // — e a folha ganhou de volta o que lhe faltava: o foco ENTRA ao
+  // abrir, fica preso enquanto está aberta e VOLTA para quem a abriu.
+  const painel = useDialogo(aoFechar);
 
   return (
     <div className={`fixed inset-0 z-50 flex flex-col justify-end ${className}`}>
@@ -52,10 +44,14 @@ export function Folha({
         className="absolute inset-0 bg-slate-900/40"
       />
       <div
+        ref={painel}
         role="dialog"
         aria-modal="true"
         aria-label={titulo}
-        className="relative max-h-[85vh] overflow-y-auto rounded-t-2xl bg-white pb-[env(safe-area-inset-bottom)] shadow-2xl"
+        /* `tabIndex={-1}` é onde o foco pousa quando a folha não tem
+           nenhum controle próprio — sem ele o foco ficaria no `<body>` */
+        tabIndex={-1}
+        className="relative max-h-[85vh] overflow-y-auto rounded-t-2xl bg-white pb-[env(safe-area-inset-bottom)] shadow-2xl outline-none"
       >
         <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3">
           <span className="font-semibold">{titulo}</span>

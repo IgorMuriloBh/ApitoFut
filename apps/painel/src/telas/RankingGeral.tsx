@@ -81,7 +81,9 @@ export function RankingGeral() {
   }, []);
 
   return (
-    <main className="flex-1 min-w-0 p-5 lg:p-6 max-w-6xl">
+    /* `<div>` e não `<main>`: desde a fase 6 quem é o `<main>` da página
+       é o invólucro do `App`, e um documento tem um só */
+    <div className="flex-1 min-w-0 p-5 lg:p-6 max-w-6xl">
       <header className="mb-5">
         <h1 className="text-xl font-bold">Ranking da plataforma</h1>
         <p className="text-sm text-slate-500">
@@ -150,6 +152,6 @@ export function RankingGeral() {
           </div>
         </div>
       )}
-    </main>
+    </div>
   );
 }

@@ -829,6 +829,22 @@ export const TOPICOS: TopicoDoManual[] = [
     onde: ['painel'],
   },
   {
+    id: 'teclado',
+    titulo: 'Usar o sistema pelo teclado',
+    resumo: 'Tab para andar, Esc para fechar, sem tirar a mão do teclado.',
+    corpo: [
+      'A secretaria lança dezenas de atletas seguidos, e tirar a mão do teclado para pegar o mouse a cada campo é o que faz esse trabalho demorar. O sistema é operável só pelo teclado.',
+      '**Tab** anda para o controle seguinte, **Shift+Tab** volta. O controle em que você está fica com um anel colorido em volta — se não vê o anel, você não está no sistema, está na barra do navegador.',
+      '**Esc fecha qualquer janela que tenha aberto por cima** — configurar fases, histórico do atleta, o menu "Mais" do celular, a ficha do atleta na área da equipe.',
+      'Enquanto uma dessas janelas está aberta, o Tab **fica dentro dela**: chegando ao último controle, o próximo Tab volta ao primeiro. Nada do que está atrás é alcançado por engano.',
+      'Ao abrir a janela o cursor já entra nela, e ao fechar ele volta exatamente para o botão que a abriu — você continua de onde parou, sem recomeçar do topo da página.',
+      'O **primeiro Tab de cada tela** mostra o atalho "Pular para o conteúdo". Apertando Enter nele, você salta o menu inteiro e cai direto no miolo da tela. Sem ele seriam 17 Tabs até o primeiro dado.',
+    ],
+    palavras:
+      'teclado tab esc escape atalho sem mouse acessibilidade navegar fechar janela modal cursor foco pular menu leitor de tela rapido digitar',
+    onde: ['painel', 'portal'],
+  },
+  {
     id: 'imagens',
     titulo: 'Escudos, fotos e logos',
     resumo: 'O que o sistema aceita e onde as imagens aparecem.',

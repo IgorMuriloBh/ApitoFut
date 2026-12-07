@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alerta, Botao, classeAcao, classeEntrada } from '../componentes/ui';
+import { Alerta, Botao, classeEntrada } from '../componentes/ui';
 import { api, type FaseDaCategoria } from '../lib/api';
 import { Esqueleto } from '../componentes/Esqueleto';
+import { Modal } from '../componentes/Modal';
 
 /**
  * Configurar fases da categoria (RF017) — o `modalFases` do protótipo.
@@ -143,29 +144,25 @@ export function ConfigurarFases({
   const disputadosPerdidos = removidas.reduce((t, f) => t + f.jogosDisputados, 0);
 
   return (
-    <div
-      className="fixed inset-0 bg-black/40 grid place-items-center p-4 z-30"
-      onClick={aoFechar}
+    <Modal
+      titulo="Configurar fases"
+      sub={`Categoria ${categoriaNome} — RF017`}
+      largura="max-w-4xl"
+      aoFechar={aoFechar}
+      rodape={
+        <>
+          <Botao variante="neutro" onClick={aoFechar}>
+            Cancelar
+          </Botao>
+          <Botao variante="neutro" onClick={restaurarPadrao} disabled={salvando}>
+            ↺ Restaurar padrão
+          </Botao>
+          <Botao onClick={salvar} disabled={salvando || !linhas}>
+            {salvando ? 'Salvando…' : 'Salvar fases'}
+          </Botao>
+        </>
+      }
     >
-      <div
-        className="bg-white rounded-xl w-full max-w-4xl max-h-[90vh] overflow-auto"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <header className="p-5 border-b border-slate-200 flex items-start gap-3">
-          <div className="flex-1">
-            <h2 className="font-bold text-lg">Configurar fases</h2>
-            <p className="text-xs text-slate-500">
-              Categoria {categoriaNome} — RF017
-            </p>
-          </div>
-          <button
-            onClick={aoFechar}
-            className={`${classeAcao} text-slate-400 hover:text-slate-700 text-lg leading-none`}
-          >
-            ✕
-          </button>
-        </header>
-
         <div className="p-5 space-y-4">
           <Alerta tom="aviso">
             Adicione uma nova fase de grupos ou mata-mata e posicione onde quiser
@@ -333,19 +330,6 @@ export function ConfigurarFases({
             </div>
           )}
         </div>
-
-        <footer className="p-5 border-t border-slate-200 flex flex-wrap justify-end gap-2">
-          <Botao variante="neutro" onClick={aoFechar}>
-            Cancelar
-          </Botao>
-          <Botao variante="neutro" onClick={restaurarPadrao} disabled={salvando}>
-            ↺ Restaurar padrão
-          </Botao>
-          <Botao onClick={salvar} disabled={salvando || !linhas}>
-            {salvando ? 'Salvando…' : 'Salvar fases'}
-          </Botao>
-        </footer>
-      </div>
-    </div>
+    </Modal>
   );
 }

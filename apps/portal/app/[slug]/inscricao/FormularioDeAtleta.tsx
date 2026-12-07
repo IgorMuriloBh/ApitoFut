@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useDialogo } from '../../../lib/dialogo';
 import { Brasao } from './Brasao';
 import { type AvisoDeFaixa, type Chamar, ErroDaApi, enviarImagem } from './cliente';
 import {
@@ -144,9 +145,16 @@ export default function FormularioDeAtleta({
 
   const bloqueado = ocupado || enviandoFoto || !nome.trim();
 
+  const painel = useDialogo(aoFechar);
+
   return (
-    <div className="cortina" role="dialog" aria-modal>
-      <div className="modal">
+    <div className="cortina">
+      {/* `role`/`aria-modal` descem para o painel que o `useDialogo`
+          controla: é ele que recebe o foco, e anunciar o diálogo na
+          cortina deixaria o leitor de tela apontando para um elemento
+          que o teclado nunca alcança. Esc fecha, o foco entra e fica
+          preso aqui, e volta para quem abriu — fase 6 da auditoria. */}
+      <div className="modal" ref={painel} role="dialog" aria-modal tabIndex={-1}>
         <header>
           <h3>{editando ? 'Editar atleta' : 'Inscrever atleta'}</h3>
           <p style={{ display: 'flex', alignItems: 'center', gap: 6 }}>

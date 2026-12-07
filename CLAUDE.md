@@ -32,7 +32,7 @@ instanciação do Nest deixa a suíte inteira muda. São tropeços já conhecido
   Consulte ao voltar a um trecho depois de um tempo ou antes de refazer uma
   decisão já tomada; este CLAUDE.md continua sendo a referência das regras.
 - `docs/roteiro-de-teste-apitofut.pdf` — percurso manual do sistema de ponta a
-  ponta, em 17 etapas, com o resultado esperado de cada passo. **É gerado**:
+  ponta, em 19 etapas, com o resultado esperado de cada passo. **É gerado**:
   edite `docs/roteiro/conteudo.py` e rode `python3 docs/roteiro/gerar.py`.
   Mudou tela ou fluxo? O roteiro entra na mesma revisão que o manual
 - `docs/especificacao-completa.docx` — requisitos funcionais RF001 a RF034
@@ -686,6 +686,62 @@ toda tela nova:
   portal é uma coluna de leitura, e a única troca de forma (lista ↔
   tabela) está no lugar certo. Diferente das fases 1 a 4, esta é só do
   painel
+
+### O diálogo e o foco (fase 6 da auditoria — parte 1)
+
+A especificação executável tem **uma** regra de teclado —
+`if (e.key==='Escape') closeModal()`, `ApitoFut.html:4575` — e o painel
+não a cumpria. As quatro regras abaixo são de todo diálogo novo, no
+painel e no portal.
+
+- **Diálogo não se escreve à mão.** No painel ele é o `Modal`
+  (centrado) ou a `Folha` (sobe do rodapé); os dois chamam
+  `lib/dialogo.ts`. Eram três cópias do mesmo `fixed inset-0
+  bg-black/40` com véu que fecha e `stopPropagation` no miolo, e cada
+  cópia esquecia uma coisa diferente. O portal tem o SEU
+  `lib/dialogo.ts`, cópia de propósito — a régua viaja, o código não,
+  como a fase 4 do portal registrou
+- **São cinco coisas, não uma.** Esc fecha, a rolagem de trás trava, o
+  foco ENTRA no primeiro controle, fica PRESO (Tab no último volta ao
+  primeiro) e VOLTA a quem abriu. Medido antes: ao abrir "Configurar
+  fases" o foco ficava no `<body>` e eram **20 Tabs** pelo menu, atrás
+  do véu, escurecido e inalcançável pelo mouse, para chegar ao primeiro
+  controle do modal — e mais 9 controles depois dele
+- **`Botao` emite `type="button"` por padrão.** São 213 botões no
+  painel e quinze declaravam `type`; dentro de um `<form>`, um
+  `<button>` sem `type` É submit. Sem este padrão, envolver qualquer
+  tela num `<form>` faria "Cancelar", "editar" e "✕" enviarem o
+  formulário. É o pré-requisito do Enter enviar, e é seguro: os dois
+  `type="submit"` que existem são explícitos
+- **O link de pular é o primeiro focável da página**, visível só com
+  foco, e o `<main>` leva `id="conteudo"` e `tabIndex={-1}` — sem o
+  `tabIndex` o foco não pousa num elemento não focável e o link "pula"
+  sem levar o foco junto. Eram 17 Tabs até o conteúdo; agora é 1 Tab e
+  Enter. **O portal não ganha um**: são 7 focáveis na página inteira, e
+  um atalho para pular seis abas seria ruído
+
+E duas que só a medição acha:
+
+- **Quem decide se um controle é alcançável é `checkVisibility`, não
+  `getComputedStyle`.** O conteúdo de um `<details>` FECHADO tem
+  `display` e `visibility` normais e `getBoundingClientRect` de
+  491×44 — e `focus()` nele é um no-op silencioso. Era o primeiro
+  "focável" da ficha do atleta do portal: o foco não entrava no diálogo
+  e a prisão do Tab apontava para um elemento inalcançável, sem erro
+  nenhum nos dois casos. `summary` entra na lista pelo mesmo motivo: é
+  por ele que o teclado abre o `<details>`
+- **O foco entra de forma SÍNCRONA, não em `requestAnimationFrame`.** O
+  efeito do React já roda depois do commit, então o painel está no DOM
+  ali. O quadro à frente só adiava — e numa aba em segundo plano o
+  navegador engasga o rAF, então o foco entrava tarde ou não entrava.
+  Aparecia como intermitência na primeira abertura depois de recarregar
+- **O efeito do diálogo NÃO depende de `aoFechar`.** Quase todo chamador
+  passa arrow inline, que é função nova a cada render do pai: na lista
+  de dependências, o efeito se desmontava e remontava a cada render — e
+  a limpeza devolve o foco a quem abriu, ou seja, ARRANCAVA o foco de
+  dentro do diálogo. A ficha do atleta do portal busca na base ao abrir:
+  a resposta chegava e quem estava digitando o nome voltava para o campo
+  de busca. `aoFechar` vive numa ref
 
 ### Empate no mata-mata tem DUAS saídas
 

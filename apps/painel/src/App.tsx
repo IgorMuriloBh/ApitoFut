@@ -248,6 +248,23 @@ export function App() {
 
   return (
     <div className="min-h-screen">
+      {/* Pular para o conteúdo — o primeiro elemento focável da página.
+          Medido na fase 6: eram **18 Tabs** até o primeiro controle do
+          conteúdo, em TODA tela, porque o menu lateral vem antes no DOM
+          e tem dezoito destinos. Quem navega por teclado pagava isso a
+          cada troca de tela.
+
+          Invisível até receber foco (`sr-only focus:not-sr-only`), que é
+          como todo mundo faz: um link permanente ali seria ruído para os
+          outros 99%. O alvo é `#conteudo`, que cada `<main>` declara —
+          só um deles existe por vez. */}
+      <a
+        href="#conteudo"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:top-2 focus:left-2 focus:inline-flex focus:items-center focus:min-h-11 focus:px-4 focus:rounded-lg focus:bg-marca focus:text-white focus:text-sm focus:font-medium focus:shadow-lg"
+      >
+        Pular para o conteúdo
+      </a>
+
       <nav className="bg-white border-b border-slate-200 sticky top-0 z-10">
         {/* Barra do topo em largura cheia, não centrada numa coluna: o
             layout abaixo é lateral + conteúdo, e o nome do sistema flutuando
@@ -353,25 +370,13 @@ export function App() {
         {/* `pb-20` dá lugar à barra inferior fixa do celular; sem
             isso o último cartão fica embaixo dela */}
         <div className="flex-1 min-w-0 pb-20 lg:pb-0">
-      {tela.nome === 'painel' && (
-        <Painel
-          recarregarEm={versao}
-          aoCriar={() => setTela({ nome: 'wizard' })}
-          aoAbrir={(c) => setTela({ nome: 'competicao', competicao: c })}
-        />
-      )}
-
-      {tela.nome === 'wizard' && (
-        <Wizard
-          aoCancelar={() => setTela({ nome: 'painel' })}
-          aoCriar={() => {
-            recarregar();
-            setTela({ nome: 'painel' });
-          }}
-        />
-      )}
-
-      {tela.nome === 'competicao' && (
+      {/* A competição tem layout próprio — menu lateral dela + conteúdo —
+          e traz o seu `<main id="conteudo">` lá dentro. Ela sai do
+          invólucro por isso: um `<main>` que começasse ANTES do menu da
+          competição faria o "pular para o conteúdo" pousar em cima de
+          treze destinos, que é justamente o que ele existe para pular.
+          Fora dela, as telas da conta são um `<main>` só. */}
+      {tela.nome === 'competicao' ? (
         <Competicao
           competicao={tela.competicao}
           aoVoltar={(destino) => {
@@ -404,6 +409,28 @@ export function App() {
           }}
           aoMudar={recarregar}
         />
+      ) : (
+        /* `tabIndex={-1}`: sem ele o foco não pousa num elemento que não
+           é focável, o navegador só rola a página, e o Tab seguinte
+           recomeça do topo — o link de pular pularia a vista e não o
+           teclado, que é justamente quem precisa dele */
+        <main id="conteudo" tabIndex={-1} className="outline-none">
+      {tela.nome === 'painel' && (
+        <Painel
+          recarregarEm={versao}
+          aoCriar={() => setTela({ nome: 'wizard' })}
+          aoAbrir={(c) => setTela({ nome: 'competicao', competicao: c })}
+        />
+      )}
+
+      {tela.nome === 'wizard' && (
+        <Wizard
+          aoCancelar={() => setTela({ nome: 'painel' })}
+          aoCriar={() => {
+            recarregar();
+            setTela({ nome: 'painel' });
+          }}
+        />
       )}
 
       {/* a Ajuda é a única tela que mora nos dois lugares: aqui, como tela
@@ -412,7 +439,9 @@ export function App() {
           duplicaria os dois. Sem ele a tela encostava na borda em 320 px e
           o documento começava no segundo nível. */}
       {tela.nome === 'ajuda' && (
-        <main className="max-w-4xl mx-auto p-5 pb-24 lg:pb-5">
+        /* `<div>` e não `<main>`: desde a fase 6 o `<main>` é do
+           invólucro acima, e um documento tem um só */
+        <div className="max-w-4xl mx-auto p-5 pb-24 lg:pb-5">
         <header className="mb-4">
           <h1 className="text-xl font-bold">❓ Ajuda</h1>
         </header>
@@ -442,7 +471,7 @@ export function App() {
             }
           }}
         />
-        </main>
+        </div>
       )}
 
       {tela.nome === 'equipe' && <Equipe />}
@@ -468,6 +497,8 @@ export function App() {
           // mostrar tela vazia, e a API devolveria 403 de qualquer jeito
           <RedirecionaParaPainel aoRedirecionar={() => setTela({ nome: 'painel' })} />
         ))}
+        </main>
+      )}
         </div>
       </div>
     </div>

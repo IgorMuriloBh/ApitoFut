@@ -869,6 +869,47 @@ ETAPAS = [
              "Mostra os tópicos que interessam a quem se inscreve, não os de operação."),
         ],
     },
+    {
+        "n": 19,
+        "titulo": "Operar sem o mouse",
+        "objetivo": "Percorrer uma tela só com Tab e Esc, como quem lança "
+                    "dezenas de cadastros seguidos.",
+        "passos": [
+            ("Abra qualquer tela do painel, clique uma vez na área vazia "
+             "do topo e aperte <b>Tab</b> uma vez.",
+             "Aparece um botão verde no canto superior esquerdo: "
+             "<b>“Pular para o conteúdo”</b>. Ele só existe enquanto está "
+             "selecionado."),
+            ("Aperte <b>Enter</b> nele.",
+             "O menu inteiro é saltado e o próximo Tab já cai no miolo da "
+             "tela. Sem ele seriam 17 Tabs até o primeiro dado."),
+            ("Continue apertando Tab e observe <b>onde você está</b>.",
+             "Cada controle selecionado fica com um anel colorido em volta. "
+             "Se em algum ponto você não souber dizer onde está, <b>anote o "
+             "passo</b> — é defeito."),
+            ("Vá em <b>Tabela de jogos</b> e abra <b>“Configurar fases”</b>. "
+             "Sem tocar no mouse, aperte Tab várias vezes.",
+             "O cursor já começa <b>dentro</b> da janela, e nunca sai dela: "
+             "chegando ao último controle, o Tab seguinte volta ao primeiro. "
+             "O que está atrás do véu escuro não é alcançado."),
+            ("Aperte <b>Esc</b>.",
+             "A janela fecha e o cursor volta <b>para o botão “Configurar "
+             "fases”</b> — não para o topo da página. Você continua de onde "
+             "parou."),
+            ("Repita em <b>Base de atletas › Histórico</b> e, no celular, no "
+             "menu <b>“Mais”</b> da barra de baixo.",
+             "Mesmo comportamento nos três: Esc fecha, o cursor entra e "
+             "volta."),
+            ("Na área da equipe (portal), abra <b>“Inscrever atleta”</b> e "
+             "aperte Esc.",
+             "Fecha igual. O portal é outra aplicação, mas a regra é a "
+             "mesma."),
+        ],
+        "observar": "Esta etapa é curta de fazer e a mais fácil de pular. "
+                    "Ela existe porque a secretaria lança atletas em série, "
+                    "e tirar a mão do teclado a cada campo é o que faz esse "
+                    "trabalho demorar o dobro.",
+    },
 ]
 
 FINAL = [

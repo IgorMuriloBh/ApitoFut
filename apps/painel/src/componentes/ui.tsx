@@ -54,6 +54,19 @@ export function Botao({
 
   return (
     <button
+      /*
+       * `type="button"` por padrão, e ANTES do spread para quem precisar
+       * de `submit` sobrescrever.
+       *
+       * No HTML, `<button>` sem `type` dentro de um `<form>` **é
+       * submit**. São 213 botões no painel e quinze declaravam `type`:
+       * sem este padrão, envolver qualquer tela num `<form>` faria
+       * "Cancelar", "editar" e "✕" enviarem o formulário. É o
+       * pré-requisito da fase 6 — e é retrocompatível, porque os dois
+       * submits que existiam (Login e Base de atletas) sempre foram
+       * explícitos.
+       */
+      type="button"
       {...props}
       /*
        * `min-h-11` são 44 px — o mínimo de alvo de toque das diretrizes

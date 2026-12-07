@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Escudo } from '../componentes/Escudo';
 import { Folha } from '../componentes/Folha';
+import { Modal } from '../componentes/Modal';
 import { Timeline } from '../componentes/Timeline';
 import { Alerta, Botao, Cartao, classeAcao, classeEntrada } from '../componentes/ui';
 import { iniciais, lance as aparenciaDoLance, lancesDaCategoria, SEM_ATLETA } from '../lib/dominio';
@@ -465,24 +466,32 @@ function DecisaoDoEmpate({
     m >= 0 && v >= 0 && m !== v;
 
   return (
-    <div
-      className="fixed inset-0 bg-black/40 grid place-items-center p-4 z-30"
-      onClick={aoFechar}
+    <Modal
+      titulo="Empate na fase eliminatória"
+      sub={`${mandante} e ${visitante} terminaram empatados. Como encerrar?`}
+      largura="max-w-lg"
+      aoFechar={aoFechar}
+      rodape={
+        <>
+          <Botao variante="neutro" onClick={aoFechar}>
+            Cancelar
+          </Botao>
+          <Botao
+            variante="perigo"
+            disabled={penaltis && !placarValido}
+            onClick={() =>
+              aoDecidir(
+                penaltis
+                  ? { penaltis: { mandante: m, visitante: v } }
+                  : { empateAceito: true },
+              )
+            }
+          >
+            ⏹ Encerrar partida
+          </Botao>
+        </>
+      }
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Empate na fase eliminatória"
-        className="bg-white rounded-xl w-full max-w-lg max-h-[90vh] overflow-auto"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <header className="p-5 border-b border-slate-200">
-          <h2 className="font-bold text-lg">Empate na fase eliminatória</h2>
-          <p className="text-xs text-slate-500">
-            {mandante} e {visitante} terminaram empatados. Como encerrar?
-          </p>
-        </header>
-
         <div className="p-5 space-y-3">
           <label className="flex gap-3 items-start border border-slate-200 rounded-xl p-3 cursor-pointer has-[:checked]:border-marca has-[:checked]:bg-marca/5">
             <input
@@ -552,27 +561,7 @@ function DecisaoDoEmpate({
             </div>
           )}
         </div>
-
-        <footer className="p-5 pt-0 flex flex-wrap justify-end gap-2">
-          <Botao variante="neutro" onClick={aoFechar}>
-            Cancelar
-          </Botao>
-          <Botao
-            variante="perigo"
-            disabled={penaltis && !placarValido}
-            onClick={() =>
-              aoDecidir(
-                penaltis
-                  ? { penaltis: { mandante: m, visitante: v } }
-                  : { empateAceito: true },
-              )
-            }
-          >
-            ⏹ Encerrar partida
-          </Botao>
-        </footer>
-      </div>
-    </div>
+    </Modal>
   );
 }
 

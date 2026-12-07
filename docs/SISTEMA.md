@@ -2516,6 +2516,101 @@ breakpoint para cima (`min-width: 640px`) e `.miolo` com
 única troca de forma (lista ↔ tabela) está em 640, que é o lugar certo.
 Diferente das fases 1 a 4, esta é uma fase só do painel.
 
+### Auditoria — fase 6: o teclado, parte 1 (dezembro/2026)
+
+A última das quatro frentes de dezembro. O pedido foi "atalhos de
+teclado"; a medição mostrou que **o teclado não funcionava no básico**, e
+a decisão foi fazer o chão primeiro. Teclas de atalho ficaram de fora
+explicitamente — e provavelmente encolhem, porque boa parte do que elas
+resolveriam é Enter e Esc fazendo o que já se espera deles.
+
+**O censo, antes de escrever código.** 166 campos de digitação no painel
+(115 `input`, 47 `select`, 4 `textarea`) e 40 no portal; Enter enviava em
+**2 telas** do painel e em **nenhuma** do portal. Dos quatro diálogos do
+sistema, **zero** fechavam com Esc — embora o protótipo, que é a
+especificação executável, feche desde sempre (`ApitoFut.html:4575`). Ao
+abrir "Configurar fases" o foco ficava no `<body>`: quem usa teclado
+começava a tabular do topo da PÁGINA e atravessava **20 controles do
+menu**, atrás do véu, escurecidos e inalcançáveis pelo mouse, para
+chegar ao primeiro controle do modal — e havia mais 9 depois dele.
+
+Esta é a **parte 1**: diálogos, foco e o link de pular. O "Enter envia"
+é a parte 2, e vem separada porque é outro tipo de risco — esta é
+estreita e pensada, a outra é larga e mecânica; revisar junto esconderia
+esta.
+
+**`lib/dialogo.ts`.** `useDialogo(aoFechar)` devolve a `ref` do painel e
+cuida de cinco coisas: Esc fecha, a rolagem de trás trava, o foco entra
+no primeiro controle, fica preso (Tab no último volta ao primeiro;
+Shift+Tab no primeiro vai ao último) e volta a quem abriu. Esc e o
+travamento já existiam dentro de `Folha.tsx` e saíram de lá para cá em
+vez de virarem uma terceira cópia — mesmo movimento da `Folha` saindo do
+`MenuLateral` quando o modo de campo precisou dela. O portal ganhou o
+seu próprio, cópia deliberada: painel é Tailwind, portal é
+`globals.css`, e importar entre apps criaria uma dependência que hoje
+não existe.
+
+**`componentes/Modal.tsx`.** O diálogo centrado, extraído dos três que
+eram copiados à mão (`BaseDeAtletas`, `ConfigurarFases`, `Sumula`). Os
+três eram quase idênticos; o que variava — `max-w` e `z` — virou prop.
+Carrega `role="dialog"`, `aria-modal`, o cabeçalho com ✕ e o rodapé
+opcional. Antes, só 1 dos 3 declarava `role="dialog"`.
+
+**`Botao` passou a emitir `type="button"` por padrão**, sobrescrevível, e
+antes do spread. É o pré-requisito da parte 2: são 213 botões no painel e
+quinze declaravam `type`, e dentro de um `<form>` um `<button>` sem
+`type` é submit. Sem este padrão, envolver uma tela num `<form>` faria
+"Cancelar", "editar" e "✕" enviarem o formulário. É seguro: os dois
+`type="submit"` existentes são explícitos.
+
+**O link de pular** é o primeiro focável do `App`, visível só com foco. O
+`<main>` ganhou `id="conteudo"` e `tabIndex={-1}` — sem ele o foco não
+pousa num elemento não focável e o link pula sem levar o foco. Isso
+exigiu arrumar o `<main>`: havia quatro espalhados e a maioria das telas
+da conta não tinha nenhum. A branch de `competicao` subiu para uma
+ternária e manteve o `<main>` dela (a lateral precisa vir antes do alvo
+do salto); as outras telas passaram a ser envolvidas por um `<main>` só,
+e `RankingGeral`, `BaseDeAtletas` e o bloco da Ajuda viraram `<div>`. O
+portal **não** ganhou link de pular: são 7 focáveis na página inteira.
+
+**Dois defeitos que só a medição acha**, os dois descobertos na ficha do
+atleta do portal:
+
+- **`getComputedStyle` não diz se um controle aceita foco.** O conteúdo
+  de um `<details>` FECHADO tem `display: block`, `visibility: visible`
+  e `getBoundingClientRect` de 491×44 — e `focus()` nele não faz nada,
+  sem erro. Era o primeiro "focável" da ficha: o foco não entrava no
+  diálogo e a prisão do Tab apontava para um elemento inalcançável.
+  `focaveis` passou a usar `checkVisibility({ checkVisibilityCSS })`, e
+  `summary` entrou no seletor — é por ele que o teclado abre o
+  `<details>`.
+- **O efeito não pode depender de `aoFechar`.** Quase todo chamador
+  passa arrow inline, função nova a cada render do pai: na lista de
+  dependências, o efeito se desmontava e remontava a cada render, e a
+  limpeza devolve o foco a quem abriu — ou seja, ARRANCAVA o foco de
+  dentro do diálogo. A ficha busca na base ao abrir: a resposta chegava
+  e quem estava digitando o nome voltava para o campo de busca.
+  `aoFechar` passou a viver numa ref.
+
+E um terceiro, de medição: **a entrada do foco é síncrona**, não em
+`requestAnimationFrame`. O efeito do React já roda depois do commit, e
+numa aba em segundo plano o navegador engasga o rAF — aparecia como
+intermitência na primeira abertura depois de recarregar.
+
+**A verificação.** O painel não tem runner, então a prova é varredura no
+navegador, com tecla de verdade e não evento sintético (a sonda
+sintética chegou a mentir, porque `dispatchEvent` não move o foco
+nativo). Nos quatro diálogos — `ModalHistorico`, `ConfigurarFases`,
+`DecisaoDoEmpate` e a ficha do portal — e na `Folha`: Esc fecha, o foco
+está dentro ao abrir, Tab no último volta ao primeiro, Shift+Tab no
+primeiro vai ao último, o foco volta ao botão que abriu e a rolagem é
+devolvida. `DecisaoDoEmpate` usa o mesmo `Modal` e não foi exercitado em
+tela: chegar nele exige encerrar um mata-mata empatado no banco de
+desenvolvimento, que está em uso. O link de pular: Tab → o link aparece
+com o anel de foco, Enter → `document.activeElement` é
+`<main id="conteudo">`. Cinco aberturas seguidas sem espera nenhuma, para
+pegar a intermitência do rAF: foco dentro nas cinco.
+
 ## 7. Testes
 
 842 testes em 53 arquivos, ~30s, **sem nenhuma dependência de teste**. Runner

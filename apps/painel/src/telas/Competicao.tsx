@@ -274,7 +274,13 @@ export function Competicao({
       />
 
       {/* `pb-24` dá lugar à barra inferior fixa do celular */}
-      <main className="flex-1 min-w-0 p-5 lg:p-6 pb-24 lg:pb-6 max-w-6xl">
+      {/* alvo do "pular para o conteúdo" do `App` — ver lá o porquê do
+          `tabIndex={-1}`. Só um `<main>` existe por vez. */}
+      <main
+        id="conteudo"
+        tabIndex={-1}
+        className="flex-1 min-w-0 p-5 lg:p-6 pb-24 lg:pb-6 max-w-6xl outline-none"
+      >
         <header className="flex flex-wrap items-end gap-3 mb-5">
           <div className="flex-1 min-w-60">
             <h1 className="text-xl font-bold">

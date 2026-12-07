@@ -5,6 +5,7 @@ import {
   type HistoricoDoAtleta,
   type PaginaDaBase,
 } from '../lib/api';
+import { Modal } from '../componentes/Modal';
 import { Vazio } from '../componentes/Vazio';
 import { Esqueleto } from '../componentes/Esqueleto';
 
@@ -63,7 +64,9 @@ export function BaseDeAtletas() {
   const paginas = dados ? Math.ceil(dados.total / dados.porPagina) : 0;
 
   return (
-    <main className="flex-1 min-w-0 p-5 lg:p-6 max-w-6xl">
+    /* `<div>` e não `<main>`: desde a fase 6 quem é o `<main>` da página
+       é o invólucro do `App`, e um documento tem um só */
+    <div className="flex-1 min-w-0 p-5 lg:p-6 max-w-6xl">
       <header className="mb-5">
         <h1 className="text-xl font-bold">Base de atletas</h1>
         <p className="text-sm text-slate-500">
@@ -217,7 +220,7 @@ export function BaseDeAtletas() {
       {historico && (
         <ModalHistorico historico={historico} aoFechar={() => setHistorico(null)} />
       )}
-    </main>
+    </div>
   );
 }
 
@@ -239,38 +242,28 @@ function ModalHistorico({
   );
 
   return (
-    <div
-      className="fixed inset-0 bg-black/40 grid place-items-center p-4 z-20"
-      onClick={aoFechar}
+    <Modal
+      titulo={historico.atleta.nome}
+      sub={`${dataBR(historico.atleta.dataNascimento)} · ${
+        historico.atleta.posicao ?? 'sem posição'
+      }`}
+      icone={
+        historico.atleta.fotoUrl ? (
+          <img
+            src={historico.atleta.fotoUrl}
+            alt=""
+            className="w-12 h-12 rounded-full object-cover shrink-0"
+          />
+        ) : (
+          <span className="w-12 h-12 rounded-full bg-slate-100 grid place-items-center text-xl shrink-0">
+            🎽
+          </span>
+        )
+      }
+      largura="max-w-3xl"
+      camada="z-20"
+      aoFechar={aoFechar}
     >
-      <div
-        className="bg-white rounded-xl max-w-3xl w-full max-h-[85vh] overflow-auto"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <header className="p-5 border-b border-slate-200 flex items-center gap-3">
-          {historico.atleta.fotoUrl ? (
-            <img
-              src={historico.atleta.fotoUrl}
-              alt=""
-              className="w-12 h-12 rounded-full object-cover"
-            />
-          ) : (
-            <span className="w-12 h-12 rounded-full bg-slate-100 grid place-items-center text-xl">
-              🎽
-            </span>
-          )}
-          <div className="flex-1">
-            <h2 className="font-bold">{historico.atleta.nome}</h2>
-            <p className="text-xs text-slate-500">
-              {dataBR(historico.atleta.dataNascimento)} ·{' '}
-              {historico.atleta.posicao ?? 'sem posição'}
-            </p>
-          </div>
-          <button onClick={aoFechar} className={`${classeAcao} text-slate-400 hover:text-slate-700`}>
-            ✕
-          </button>
-        </header>
-
         <div className="p-5">
           <p className="text-sm text-slate-500 mb-3">
             {historico.participacoes.length} participação(ões) ·{' '}
@@ -323,7 +316,6 @@ function ModalHistorico({
             </tbody>
           </table>
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 }
