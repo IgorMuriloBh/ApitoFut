@@ -135,7 +135,7 @@ export function Wizard({
       )}
 
       {etapa === 1 && (
-        <div className="grid lg:grid-cols-[1fr_320px] gap-5">
+        <div className="grid md:grid-cols-[1fr_320px] gap-5">
           <Cartao titulo="Dados do campeonato" sub="RF003 — Cadastro de competição">
             <div className="p-5">
               <Campo rotulo="Nome do campeonato" obrigatorio>
@@ -459,7 +459,7 @@ export function Wizard({
       )}
 
       {etapa === 3 && (
-        <div className="grid lg:grid-cols-[1fr_320px] gap-5">
+        <div className="grid md:grid-cols-[1fr_320px] gap-5">
           <Cartao titulo="Revisão" sub="Confira antes de criar a competição">
             <div className="p-5">
               <dl className="text-sm divide-y divide-slate-100">

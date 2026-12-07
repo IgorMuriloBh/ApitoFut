@@ -2444,6 +2444,78 @@ aceitava correção depois do apito (`podeEditar`), e esse caminho não
 existia em tela nenhuma. Reabrir **não toca nos lances**; o que ele
 limpa é o placar dos pênaltis, e o aviso só fala neles quando existem.
 
+### Auditoria do painel — fase 5: o tablet (dezembro/2026)
+
+A terceira das quatro frentes que ficaram da auditoria. As fases 1 a 4
+mediram o telefone (320–640 px) e o computador; o tablet — o aparelho
+que o organizador leva para a mesa — nunca tinha sido medido.
+
+**O censo.** `apps/painel/src` tinha `sm:` 117 vezes, `lg:` 45, `xl:`
+zero e **`md:` zero** — a única ocorrência de `md:` era `Escudo.tsx`,
+nome de um tamanho num `Record`, não um breakpoint. Entre 640 e 1023 px
+o tablet recebia o que foi desenhado para o telefone.
+
+**Nada estava quebrado.** A varredura de 11 telas a 768 px deu zero
+transbordo de documento. O defeito era densidade, não ruptura: quatro
+cartões de um dígito ocupando 352 px cada, Configurações com 1507 px de
+altura, e a navegação na forma do telefone.
+
+**O número que resolveu a fase.** A área de conteúdo tem a mesma
+largura no tablet em retrato e no computador a 1024 px — **720 px
+contra 753** —, porque a lateral de 240 px consome no computador o que o
+tablet perde de janela. Testado antes de escrever código: reaplicando no
+navegador as 7 regras de grade do breakpoint `lg:` a partir de 768 px,
+as 11 telas deram zero transbordo, inclusive as de painel lateral
+(`[1fr_340px]` com 1fr = 353 px a 768, contra ~390 no computador).
+
+**O que mudou.** O degrau `lg:` DESCEU para `md:` em 18 grades —
+cartões de número (`Painel`, `Competicao`, `Estatisticas`,
+`RankingGeral`, `Admin`), seções em par (`Configuracao` ×3, `Estrutura`,
+`RankingGeral`, `Admin`) e os painéis laterais (`Competicao`, `Wizard`
+×2, `Sumula`). Duas ficaram em `lg:` de propósito, com o porquê no
+código: a lista de competições (célula de texto livre, 331 px lê melhor
+que 220) e o painel de marca do login (identidade visual, não
+ergonomia). Os 19 grids que param em `sm:` continuam parando: são
+grades de campo de formulário, e três colunas dariam 230 px por campo.
+
+Medido depois: **Configurações caiu de 1507 para 1324 px**; Visão geral
+passou a 4 colunas de 166 px.
+
+**A navegação.** `MenuLateral` troca de forma em `lg:` (1024 px), e em
+RETRATO todo iPad fica abaixo disso — 768, 810, 820, 834. A lateral
+**não** voltou: é a ausência dela que dá ao tablet a largura de conteúdo
+do computador. O que mudou foi o tamanho da barra — **4 slots no
+telefone, 8 no tablet**, os quatro primeiros vindos de `destaques` e os
+seguintes da ordem do menu. O limite é estado (`useTablet()`, com
+`matchMedia`) e não CSS, porque `atualNaBarra` decide se o "Mais" acende
+e a resposta difere nas duas larguras.
+
+**Seis rótulos ganharam `curto`.** Com o "Mais" são 9 slots, 84 px cada,
+76 px de rótulo. Estimar a largura por `canvas.measureText` errou 2 px e
+deixou passar "Equipe da conta" (78) — o corte só apareceu na captura de
+tela. A medida boa é no próprio `<span>` da barra, depois de
+`document.fonts.ready`.
+
+**Três alvos abaixo de 44 px que escaparam das fases 1 a 4.** Não eram
+do tablet — eram pequenos em qualquer largura:
+
+- `Tabela.tsx` — "operar súmula →" / "corrigir súmula →" com `text-xs`
+  puro, **101 × 16 px**. É o comando que abre a partida, e era o único
+  da linha sem `classeAcao`; os cinco vizinhos já o tinham.
+- `Portao.tsx` e `Balcao.tsx` — "Limpar e ler o próximo" / "a próxima",
+  texto sublinhado de ~20 px. É o alvo de **maior frequência** do
+  sistema numa noite de evento: o operador o toca entre cada ingresso,
+  numa tela desenhada como semáforo para ser operada sem leitura. Virou
+  `Botao variante="neutro"` de largura cheia — branco porque o fundo ali
+  É a cor da resposta, e um botão da mesma cor disputaria com o
+  semáforo. Medido depois: 657 × 44 px.
+
+**O portal não entrou.** `apps/portal/app/globals.css` tem um único
+breakpoint para cima (`min-width: 640px`) e `.miolo` com
+`max-width: 960px`: o portal é uma coluna de leitura por desenho, e a
+única troca de forma (lista ↔ tabela) está em 640, que é o lugar certo.
+Diferente das fases 1 a 4, esta é uma fase só do painel.
+
 ## 7. Testes
 
 842 testes em 53 arquivos, ~30s, **sem nenhuma dependência de teste**. Runner
@@ -2640,7 +2712,6 @@ operacional — seção 8 — e um item de tela:
 |---|---|
 | Vincular funcionário a competições específicas | O perfil vale para TODAS as competições da conta. Decidido assim com o cliente: é o que a operação real pede, e por competição exigiria tabela de vínculo e RLS filtrando por competição, não só por organização |
 | Recuperar senha esquecida | Continua sem fluxo por e-mail. Convidado que perde a senha depende do ADM do sistema redefinir — o convite não pode ser reemitido para o mesmo e-mail |
-| Reabrir partida encerrada | **A API tem** (`POST /painel/jogos/:id/reabrir`) e **nenhuma tela do painel chama** — o manual já cita reabrir, e o protótipo tem o botão. Encerrar por engano hoje só se desfaz pelo banco |
 | Botão "1º tempo" e aviso de cronômetro parado | A tela de operação oferece "Intervalo", "2º tempo" e "Encerrar"; voltar ao 1º tempo não tem botão, e o intervalo não avisa que o relógio está parado. Os dois existem no protótipo |
 | Edição manual do jogo (`modalJogo` do protótipo, RF016) | **Parcial.** Escolher mandante e visitante à mão existe desde `PATCH /painel/jogos/:id/confronto`, mas **só no mata-mata**. Continua sem equivalente: criar jogo avulso, e mover equipe dentro da fase de grupos — lá o confronto vem do rodízio, e trocar um nome de lugar desmontaria a rodada |
 

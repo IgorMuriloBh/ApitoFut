@@ -283,12 +283,16 @@ export function Balcao() {
             </p>
           )}
 
-          <button
+          {/* mesmo caso do portão: o toque que fecha o ciclo de cada
+              atendimento, e era texto sublinhado de ~20 px. Ver
+              `Portao.tsx` para o porquê de `neutro`. */}
+          <Botao
+            variante="neutro"
             onClick={() => setLeitura(null)}
-            className={`mt-4 text-sm font-semibold underline ${cor.tinta}`}
+            className="mt-4 w-full"
           >
             Limpar e ler a próxima
-          </button>
+          </Botao>
         </div>
       )}
 

@@ -61,6 +61,11 @@ export function Login({ aoEntrar }: { aoEntrar: (s: Sessao) => void }) {
   }
 
   return (
+    /* FICA EM `lg:`, de propósito: a fase 5 desceu as grades para 768 px,
+       mas esta é a única cujo par é um painel de MARCA, não conteúdo de
+       trabalho. Mostrá-lo no tablet é decisão de identidade visual, não de
+       ergonomia — e o defeito real daqui (o `h1` escondido) a fase 4 já
+       resolveu. */
     <div className="min-h-screen grid lg:grid-cols-2">
       {/* a chamada do painel lateral era o único `h1` da tela — e ele é
           `hidden lg:flex`: no celular o documento ficava sem cabeçalho de

@@ -64,7 +64,11 @@ const SECOES: SecaoDoMenu[] = [
   {
     titulo: 'Estrutura',
     itens: [
-      { chave: 'estrutura', icone: '📍', rotulo: 'Campos e árbitros' },
+      // 88 px é o único rótulo deste menu que não cabe nos 76 px de
+      // rótulo do slot da barra do tablet (fase 5) — todos os outros
+      // ficam abaixo de 76, "Tabela de jogos" e "Central ao vivo"
+      // inclusive, que já tinham `curto` por causa do telefone
+      { chave: 'estrutura', icone: '📍', rotulo: 'Campos e árbitros', curto: 'Campos' },
       { chave: 'config', icone: '⚙️', rotulo: 'Configurações' },
       { chave: 'ajuda', icone: '❓', rotulo: 'Ajuda' },
     ],
@@ -311,7 +315,7 @@ export function Competicao({
         {/* os números ficam só na visão geral: repeti-los em toda tela
             empurraria o conteúdo real para baixo da dobra */}
         {aba === 'visao' && (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-5">
             <Numero rotulo="Categorias" valor={competicao.categorias.length} />
             <Numero rotulo="Equipes" valor={competicao.totais.equipes} />
             <Numero rotulo="Atletas" valor={competicao.totais.atletas} />
@@ -357,7 +361,7 @@ export function Competicao({
         )}
 
         <div
-          className="grid lg:grid-cols-[1fr_340px] gap-5"
+          className="grid md:grid-cols-[1fr_340px] gap-5"
           hidden={aba !== 'visao'}
         >
           <Cartao

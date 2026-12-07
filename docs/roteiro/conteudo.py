@@ -399,6 +399,13 @@ ETAPAS = [
         "titulo": "Operar um jogo ao vivo",
         "objetivo": "Lançar os acontecimentos e ver o placar se formar.",
         "passos": [
+            ("Antes de ir ao jogo, ponha a janela na largura de um "
+             "<b>tablet</b> (cerca de 800 px) — ou abra o painel no iPad, em "
+             "pé.",
+             "A barra de navegação do rodapé passa a mostrar <b>oito "
+             "destinos</b>, não quatro, e os cartões de número ficam "
+             "<b>quatro por linha</b>. O tablet em pé tem a mesma largura "
+             "útil que o computador: não é para receber a tela do telefone."),
             ("Estreite a janela do navegador até a largura de um celular — ou "
              "abra o painel no telefone — e vá em <b>Central ao vivo</b>.",
              "Na lista de partidas as duas equipes ficam <b>uma sobre a outra</b>, "
@@ -723,6 +730,10 @@ ETAPAS = [
              "para o QR do ingresso aberto no celular.",
              "Faixa verde: <b>PODE ENTRAR</b>, com o nome e o lote. O contador "
              "de presentes sobe."),
+            ("Toque em <b>Limpar e ler o próximo</b>, dentro da faixa.",
+             "A faixa some e a tela fica pronta para o ingresso seguinte. É o "
+             "botão mais tocado numa noite de evento — um por pessoa na fila "
+             "—, e por isso ocupa a largura inteira da faixa."),
             ("Leia <b>o mesmo</b> QR de novo.",
              "Faixa âmbar: <b>JÁ ENTROU HOJE</b>, com a hora da primeira leitura. "
              "O contador <b>não</b> sobe."),

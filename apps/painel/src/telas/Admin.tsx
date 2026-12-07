@@ -205,7 +205,7 @@ export function Admin({
             </Alerta>
           )}
 
-          <div className="grid gap-3 grid-cols-2 lg:grid-cols-5">
+          <div className="grid gap-3 grid-cols-2 md:grid-cols-5">
             <Indicador
               rotulo="Usuários"
               valor={indicadores.usuarios}
@@ -233,7 +233,7 @@ export function Admin({
             />
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="grid gap-5 md:grid-cols-2">
             <Cartao
               titulo="Organizadores"
               sub="Volume por conta"

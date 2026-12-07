@@ -25,6 +25,28 @@ import { Folha } from './Folha';
  * dia a dia e um "Mais" que abre o menu inteiro numa folha. O conteúdo
  * começa em 0 px, nenhum destino sumiu, e a barra fica onde o polegar
  * alcança sem reposicionar a mão.
+ *
+ * ── A BARRA TEM DOIS TAMANHOS (fase 5 — tablet) ──────────────────────
+ * A troca de forma acontece em `lg:` (1024 px), e em RETRATO todo iPad
+ * fica abaixo disso — 768, 810, 820, 834 px. O tablet recebia então a
+ * barra do telefone: quatro destinos visíveis de treze, e nove
+ * enterrados sob "Mais".
+ *
+ * A lateral **não** volta em retrato, de propósito: é a ausência dela
+ * que dá ao tablet a mesma largura de conteúdo que o computador tem a
+ * 1024 px (720 px contra 753 px — os 240 px da lateral consomem lá o
+ * que o tablet perde de janela). Trazê-la de volta pagaria a navegação
+ * com a largura da tabela de jogos e da classificação, que é o que o
+ * organizador lê no tablet.
+ *
+ * O que muda é o TAMANHO da barra: 4 slots no telefone, 8 no tablet.
+ * Com o "Mais", são 9 slots: a 768 px cada um fica com 84 px, e **76 px
+ * de rótulo** depois do `px-1`. Os cinco que não cabiam nessa medida —
+ * "Campos e árbitros" (88), "Meus campeonatos" (94), "Visão da
+ * plataforma" (96), "Todas as competições" (107), "Ranking da
+ * plataforma" (108) — e "Equipe da conta" (78) têm `curto`. Medidos no
+ * próprio `<span>` da barra: estimar a largura por canvas errou por
+ * 2 px e deixou passar justamente o de 78.
  */
 
 export interface ItemDoMenu {
@@ -46,6 +68,34 @@ export interface SecaoDoMenu {
   itens: ItemDoMenu[];
 }
 
+/**
+ * `true` da largura do tablet para cima (768 px), o breakpoint `md:` do
+ * Tailwind.
+ *
+ * POR QUE NÃO RESOLVE SÓ COM CSS. Dava para emitir os oito slots e
+ * esconder os quatro últimos com `hidden md:flex` — mas `atualNaBarra`
+ * decide se "Mais" acende, e a resposta é DIFERENTE nas duas larguras:
+ * um destino no sexto slot está na barra no tablet e sob o "Mais" no
+ * telefone. Com CSS só, o tablet mostraria dois itens acesos ao mesmo
+ * tempo.
+ *
+ * O painel é SPA (Vite, sem SSR), então não há hidratação para
+ * desencontrar. Mesmo padrão de `matchMedia` que `lib/tela-acesa.ts`
+ * usa para decidir o modo de campo.
+ */
+function useTablet(): boolean {
+  const [tablet, setTablet] = useState(
+    () => window.matchMedia('(min-width: 768px)').matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const aoMudar = (e: MediaQueryListEvent) => setTablet(e.matches);
+    mq.addEventListener('change', aoMudar);
+    return () => mq.removeEventListener('change', aoMudar);
+  }, []);
+  return tablet;
+}
+
 export function MenuLateral({
   secoes,
   atual,
@@ -59,7 +109,8 @@ export function MenuLateral({
   /** Cabeçalho do menu — no painel, a competição ativa. */
   topo?: ReactNode;
   /**
-   * Até quatro destinos que ficam na barra inferior do celular.
+   * Até quatro destinos que ficam na barra inferior do celular — e os
+   * primeiros da barra de 8 do tablet.
    *
    * É uma declaração do produto, não um palpite do componente: quem
    * monta o menu sabe o que se usa em dia de jogo. Sem isso, a barra
@@ -69,13 +120,23 @@ export function MenuLateral({
   destaques?: string[];
 }) {
   const [folhaAberta, setFolhaAberta] = useState(false);
+  const tablet = useTablet();
 
   const todos = secoes.flatMap((s) => s.itens);
-  const naBarra = (destaques ?? [])
+  const declarados = (destaques ?? [])
     .map((c) => todos.find((i) => i.chave === c))
-    .filter((i): i is ItemDoMenu => Boolean(i))
-    .slice(0, 4);
-  const barra = naBarra.length ? naBarra : todos.slice(0, 4);
+    .filter((i): i is ItemDoMenu => Boolean(i));
+  const preferidos = declarados.length ? declarados : todos;
+
+  // No tablet a barra leva 8: os `destaques` primeiro e, depois deles, a
+  // ordem do próprio menu — que o componente já trata como ordem de
+  // prioridade. É assim que "Estatísticas" e "Configurações" saem de
+  // baixo do "Mais" sem ninguém ter de declarar oito chaves por tela.
+  const limite = tablet ? 8 : 4;
+  const barra = [
+    ...preferidos,
+    ...todos.filter((i) => !preferidos.includes(i)),
+  ].slice(0, limite);
 
   // o destino atual pode não estar na barra; aí "Mais" é que fica aceso
   const atualNaBarra = barra.some((i) => i.chave === atual);

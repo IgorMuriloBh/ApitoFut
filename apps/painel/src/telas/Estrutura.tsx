@@ -77,7 +77,7 @@ export function Estrutura({ competicao }: { competicao: CompeticaoDoPainel }) {
     <div className="space-y-4">
       {erro && <Alerta tom="erro">{erro}</Alerta>}
 
-      <div className="grid lg:grid-cols-2 gap-4">
+      <div className="grid md:grid-cols-2 gap-4">
         <Cartao
           titulo="📍 Campos"
           sub={`${campos?.length ?? 0} local(is) — aparecem na súmula e na programação`}

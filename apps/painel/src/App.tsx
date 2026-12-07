@@ -56,12 +56,28 @@ function navGlobal(ehDono: boolean): SecaoDoMenu[] {
       itens: [
         { chave: 'painel', icone: '⌂', rotulo: 'Meus campeonatos', curto: 'Campeonatos' },
         { chave: 'base', icone: '👥', rotulo: 'Base de atletas', curto: 'Atletas' },
-        { chave: 'ranking', icone: '📊', rotulo: 'Ranking da plataforma' },
+        // 108 px não cabe nos 76 px de rótulo do slot da barra do tablet,
+        // onde este item passou a aparecer (fase 5)
+        {
+          chave: 'ranking',
+          icone: '📊',
+          rotulo: 'Ranking da plataforma',
+          curto: 'Ranking',
+        },
         // só o responsável gerencia a equipe (migration 22). Para os
         // demais o item nem aparece: oferecer e responder 403 é pior que
         // não oferecer
         ...(ehDono
-          ? [{ chave: 'equipe', icone: '🧑‍🤝‍🧑', rotulo: 'Equipe da conta' }]
+          ? [
+              {
+                chave: 'equipe',
+                icone: '🧑‍🤝‍🧑',
+                rotulo: 'Equipe da conta',
+                // "Minha equipe" e não "Equipe": fica ao lado de "Atletas"
+                // na barra, e "Equipe" sozinho se leria como time
+                curto: 'Minha equipe',
+              },
+            ]
           : []),
         { chave: 'ajuda', icone: '❓', rotulo: 'Ajuda' },
       ],
@@ -122,9 +138,22 @@ function navGlobal(ehDono: boolean): SecaoDoMenu[] {
 const NAV_ADMIN: SecaoDoMenu = {
   titulo: 'Administração do sistema',
   itens: [
-    { chave: 'admin:plataforma', icone: '🛡', rotulo: 'Visão da plataforma' },
+    // os `curto` não chegam à barra com o menu de hoje (a seção do ADM é a
+    // última, e a barra leva oito), mas vêm declarados porque o rótulo é
+    // longo e quem acrescentar um item antes destes não vai lembrar disto
+    {
+      chave: 'admin:plataforma',
+      icone: '🛡',
+      rotulo: 'Visão da plataforma',
+      curto: 'Plataforma',
+    },
     { chave: 'admin:usuarios', icone: '👤', rotulo: 'Usuários' },
-    { chave: 'admin:competicoes', icone: '🗃', rotulo: 'Todas as competições' },
+    {
+      chave: 'admin:competicoes',
+      icone: '🗃',
+      rotulo: 'Todas as competições',
+      curto: 'Competições',
+    },
   ],
 };
 

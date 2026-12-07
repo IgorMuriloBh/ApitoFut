@@ -695,6 +695,7 @@ export const TOPICOS: TopicoDoManual[] = [
       'Cada ingresso entra **uma vez por dia**. Dois portões lendo o mesmo código ao mesmo tempo não liberam entrada dupla: um grava e o outro recebe "já entrou", com a hora da primeira leitura.',
       'A câmera exige conexão segura (https) e permissão do aparelho. Quando ela não funcionar, digite o código — ou cole o link inteiro do ingresso, que o sistema acha o código dentro dele.',
       'Desmarque "dar baixa na leitura" para só conferir se o ingresso é válido, sem queimar a entrada.',
+      'Depois de cada leitura, toque em **Limpar e ler o próximo** para liberar a tela para o ingresso seguinte.',
       'O mesário também opera o portão. Ele não enxerga preço nem emite ingresso.',
     ],
     palavras:
@@ -801,7 +802,7 @@ export const TOPICOS: TopicoDoManual[] = [
       'Desligar a venda de produtos não apaga nada: as fichas param de ser oferecidas e voltam quando você religar.',
       'Também dá para criar uma ficha à mão, sem cardápio: crie um lote marcando **Ficha de consumo** e escolha o produto. Lote feito à mão não é tocado quando você aplica um cardápio.',
       'A ficha aparece na página do evento numa seção separada da entrada: comprar ingresso e comprar cerveja são decisões diferentes.',
-      'No balcão, abra a tela **Balcão** e leia o QR. Ela mostra em letra grande O QUE entregar, com a foto do produto.',
+      'No balcão, abra a tela **Balcão** e leia o QR. Ela mostra em letra grande O QUE entregar, com a foto do produto. Entregue, toque em **Limpar e ler a próxima** para atender o próximo da fila.',
       'Cada ficha vale **uma entrega, e acabou** — diferente do ingresso, que entra uma vez por dia. Num evento de dois dias a ficha não volta a valer no segundo.',
       'Ingresso não passa pelo balcão e ficha não passa pelo portão: cada tela recusa o código da outra e diz para onde ir. É o que impede alguém perder a entrada por engano de fila.',
       'Ficha não tem dia: vale enquanto o evento acontece.',

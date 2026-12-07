@@ -152,7 +152,7 @@ function Premiacoes({ premios }: { premios: Premio[] }) {
       titulo="🏆 Premiações automáticas"
       sub="RF024 — calculadas a partir das estatísticas"
     >
-      <div className="p-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="p-5 grid gap-3 sm:grid-cols-2 md:grid-cols-3">
         {premios.map((p) => (
           <div
             key={p.chave}
@@ -314,7 +314,7 @@ export function Estatisticas({ competicao }: { competicao: CompeticaoDoPainel })
       )}
 
       {daCategoria && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <Indicador
             rotulo="Jogos realizados"
             valor={daCategoria.resumo.jogosEncerrados}
@@ -339,7 +339,7 @@ export function Estatisticas({ competicao }: { competicao: CompeticaoDoPainel })
       )}
 
       {geral && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <Indicador
             rotulo="Competições"
             valor={geral.resumo.competicoes}

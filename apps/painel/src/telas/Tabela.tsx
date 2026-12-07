@@ -637,8 +637,16 @@ function LinhaDeJogo({
             />
           </span>
         )}
+        {/* o comando que ABRE a partida, e era o único da linha sem o piso
+            de 44 px: `text-xs` puro dava 101 × 16 px, enquanto os cinco
+            vizinhos ("programar", "🖨 súmula", "✎ renomear vaga") já vinham
+            de `classeAcao`. A aparência não muda — continua texto sem
+            moldura; o que muda é a área que o dedo acerta. */}
         {podeOperar && (
-          <button onClick={aoOperar} className="text-xs text-marca font-medium">
+          <button
+            onClick={aoOperar}
+            className={`${classeAcao} text-xs text-marca font-medium`}
+          >
             {j.status === 'encerrado' ? 'corrigir súmula →' : 'operar súmula →'}
           </button>
         )}

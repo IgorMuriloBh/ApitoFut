@@ -53,7 +53,12 @@ export function Painel({ aoCriar, aoAbrir, recarregarEm }: Props) {
 
       {erro && <Alerta tom="erro">{erro}</Alerta>}
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      {/* os quatro cartões de número: a 768 px eles cabiam em quatro
+          colunas de 166 px e estavam em duas de 352 — um dígito num cartão
+          de 352 px. O degrau é `md:` porque a área de conteúdo do tablet em
+          retrato (720 px) é a mesma do computador a 1024 px (753 px): a
+          lateral de 240 px consome ali o que o tablet perde de janela. */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         <Estatistica rotulo="Campeonatos" valor={lista?.length} nota="total" icone="🏆" />
         <Estatistica
           rotulo="Equipes"
@@ -98,6 +103,13 @@ export function Painel({ aoCriar, aoAbrir, recarregarEm }: Props) {
             Crie o primeiro para começar a montar as categorias.
           </Vazio>
         ) : (
+          /* FICA SEM `md:`, de propósito. A fase 5 desceu para 768 px todas
+             as grades cujas células são NÚMERO; esta não é: cada cartão traz
+             nome da competição (texto livre do organizador), cidade e selo de
+             status. A 768 px duas colunas dão 331 px por cartão e três dariam
+             220 — aqui mais largura lê melhor que mais colunas, pelo mesmo
+             motivo que a fase 4 não adotou `ListaOuTabela` em tabela com
+             botão por linha. */
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 p-5">
             {lista.map((c) => (
               <button

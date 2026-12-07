@@ -290,12 +290,20 @@ export function Portao() {
             </p>
           )}
 
-          <button
+          {/* Este é o alvo de MAIOR FREQUÊNCIA do sistema numa noite de
+              evento: o operador o toca entre cada ingresso. Era texto
+              sublinhado de ~20 px de altura — metade do piso de 44 px — numa
+              tela que foi desenhada como semáforo justamente para ser
+              operada sem leitura. Vira botão largo, e `neutro` (branco com
+              borda) porque o fundo aqui É a cor da resposta: um botão da
+              mesma cor disputaria com o semáforo. */}
+          <Botao
+            variante="neutro"
             onClick={() => setLeitura(null)}
-            className={`mt-4 text-sm font-semibold underline ${cor.tinta}`}
+            className="mt-4 w-full"
           >
             Limpar e ler o próximo
-          </button>
+          </Botao>
         </div>
       )}
 

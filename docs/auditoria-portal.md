@@ -423,6 +423,22 @@ Medido em 320, 360, 375 e 1024 px, com nomes de equipe de 51
 caracteres: **zero elementos cortados, zero rolagem horizontal de
 página, zero alvos abaixo de 44 px** nas quatro telas que faltavam.
 
+### Tablet — o portal não precisa de faixa (dezembro/2026)
+
+A fase 5 da auditoria do PAINEL foi o tablet (640–1024 px). Medido aqui
+também, porque o `CLAUDE.md` avisa que o portal não herda nada do
+painel e a leitura natural seria supor que falta uma faixa.
+
+**Não falta.** `app/globals.css` tem um único breakpoint para cima
+(`min-width: 640px`) e `.miolo` com `max-width: 960px`. O portal é uma
+coluna de leitura por desenho: a 768 px ele entrega 736 px dos 960
+possíveis, e a única troca de forma — lista no celular, tabela no
+computador — está em 640, que é o lugar certo. O que no painel era
+defeito (grade de telefone numa tela de computador) aqui não existe,
+porque o portal nunca teve grade de muitas colunas para começar.
+
+Registrado para que a próxima leitura não abra uma faixa 5 por simetria.
+
 ---
 
 ## 6. Restrições respeitadas

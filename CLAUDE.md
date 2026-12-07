@@ -650,6 +650,43 @@ toda tela nova:
   o espelho do computador desalinha os escudos quando as equipes ficam
   uma sobre a outra
 
+### O tablet (fase 5 da auditoria do painel)
+
+- **Grade com `lg:` precisa de `md:`.** O painel tinha `sm:` 117 vezes,
+  `lg:` 45 e **`md:` nenhuma**: entre 640 e 1023 px o tablet recebia o
+  que foi desenhado para o telefone. O degrau existe porque a área de
+  conteúdo do tablet em RETRATO é a mesma do computador a 1024 px —
+  **720 px contra 753** —, já que a lateral de 240 px consome lá o que o
+  tablet perde de janela. Não é analogia: reaplicar as regras `lg:` a
+  partir de 768 px deu zero transbordo nas onze telas medidas
+- **O degrau DESCE, não duplica.** `lg:grid-cols-4` vira
+  `md:grid-cols-4`, não `md:grid-cols-4 lg:grid-cols-4` — `md:` é
+  `min-width`, já vale no computador
+- **Duas grades ficaram em `lg:` de propósito**, e o porquê está no
+  código: a **lista de competições** (`Painel.tsx`), porque a célula é
+  nome livre + cidade + selo e 331 px lê melhor que 220; e o **painel de
+  marca do login**, que é identidade visual, não ergonomia
+- **A lateral NÃO volta antes de 1024 px.** Em retrato ela custaria 240
+  px da tabela de jogos e da classificação — que é o que o organizador
+  lê no tablet — para comprar uma navegação que a barra já dá. Quem
+  muda de tamanho é a **barra**: 4 slots no telefone, 8 no tablet
+- **O limite da barra é estado, não CSS.** Dava para emitir oito slots e
+  esconder quatro com `hidden md:flex`, mas `atualNaBarra` decide se o
+  "Mais" acende e a resposta difere nas duas larguras — o tablet
+  mostraria dois itens acesos. `useTablet()` em `MenuLateral.tsx`, no
+  padrão de `matchMedia` que `lib/tela-acesa.ts` já usa; o painel é SPA,
+  não há hidratação para desencontrar
+- **Rótulo de barra se mede no `<span>` da barra, não por canvas.** Com
+  o "Mais" são 9 slots, 84 px cada, **76 px de rótulo** depois do
+  `px-1`. A estimativa por `measureText` errou 2 px e deixou passar
+  "Equipe da conta" (78) — o corte só apareceu na captura de tela. Seis
+  rótulos precisam de `curto` por esta medida
+- **O portal não entra nesta fase.** `globals.css` tem um único
+  breakpoint para cima (640 px) e `.miolo` com `max-width: 960px`: o
+  portal é uma coluna de leitura, e a única troca de forma (lista ↔
+  tabela) está no lugar certo. Diferente das fases 1 a 4, esta é só do
+  painel
+
 ### Empate no mata-mata tem DUAS saídas
 
 - **Encerrar um mata-mata empatado exige uma decisão explícita**:

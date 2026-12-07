@@ -321,7 +321,7 @@ export function Configuracao({ competicao }: { competicao: CompeticaoDoPainel })
       </nav>
 
       {aba === 'regras' && (
-        <div className="grid lg:grid-cols-2 gap-4">
+        <div className="grid md:grid-cols-2 gap-4">
           <Cartao titulo="🚫 Suspensão" sub="1.1 — suspensão automática por cartões">
             <div className="p-5">
               <Interruptor
@@ -414,7 +414,7 @@ export function Configuracao({ competicao }: { competicao: CompeticaoDoPainel })
       )}
 
       {aba === 'classificacao' && (
-        <div className="grid lg:grid-cols-2 gap-4">
+        <div className="grid md:grid-cols-2 gap-4">
           <Cartao titulo="📈 Colunas da classificação" sub="1.3 — o que aparece na tabela">
             <div className="p-5">
               {cfg.opcoes.colunas.map((c) => (
@@ -564,7 +564,7 @@ export function Configuracao({ competicao }: { competicao: CompeticaoDoPainel })
       )}
 
       {aba === 'inscricoes' && (
-        <div className="grid lg:grid-cols-2 gap-4">
+        <div className="grid md:grid-cols-2 gap-4">
           <Cartao titulo="👥 Limites" sub="2.1">
             <div className="p-5">
               <Numero

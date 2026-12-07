@@ -161,7 +161,7 @@ function Formulario({
     setDados({ ...dados, ...mudanca });
 
   return (
-    <div key={inicial} className="mt-3 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+    <div key={inicial} className="mt-3 grid sm:grid-cols-2 md:grid-cols-4 gap-3">
       <Campo rotulo="Nome" obrigatorio>
         <input
           className={classeEntrada}

@@ -329,7 +329,7 @@ export function Sumula({
       {/* Registro à esquerda, cronologia à direita: o operador lança e
           confere sem trocar de tela — era aqui que o gol no atleta errado
           passava batido até a súmula impressa. */}
-      <div className="grid lg:grid-cols-[1fr_380px] gap-4 items-start">
+      <div className="grid md:grid-cols-[1fr_380px] gap-4 items-start">
         <div className="space-y-4">
           {emAndamento ? (
             <Cartao
