@@ -280,7 +280,14 @@ function Inicio({
 
       <div className="cartao">
         <h2>🔑 Já tenho inscrição</h2>
-        <div style={{ padding: 16 }}>
+        <form
+          style={{ padding: 16 }}
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (ocupado || cod.length !== 6) return;
+            aoEntrar(cod);
+          }}
+        >
           <p style={{ fontSize: 14, color: 'var(--tinta2)' }}>
             Continuar o cadastro com o código de acesso.
           </p>
@@ -297,14 +304,14 @@ function Inicio({
               margin: '10px 0',
             }}
           />
-          <button disabled={ocupado || cod.length !== 6} onClick={() => aoEntrar(cod)}>
+          <button type="submit" disabled={ocupado || cod.length !== 6}>
             Acessar minha equipe
           </button>
           <p style={{ fontSize: 12, color: 'var(--tinta2)', marginTop: 8 }}>
             O código foi exibido ao final da inscrição. Perdeu? Solicite ao
             organizador.
           </p>
-        </div>
+        </form>
       </div>
     </div>
   );
@@ -352,7 +359,27 @@ function FormularioDeEquipe({
   return (
     <div className="cartao">
       <h2>Dados da equipe</h2>
-      <div style={{ padding: 16 }}>
+      <form
+        style={{ padding: 16 }}
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (ocupado) return;
+          void aoEnviar(
+            {
+              nome,
+              responsavel,
+              contato,
+              email: email || null,
+              cidade: cidade || null,
+              estado: estado || null,
+              uniformePrimario: uniforme1,
+              uniformeSecundario: uniforme2,
+              categoriaIds: escolhidas,
+            },
+            escudo,
+          );
+        }}
+      >
         <label className="campo">
           <span>
             Nome da equipe <b className="req">*</b>
@@ -474,32 +501,14 @@ function FormularioDeEquipe({
         </label>
 
         <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
-          <button onClick={aoVoltar} className="neutro">
+          <button type="button" onClick={aoVoltar} className="neutro">
             ← Voltar
           </button>
-          <button
-            disabled={ocupado}
-            onClick={() =>
-              aoEnviar(
-                {
-                  nome,
-                  responsavel,
-                  contato,
-                  email: email || null,
-                  cidade: cidade || null,
-                  estado: estado || null,
-                  uniformePrimario: uniforme1,
-                  uniformeSecundario: uniforme2,
-                  categoriaIds: escolhidas,
-                },
-                escudo,
-              )
-            }
-          >
+          <button type="submit" disabled={ocupado}>
             {ocupado ? 'Enviando…' : 'Concluir inscrição da equipe'}
           </button>
         </div>
-      </div>
+      </form>
     </div>
   );
 }
@@ -1013,13 +1022,25 @@ function ComissaoDaCategoria({
           Limite de {k.maxComissao} membros atingido em {k.nome}.
         </p>
       ) : (
-        <div
+        <form
           style={{
             display: 'grid',
             gridTemplateColumns: '2fr 1.3fr 1fr auto',
             gap: 8,
             alignItems: 'end',
             padding: 16,
+          }}
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (ocupado || !membro.nome.trim()) return;
+            void aoAgir(async () => {
+              await chamar('/equipe/comissao', {
+                metodo: 'POST',
+                codigo,
+                corpo: { ...membro, categoriaId: k.id },
+              });
+              setMembro({ nome: '', cargo: cargos[0] ?? '', contato: '' });
+            });
           }}
         >
           <label className="campo" style={{ margin: 0 }}>
@@ -1048,22 +1069,10 @@ function ComissaoDaCategoria({
               onChange={(e) => setMembro({ ...membro, contato: e.target.value })}
             />
           </label>
-          <button
-            disabled={ocupado || !membro.nome.trim()}
-            onClick={() =>
-              void aoAgir(async () => {
-                await chamar('/equipe/comissao', {
-                  metodo: 'POST',
-                  codigo,
-                  corpo: { ...membro, categoriaId: k.id },
-                });
-                setMembro({ nome: '', cargo: cargos[0] ?? '', contato: '' });
-              })
-            }
-          >
+          <button type="submit" disabled={ocupado || !membro.nome.trim()}>
             Adicionar
           </button>
-        </div>
+        </form>
       )}
     </div>
   );
@@ -1102,7 +1111,28 @@ function DadosDaEquipe({
   return (
     <div className="cartao">
       <h2>🛡 Dados da equipe</h2>
-      <div style={{ padding: 16 }}>
+      <form
+        style={{ padding: 16 }}
+        onSubmit={(ev) => {
+          ev.preventDefault();
+          if (ocupado || enviando || !dados.nome.trim()) return;
+          void aoAgir(() =>
+            chamar('/equipe', {
+              metodo: 'PATCH',
+              codigo,
+              corpo: {
+                ...dados,
+                email: dados.email || null,
+                cidade: dados.cidade || null,
+                estado: dados.estado || null,
+                uniformePrimario: uniforme1,
+                uniformeSecundario: uniforme2,
+                escudoUrl: escudo,
+              },
+            }),
+          );
+        }}
+      >
         <div style={{ display: 'flex', gap: 14, alignItems: 'center', marginBottom: 14 }}>
           <Brasao nome={dados.nome} url={escudo} tamanho={58} />
           <label className="campo" style={{ flex: 1, margin: 0 }}>
@@ -1190,29 +1220,10 @@ function DadosDaEquipe({
           </div>
         </div>
 
-        <button
-          disabled={ocupado || enviando || !dados.nome.trim()}
-          onClick={() =>
-            void aoAgir(() =>
-              chamar('/equipe', {
-                metodo: 'PATCH',
-                codigo,
-                corpo: {
-                  ...dados,
-                  email: dados.email || null,
-                  cidade: dados.cidade || null,
-                  estado: dados.estado || null,
-                  uniformePrimario: uniforme1,
-                  uniformeSecundario: uniforme2,
-                  escudoUrl: escudo,
-                },
-              }),
-            )
-          }
-        >
+        <button type="submit" disabled={ocupado || enviando || !dados.nome.trim()}>
           Salvar alterações
         </button>
-      </div>
+      </form>
     </div>
   );
 }

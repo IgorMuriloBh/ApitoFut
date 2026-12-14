@@ -57,7 +57,13 @@ export function TrocarSenha({
           Olá, {atual.usuario.nome}. Este é o seu primeiro acesso.
         </p>
         <Cartao>
-          <div className="p-5 space-y-4">
+          <form
+            className="p-5 space-y-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (pronto && !salvando) void salvar();
+            }}
+          >
             <Alerta tom="info">
               A senha que você recebeu foi gerada por quem convidou você e é
               conhecida por essa pessoa. Escolha uma sua antes de continuar —
@@ -87,9 +93,6 @@ export function TrocarSenha({
                 className={classeEntrada}
                 value={repetida}
                 onChange={(e) => setRepetida(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && pronto && !salvando) void salvar();
-                }}
               />
             </Campo>
             {diferente && (
@@ -99,18 +102,19 @@ export function TrocarSenha({
             {erro && <Alerta tom="erro">{erro}</Alerta>}
 
             <div className="flex items-center gap-3">
-              <Botao onClick={() => void salvar()} disabled={!pronto || salvando}>
+              <Botao type="submit" disabled={!pronto || salvando}>
                 {salvando ? 'Salvando…' : 'Salvar e entrar'}
               </Botao>
               <span className="flex-1" />
               <button
+                type="button"
                 onClick={aoSair}
                 className="text-sm text-slate-500 hover:text-red-600"
               >
                 Sair
               </button>
             </div>
-          </div>
+          </form>
         </Cartao>
       </div>
     </div>

@@ -157,13 +157,27 @@ export function ConfigurarFases({
           <Botao variante="neutro" onClick={restaurarPadrao} disabled={salvando}>
             ↺ Restaurar padrão
           </Botao>
-          <Botao onClick={salvar} disabled={salvando || !linhas}>
+          {/* `form=` porque o botão mora no RODAPÉ do `Modal`, fora de
+              `children` — é para isso que o atributo existe */}
+          <Botao
+            type="submit"
+            form="configurar-fases"
+            disabled={salvando || !linhas}
+          >
             {salvando ? 'Salvando…' : 'Salvar fases'}
           </Botao>
         </>
       }
     >
-        <div className="p-5 space-y-4">
+        <form
+          id="configurar-fases"
+          className="p-5 space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (salvando || !linhas) return;
+            void salvar();
+          }}
+        >
           <Alerta tom="aviso">
             Adicione uma nova fase de grupos ou mata-mata e posicione onde quiser
             arrastando pela alça. <b>Excluir uma fase remove também os jogos dela.</b>
@@ -287,6 +301,7 @@ export function ConfigurarFases({
                   </div>
 
                   <button
+                    type="button"
                     title="Excluir fase"
                     onClick={() => {
                       if (linhas.length <= 1) {
@@ -305,6 +320,7 @@ export function ConfigurarFases({
 
               <div className="flex flex-col items-center pt-2">
                 <button
+                  type="button"
                   onClick={() =>
                     setLinhas([
                       ...linhas,
@@ -329,7 +345,7 @@ export function ConfigurarFases({
               </div>
             </div>
           )}
-        </div>
+        </form>
     </Modal>
   );
 }

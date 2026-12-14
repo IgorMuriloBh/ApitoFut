@@ -2611,6 +2611,61 @@ com o anel de foco, Enter → `document.activeElement` é
 `<main id="conteudo">`. Cinco aberturas seguidas sem espera nenhuma, para
 pegar a intermitência do rAF: foco dentro nas cinco.
 
+### Auditoria — fase 6: o teclado, parte 2 — o Enter envia
+
+Segundo commit da fase, separado do primeiro de propósito: o primeiro é
+estreito e pensado, este é largo e mecânico, e revisar junto esconderia
+o primeiro.
+
+**O alcance.** Vinte telas do painel e três arquivos do portal ganharam
+`<form>` com `onSubmit`; o botão principal de cada bloco virou
+`type="submit"`. Os cinco `onKeyDown` de Enter que já existiam
+(`TrocarSenha`, `Atletas`, `Portao`, `Balcao`, `FormularioDeAtleta`)
+viraram submit de verdade, menos o da busca na base, que **fica** —
+`<form>` aninhado é HTML inválido.
+
+**Três formas, não uma.** O bloco solto vira `<form>` no lugar do
+`<div>` que o continha (a classe vai no `<form>`: inserir um nível entre
+o pai `grid`/`flex` e os campos desmonta o layout). O cartão com rodapé
+— `Cartao` emite `<section>`, corpo e rodapé são irmãos — recebe um
+`<form>` em volta dos dois. E o botão que mora no **rodapé do `Modal`**,
+que é prop e não `children`, entra pelo atributo `form=`: "Configurar
+fases", a decisão do empate e a ficha do atleta do portal. Conferido na
+página: `botao.form === formulario` com o botão **fora** do elemento.
+
+**O que ficou de fora, e por quê.** Campo que é filtro — Ajuda,
+Clientes, Admin, base de atletas, o ajuste de coluna extra da
+classificação — não tem o que enviar: a lista se refaz a cada tecla. O
+formulário de lance da Súmula também não: o único campo de texto dele é
+a busca de atleta do modo de campo, e Enter ali significa procurar. A
+etapa 3 do wizard é revisão, sem campo.
+
+**O defeito que só o DOM achou.** Depois da conversão, **treze
+`<button>` crus sem `type`** ficaram dentro de `<form>` — e um
+`<button>` sem `type` dentro de um form É submit. No "Configurar fases"
+o primeiro em ordem de documento era o **🗑 de excluir fase**: o Enter
+no nome da fase apagaria a primeira em vez de salvar. Em "Configurações"
+eram a tira de abas e os botões de ordem do desempate. A varredura por
+texto não vê isso (a tag de abertura em JSX tem cinco linhas e o `type=`
+pode estar em qualquer uma; e um componente definido depois de um
+`<form>` no arquivo não está dentro dele). Quem respondeu foi
+`[...form.elements].filter(e => e.type === 'submit')` na página aberta.
+
+**A verificação, com tecla de verdade.** Login, Portão e Balcão: digitar
+o código e mandar Enter dá o mesmo semáforo de antes — é o caminho do
+leitor de código de barras USB. "Campos e árbitros": Enter no nome do
+árbitro adicionou o árbitro e **não tocou** no bloco de campos ao lado
+(o árbitro de teste foi removido em seguida). "Configurar fases": Enter
+no nome da fase gravou (`PUT .../fases → 200`) e fechou o diálogo. Área
+da equipe do portal: Enter no código de acesso entrou, e Enter na busca
+da base **procurou** sem inscrever ninguém. Em cada tela, o censo dos
+formulários na página: um submit por bloco, e o padrão é o botão certo.
+`Comprar.tsx` **não foi exercitado em tela** — não há evento no banco de
+desenvolvimento, e criar um deixaria registro no ambiente em uso.
+
+**O teclado do celular não sobe sozinho.** Nenhum `autoFocus` novo: os
+quatro do repositório são anteriores a esta fase.
+
 ## 7. Testes
 
 842 testes em 53 arquivos, ~30s, **sem nenhuma dependência de teste**. Runner

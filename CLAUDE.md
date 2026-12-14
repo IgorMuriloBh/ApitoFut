@@ -743,6 +743,52 @@ E duas que só a medição acha:
   a resposta chegava e quem estava digitando o nome voltava para o campo
   de busca. `aoFechar` vive numa ref
 
+### O Enter envia (fase 6 da auditoria — parte 2)
+
+O painel tinha 166 campos de digitação e o Enter enviava em **duas**
+telas; o portal, 40 campos e **nenhuma**. A conversão é mecânica, e as
+regras abaixo são o que a medição mostrou que não é.
+
+- **A classe vai NO `<form>`, não num `<div>` dentro dele.** `<form>` é
+  `display:block`: inserir um nível entre o pai `grid`/`flex` e os
+  campos desmonta o layout. Troca-se o elemento, não se acrescenta um
+- **Um `<form>` por BLOCO de ação, não por tela.** Configurações,
+  Evento, Tabela e Campos e árbitros têm vários "Salvar"
+  independentes; um form por tela faria o Enter num campo disparar o
+  salvar errado
+- **O botão que mora no rodapé do `Modal` entra por `form=`**, não por
+  um `<form>` em volta: o rodapé é prop do componente, fora de
+  `children`, e envolver os dois exigiria um `<form>` dentro do `Modal`
+  que nem todo diálogo quer. Vale para "Configurar fases", para a
+  decisão do empate e para a ficha do atleta do portal, onde `.corpo` e
+  `<footer>` são irmãos que o `globals.css` estiliza
+- **`<form>` aninhado é HTML inválido, então a busca continua no
+  `onKeyDown`** — a base de atletas dentro da inscrição (`Atletas.tsx`,
+  `FormularioDeAtleta.tsx`). O `e.preventDefault()` **antes** do
+  `aoProcurar()` é o que impede que procurar na base inscreva o atleta
+  pela metade
+- **`<button>` cru sem `type` dentro de um `<form>` É submit, e o
+  primeiro em ordem de documento vira o botão padrão do Enter.** Treze
+  deles estavam nessa situação depois da conversão — e no "Configurar
+  fases" o primeiro era o **🗑 de excluir fase**: o Enter apagaria a
+  primeira fase em vez de salvar. `Botao` já emite `type="button"`
+  desde a parte 1; `<button>` cru precisa declarar
+- **Quem confere isso é o DOM, não o texto do arquivo.** A varredura
+  por linha mente: a tag de abertura de um botão em JSX tem cinco
+  linhas, o `type=` pode estar em qualquer uma, e um componente
+  definido depois de um `<form>` no arquivo não está dentro dele.
+  `[...form.elements].filter(e => e.type === 'submit')` na página
+  aberta responde a pergunta certa — foi assim que os treze
+  apareceram
+- **Campo que é FILTRO não vira formulário** — Ajuda, Clientes, Admin,
+  a base de atletas, o ajuste de coluna extra da classificação. Eles
+  refazem a lista a cada tecla: não há o que enviar, e o Enter no meio
+  de uma grade de células não tem destino óbvio
+- **O leitor de código de barras USB do portão e do balcão digita e
+  manda Enter.** Era `onKeyDown`, virou submit de verdade, e **não
+  confere `ocupado`**: numa fila com duas catracas, engolir a leitura
+  calado é pior que duas requisições
+
 ### Empate no mata-mata tem DUAS saídas
 
 - **Encerrar um mata-mata empatado exige uma decisão explícita**:

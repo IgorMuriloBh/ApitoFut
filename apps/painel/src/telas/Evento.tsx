@@ -502,7 +502,14 @@ export function Evento({
         </div>
 
         {lote && (
-          <div className="p-5 border-t border-slate-200 bg-slate-50">
+          <form
+            className="p-5 border-t border-slate-200 bg-slate-50"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (ocupado || !lote.nome.trim()) return;
+              void salvarLote();
+            }}
+          >
             {/* A espécie vem primeiro porque muda o resto do formulário:
                 ficha entrega produto e não tem dia; ingresso tem dia e
                 obedece ao mínimo do gateway. */}
@@ -634,14 +641,14 @@ export function Evento({
               Lote ativo (aparece na página pública)
             </label>
             <div className="flex gap-2">
-              <Botao onClick={salvarLote} disabled={ocupado || !lote.nome.trim()}>
+              <Botao type="submit" disabled={ocupado || !lote.nome.trim()}>
                 Salvar lote
               </Botao>
               <Botao variante="neutro" onClick={() => setLote(null)}>
                 Cancelar
               </Botao>
             </div>
-          </div>
+          </form>
         )}
       </Cartao>
 
@@ -842,7 +849,14 @@ export function Evento({
           )}
 
           {venda.aberta && ativos.length > 0 && (
-            <div className="p-5 border-t border-slate-200">
+            <form
+              className="p-5 border-t border-slate-200"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (ocupado || !venda.nome.trim() || !venda.email.trim()) return;
+                void emitir();
+              }}
+            >
               <div className="grid sm:grid-cols-2 gap-3">
                 <Campo rotulo="Nome do comprador" obrigatorio>
                   <input
@@ -915,12 +929,12 @@ export function Evento({
               </label>
 
               <Botao
-                onClick={emitir}
+                type="submit"
                 disabled={ocupado || !venda.nome.trim() || !venda.email.trim()}
               >
                 {ocupado ? 'Emitindo…' : 'Emitir ingresso(s)'}
               </Botao>
-            </div>
+            </form>
           )}
         </Cartao>
       )}
@@ -1038,7 +1052,23 @@ export function Evento({
           }
         >
           {editando && (
-            <div className="p-5">
+            <form
+              className="p-5"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (ocupado || !cadastro.nome.trim()) return;
+                void agir(async () => {
+                  await api.eventos.atualizar(eventoId, {
+                    nome: cadastro.nome,
+                    descricao: cadastro.descricao || null,
+                    localNome: cadastro.localNome || null,
+                    estado: cadastro.estado || null,
+                    cidade: cadastro.cidade || null,
+                  });
+                  setEditando(false);
+                }, 'Dados salvos.');
+              }}
+            >
               <Campo rotulo="Nome" obrigatorio>
                 <input
                   className={classeEntrada}
@@ -1093,24 +1123,10 @@ export function Evento({
                   }
                 />
               </Campo>
-              <Botao
-                disabled={ocupado || !cadastro.nome.trim()}
-                onClick={() =>
-                  agir(async () => {
-                    await api.eventos.atualizar(eventoId, {
-                      nome: cadastro.nome,
-                      descricao: cadastro.descricao || null,
-                      localNome: cadastro.localNome || null,
-                      estado: cadastro.estado || null,
-                      cidade: cadastro.cidade || null,
-                    });
-                    setEditando(false);
-                  }, 'Dados salvos.')
-                }
-              >
+              <Botao type="submit" disabled={ocupado || !cadastro.nome.trim()}>
                 Salvar
               </Botao>
-            </div>
+            </form>
           )}
           {!editando && (
             <p className="px-5 py-4 text-sm text-slate-500">

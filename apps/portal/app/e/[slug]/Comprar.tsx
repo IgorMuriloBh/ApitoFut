@@ -304,7 +304,14 @@ export function Comprar({ slug, lotes }: { slug: string; lotes: Lote[] }) {
       )}
 
       {total > 0 && (
-        <div style={{ marginTop: 16 }}>
+        <form
+          style={{ marginTop: 16 }}
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (enviando || !preenchido || !previa || abaixoDoMinimo) return;
+            void comprar();
+          }}
+        >
           <Campo rotulo="Seu nome" obrigatorio>
             <input
               value={dados.nome}
@@ -381,8 +388,7 @@ export function Comprar({ slug, lotes }: { slug: string; lotes: Lote[] }) {
           {erro && <p className="aviso">{erro}</p>}
 
           <button
-            type="button"
-            onClick={comprar}
+            type="submit"
             disabled={enviando || !preenchido || !previa || abaixoDoMinimo}
             style={{
               width: '100%',
@@ -411,7 +417,7 @@ export function Comprar({ slug, lotes }: { slug: string; lotes: Lote[] }) {
               ? 'Entrada gratuita: o ingresso sai na hora, sem pagamento.'
               : 'Seu ingresso fica reservado por 30 minutos enquanto o pagamento não cai.'}
           </p>
-        </div>
+        </form>
       )}
     </div>
   );

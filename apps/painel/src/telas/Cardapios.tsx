@@ -162,7 +162,28 @@ function FormularioDoCardapio({
 
   return (
     <Cartao titulo={inicial ? 'Editar cardápio' : 'Novo cardápio'}>
-      <div className="p-5 space-y-3">
+      <form
+        className="p-5 space-y-3"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (salvando || !nome.trim()) return;
+          setErro(null);
+          setSalvando(true);
+          try {
+            await aoSalvar({
+              ...(inicial && { id: inicial.id }),
+              nome: nome.trim(),
+              descricao: descricao.trim() || null,
+              padrao,
+              ...(inicial && { ativo }),
+            });
+          } catch (err) {
+            setErro(err instanceof Error ? err.message : 'Falha ao salvar.');
+          } finally {
+            setSalvando(false);
+          }
+        }}
+      >
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="text-sm">
             <span className="block mb-1 font-medium">Nome</span>
@@ -212,33 +233,14 @@ function FormularioDoCardapio({
         {erro && <Alerta tom="erro">{erro}</Alerta>}
 
         <div className="flex gap-2">
-          <Botao
-            disabled={salvando || !nome.trim()}
-            onClick={async () => {
-              setErro(null);
-              setSalvando(true);
-              try {
-                await aoSalvar({
-                  ...(inicial && { id: inicial.id }),
-                  nome: nome.trim(),
-                  descricao: descricao.trim() || null,
-                  padrao,
-                  ...(inicial && { ativo }),
-                });
-              } catch (e) {
-                setErro(e instanceof Error ? e.message : 'Falha ao salvar.');
-              } finally {
-                setSalvando(false);
-              }
-            }}
-          >
+          <Botao type="submit" disabled={salvando || !nome.trim()}>
             {salvando ? 'Salvando…' : 'Salvar'}
           </Botao>
           <Botao variante="neutro" onClick={aoFechar}>
             Cancelar
           </Botao>
         </div>
-      </div>
+      </form>
     </Cartao>
   );
 }
@@ -301,6 +303,31 @@ function EditorDoCardapio({
     porGrupo.set(p.grupo, lista);
   }
 
+  async function salvarItens() {
+    setSalvando(true);
+    try {
+      const itens = [...escolhidos].map((produtoId, ordem) => {
+        const texto = (precos[produtoId] ?? '').trim();
+        const centavos = texto ? centavosDeTexto(texto) : null;
+        if (texto && centavos === null) {
+          throw new Error(
+            `Preço inválido em um dos itens: "${texto}". Use algo como 12,00.`,
+          );
+        }
+        return { produtoId, precoCentavos: centavos, ordem };
+      });
+
+      await api.salvarItensDoCardapio(cardapioId, itens);
+      setAviso(`${itens.length} item(ns) salvo(s) neste cardápio.`);
+      await carregar();
+      await aoMudar();
+    } catch (e) {
+      aoFalhar(e instanceof Error ? e.message : 'Falha ao salvar.');
+    } finally {
+      setSalvando(false);
+    }
+  }
+
   const alternar = (produtoId: string) => {
     const copia = new Set(escolhidos);
     if (copia.has(produtoId)) copia.delete(produtoId);
@@ -343,6 +370,17 @@ function EditorDoCardapio({
           />
         )}
 
+        {/* o form começa DEPOIS do cabeçalho: ele também é um form, e
+            `<form>` dentro de `<form>` é HTML inválido. O `space-y-4`
+            vem junto para a lista e o rodapé continuarem espaçados como
+            quando eram filhos diretos do corpo. */}
+        <form
+          className="space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!salvando) void salvarItens();
+          }}
+        >
         {dados.catalogo.length === 0 ? (
           <p className="text-sm text-slate-500">
             O catálogo está vazio. Cadastre produtos em <b>Produtos</b> antes de
@@ -408,35 +446,7 @@ function EditorDoCardapio({
         </p>
 
         <div className="flex flex-wrap gap-2">
-          <Botao
-            disabled={salvando}
-            onClick={async () => {
-              setSalvando(true);
-              try {
-                const itens = [...escolhidos].map((produtoId, ordem) => {
-                  const texto = (precos[produtoId] ?? '').trim();
-                  const centavos = texto ? centavosDeTexto(texto) : null;
-                  if (texto && centavos === null) {
-                    throw new Error(
-                      `Preço inválido em um dos itens: "${texto}". Use algo como 12,00.`,
-                    );
-                  }
-                  return { produtoId, precoCentavos: centavos, ordem };
-                });
-
-                await api.salvarItensDoCardapio(cardapioId, itens);
-                setAviso(
-                  `${itens.length} item(ns) salvo(s) neste cardápio.`,
-                );
-                await carregar();
-                await aoMudar();
-              } catch (e) {
-                aoFalhar(e instanceof Error ? e.message : 'Falha ao salvar.');
-              } finally {
-                setSalvando(false);
-              }
-            }}
-          >
+          <Botao type="submit" disabled={salvando}>
             {salvando ? 'Salvando…' : `Salvar ${escolhidos.size} item(ns)`}
           </Botao>
 
@@ -453,6 +463,7 @@ function EditorDoCardapio({
             Apagar cardápio
           </Botao>
         </div>
+        </form>
       </div>
     </Cartao>
   );

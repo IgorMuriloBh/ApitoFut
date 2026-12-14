@@ -352,29 +352,28 @@ export function Balcao() {
 
           <div className="border-t border-slate-200 pt-4">
             <p className="text-sm font-medium mb-1.5">Ou digite o código da ficha</p>
-            <div className="flex gap-2 flex-wrap">
+            {/* como no Portão: é por aqui que entra o leitor USB, que
+                digita e manda Enter. O submit não confere `ocupado` —
+                ver o comentário em `Portao.tsx`. */}
+            <form
+              className="flex gap-2 flex-wrap"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!manual.trim()) return;
+                void resolver(manual.trim());
+                setManual('');
+              }}
+            >
               <input
                 className={`${classeEntrada} flex-1 min-w-[200px] font-mono uppercase`}
                 value={manual}
                 onChange={(e) => setManual(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && manual.trim()) {
-                    void resolver(manual.trim());
-                    setManual('');
-                  }
-                }}
                 placeholder="ABCD-EFGH-JKMN"
               />
-              <Botao
-                disabled={ocupado || !manual.trim()}
-                onClick={() => {
-                  void resolver(manual.trim());
-                  setManual('');
-                }}
-              >
+              <Botao type="submit" disabled={ocupado || !manual.trim()}>
                 {entregar && podeEntregar ? 'Entregar' : 'Conferir'}
               </Botao>
-            </div>
+            </form>
             <p className="text-xs text-slate-500 mt-1">
               Pode colar o link inteiro da ficha — o sistema acha o código
               dentro dele.

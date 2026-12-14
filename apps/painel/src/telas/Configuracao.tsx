@@ -242,7 +242,18 @@ export function Configuracao({ competicao }: { competicao: CompeticaoDoPainel })
   const colunasVisiveis = cfg.opcoes.colunas.filter((c) => cfg.colunas[c]);
 
   return (
-    <div className="space-y-4">
+    /* aqui o form é da TELA inteira, e não de um bloco, porque a tela
+       inteira tem uma ação só: "Salvar configuração". Os campos de
+       número estão espalhados por sete cartões, e o botão mora no
+       cabeçalho — o Enter num deles salva tudo, que é o que a tela já
+       fazia pelo botão. */
+    <form
+      className="space-y-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!salvando && podeEscrever('estrutura')) void salvar();
+      }}
+    >
       <Cartao>
         <div className="p-4 flex flex-wrap gap-3 items-center">
           <label className="text-sm font-medium">Configurando a categoria:</label>
@@ -272,7 +283,7 @@ export function Configuracao({ competicao }: { competicao: CompeticaoDoPainel })
               ⧉ Replicar para as outras
             </Botao>
           )}
-          <Botao disabled={salvando || !podeEscrever('estrutura')} onClick={salvar}>
+          <Botao type="submit" disabled={salvando || !podeEscrever('estrutura')}>
             {salvando ? 'Salvando…' : 'Salvar configuração'}
           </Botao>
         </div>
@@ -284,7 +295,7 @@ export function Configuracao({ competicao }: { competicao: CompeticaoDoPainel })
       <BarraDeAcao
         visivel={sujo && podeEscrever('estrutura')}
         acao={
-          <Botao disabled={salvando} onClick={salvar}>
+          <Botao type="submit" disabled={salvando}>
             {salvando ? 'Salvando…' : 'Salvar'}
           </Botao>
         }
@@ -306,6 +317,7 @@ export function Configuracao({ competicao }: { competicao: CompeticaoDoPainel })
       >
         {ABAS.map(([chave, rotulo]) => (
           <button
+            type="button"
             key={chave}
             onClick={() => setAba(chave)}
             aria-current={aba === chave ? 'page' : undefined}
@@ -455,6 +467,7 @@ export function Configuracao({ competicao }: { competicao: CompeticaoDoPainel })
                       {ROTULO_COLUNA[d.criterio] ?? d.criterio}
                     </span>
                     <button
+                      type="button"
                       title={
                         d.direcao === 'DESC'
                           ? 'Maior valor classifica melhor'
@@ -478,6 +491,7 @@ export function Configuracao({ competicao }: { competicao: CompeticaoDoPainel })
                       {d.direcao}
                     </button>
                     <button
+                      type="button"
                       disabled={i === 0}
                       onClick={() => {
                         const lista = [...cfg.desempate];
@@ -490,6 +504,7 @@ export function Configuracao({ competicao }: { competicao: CompeticaoDoPainel })
                       ↑
                     </button>
                     <button
+                      type="button"
                       disabled={i === cfg.desempate.length - 1}
                       onClick={() => {
                         const lista = [...cfg.desempate];
@@ -502,6 +517,7 @@ export function Configuracao({ competicao }: { competicao: CompeticaoDoPainel })
                       ↓
                     </button>
                     <button
+                      type="button"
                       onClick={() =>
                         mexer({
                           desempate: cfg.desempate.filter(
@@ -708,6 +724,6 @@ export function Configuracao({ competicao }: { competicao: CompeticaoDoPainel })
           </div>
         </Cartao>
       )}
-    </div>
+    </form>
   );
 }

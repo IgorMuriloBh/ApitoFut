@@ -872,8 +872,8 @@ ETAPAS = [
     {
         "n": 19,
         "titulo": "Operar sem o mouse",
-        "objetivo": "Percorrer uma tela só com Tab e Esc, como quem lança "
-                    "dezenas de cadastros seguidos.",
+        "objetivo": "Percorrer uma tela só com Tab, Enter e Esc, como quem "
+                    "lança dezenas de cadastros seguidos.",
         "passos": [
             ("Abra qualquer tela do painel, clique uma vez na área vazia "
              "do topo e aperte <b>Tab</b> uma vez.",
@@ -904,6 +904,24 @@ ETAPAS = [
              "aperte Esc.",
              "Fecha igual. O portal é outra aplicação, mas a regra é a "
              "mesma."),
+            ("Vá em <b>Equipes › “+ Nova equipe”</b>, digite o nome e "
+             "aperte <b>Enter</b> sem procurar o botão.",
+             "A equipe é salva. O Enter envia o formulário em que você "
+             "está — vale em todo cadastro do sistema."),
+            ("Em <b>Campos e árbitros</b>, digite um nome no bloco de "
+             "<b>árbitros</b> e aperte Enter.",
+             "O árbitro entra, e o bloco de <b>campos</b>, ao lado, "
+             "continua vazio. Cada bloco de salvar é independente: o "
+             "Enter nunca dispara o do vizinho."),
+            ("Em <b>Portão</b>, deixe o cursor no campo de código, digite "
+             "um código qualquer e aperte Enter.",
+             "Vem o semáforo de sempre. É por aqui que o <b>leitor de "
+             "código de barras USB</b> trabalha: ele digita o código e "
+             "manda Enter sozinho, um ingresso atrás do outro."),
+            ("Abra <b>Ajuda</b> e digite no campo de busca.",
+             "A lista se refaz enquanto você digita, e o Enter não faz "
+             "nada — não há o que enviar. Campo de filtro é assim de "
+             "propósito."),
         ],
         "observar": "Esta etapa é curta de fazer e a mais fácil de pular. "
                     "Ela existe porque a secretaria lança atletas em série, "

@@ -161,7 +161,17 @@ function Formulario({
     setDados({ ...dados, ...mudanca });
 
   return (
-    <div key={inicial} className="mt-3 grid sm:grid-cols-2 md:grid-cols-4 gap-3">
+    /* a classe vai NO `<form>`: trocar o elemento, não acrescentar um
+       nível entre a grade e os campos */
+    <form
+      key={inicial}
+      className="mt-3 grid sm:grid-cols-2 md:grid-cols-4 gap-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (ocupado || !dados.nome?.trim()) return;
+        void aoSalvar(dados);
+      }}
+    >
       <Campo rotulo="Nome" obrigatorio>
         <input
           className={classeEntrada}
@@ -278,13 +288,10 @@ function Formulario({
         <Botao variante="neutro" onClick={aoCancelar}>
           Cancelar
         </Botao>
-        <Botao
-          disabled={ocupado || !dados.nome?.trim()}
-          onClick={() => aoSalvar(dados)}
-        >
+        <Botao type="submit" disabled={ocupado || !dados.nome?.trim()}>
           {ocupado ? 'Salvando…' : 'Salvar'}
         </Botao>
       </div>
-    </div>
+    </form>
   );
 }

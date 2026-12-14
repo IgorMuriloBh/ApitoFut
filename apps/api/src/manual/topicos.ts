@@ -831,7 +831,7 @@ export const TOPICOS: TopicoDoManual[] = [
   {
     id: 'teclado',
     titulo: 'Usar o sistema pelo teclado',
-    resumo: 'Tab para andar, Esc para fechar, sem tirar a mão do teclado.',
+    resumo: 'Tab para andar, Enter para enviar, Esc para fechar.',
     corpo: [
       'A secretaria lança dezenas de atletas seguidos, e tirar a mão do teclado para pegar o mouse a cada campo é o que faz esse trabalho demorar. O sistema é operável só pelo teclado.',
       '**Tab** anda para o controle seguinte, **Shift+Tab** volta. O controle em que você está fica com um anel colorido em volta — se não vê o anel, você não está no sistema, está na barra do navegador.',
@@ -839,9 +839,13 @@ export const TOPICOS: TopicoDoManual[] = [
       'Enquanto uma dessas janelas está aberta, o Tab **fica dentro dela**: chegando ao último controle, o próximo Tab volta ao primeiro. Nada do que está atrás é alcançado por engano.',
       'Ao abrir a janela o cursor já entra nela, e ao fechar ele volta exatamente para o botão que a abriu — você continua de onde parou, sem recomeçar do topo da página.',
       'O **primeiro Tab de cada tela** mostra o atalho "Pular para o conteúdo". Apertando Enter nele, você salta o menu inteiro e cai direto no miolo da tela. Sem ele seriam 17 Tabs até o primeiro dado.',
+      '**Enter envia o formulário em que você está.** Terminou de digitar o nome da equipe? Enter salva, sem procurar o botão. Vale em todo cadastro do sistema, no painel e na área da equipe.',
+      'A tela que tem **vários blocos de salvar** — Configurações, Campos e árbitros, a programação de um jogo — trata cada bloco separadamente: o Enter dispara o salvar **daquele bloco**, nunca o do vizinho.',
+      'No **portão** e no **balcão**, o leitor de código de barras USB digita o código e manda Enter sozinho: é só deixar o cursor no campo e passar os ingressos um atrás do outro.',
+      'Onde o campo é **filtro** — a busca da Ajuda, a base de atletas, a lista de clientes — não há o que enviar: a lista já se refaz enquanto você digita.',
     ],
     palavras:
-      'teclado tab esc escape atalho sem mouse acessibilidade navegar fechar janela modal cursor foco pular menu leitor de tela rapido digitar',
+      'teclado tab esc escape enter atalho sem mouse acessibilidade navegar fechar janela modal cursor foco pular menu leitor de tela rapido digitar enviar salvar formulario leitor de codigo de barras usb portao balcao',
     onde: ['painel', 'portal'],
   },
   {

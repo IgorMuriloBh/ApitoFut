@@ -372,29 +372,31 @@ export function Portao() {
             <p className="text-sm font-medium mb-1.5">
               Ou digite o código do ingresso
             </p>
-            <div className="flex gap-2 flex-wrap">
+            {/* `<form>` e não `onKeyDown`: o leitor de código de barras
+                USB digita o código e manda Enter, e é assim que ele
+                entra. O submit NÃO confere `ocupado`, igual ao Enter que
+                havia aqui — numa fila com duas catracas, engolir a
+                leitura calado é pior que duas requisições. O botão
+                continua desabilitado, que é a dica visual. */}
+            <form
+              className="flex gap-2 flex-wrap"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!manual.trim()) return;
+                void resolver(manual.trim());
+                setManual('');
+              }}
+            >
               <input
                 className={`${classeEntrada} flex-1 min-w-[200px] font-mono uppercase`}
                 value={manual}
                 onChange={(e) => setManual(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && manual.trim()) {
-                    void resolver(manual.trim());
-                    setManual('');
-                  }
-                }}
                 placeholder="ABCD-EFGH-JKMN"
               />
-              <Botao
-                disabled={ocupado || !manual.trim()}
-                onClick={() => {
-                  void resolver(manual.trim());
-                  setManual('');
-                }}
-              >
+              <Botao type="submit" disabled={ocupado || !manual.trim()}>
                 {baixar && podeBaixar ? 'Dar baixa' : 'Conferir'}
               </Botao>
-            </div>
+            </form>
             <p className="text-xs text-slate-500 mt-1">
               Pode colar o link inteiro do ingresso — o sistema acha o código
               dentro dele.

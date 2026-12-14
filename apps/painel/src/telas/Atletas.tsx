@@ -248,6 +248,16 @@ function FormularioDeInscricao({
 
   return (
     <Cartao titulo="Inscrever atleta">
+      {/* o `<form>` envolve o corpo E o rodapé, que são irmãos dentro do
+          `Cartao`: o botão de enviar tem de estar DENTRO do form para o
+          Enter alcançá-lo. `<form>` é `display:block`, e os dois
+          continuam empilhados como antes. */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!salvando) void enviar(!!aviso);
+        }}
+      >
       <div className="p-5">
         {erro && (
           <div className="mb-4">
@@ -336,7 +346,16 @@ function FormularioDeInscricao({
                   value={busca}
                   onChange={(e) => setBusca(e.target.value)}
                   placeholder="Nome do atleta (mín. 2 letras)"
-                  onKeyDown={(e) => e.key === 'Enter' && procurar()}
+                  /* aqui o Enter continua sendo `onKeyDown` e não um
+                     `<form>` próprio: `<form>` dentro de `<form>` é HTML
+                     inválido, e o de fora é o que inscreve. O
+                     `preventDefault` é obrigatório — sem ele, buscar na
+                     base também INSCREVERIA. */
+                  onKeyDown={(e) => {
+                    if (e.key !== 'Enter') return;
+                    e.preventDefault();
+                    procurar();
+                  }}
                 />
                 <Botao variante="neutro" onClick={procurar}>
                   Buscar
@@ -347,6 +366,7 @@ function FormularioDeInscricao({
               <div className="border border-slate-200 rounded-lg divide-y divide-slate-100 mb-4 max-h-48 overflow-auto">
                 {achados.map((a) => (
                   <button
+                    type="button"
                     key={a.id}
                     onClick={() => setAtletaId(a.id)}
                     className={`w-full text-left px-3 py-2 text-sm ${
@@ -380,10 +400,11 @@ function FormularioDeInscricao({
         <Botao variante="neutro" onClick={aoFechar}>
           Cancelar
         </Botao>
-        <Botao onClick={() => enviar(!!aviso)} disabled={salvando}>
+        <Botao type="submit" disabled={salvando}>
           {salvando ? 'Inscrevendo…' : aviso ? 'Inscrever mesmo assim' : 'Inscrever'}
         </Botao>
       </footer>
+      </form>
     </Cartao>
   );
 }

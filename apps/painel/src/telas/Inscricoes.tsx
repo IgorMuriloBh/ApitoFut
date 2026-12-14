@@ -241,7 +241,13 @@ function ValorDaInscricao({
   return (
     <Cartao titulo="Valor da inscrição" sub="Por categoria, como todo o resto da configuração">
       <div className="p-4 space-y-3">
-        <div className="flex flex-wrap gap-3 items-end">
+        <form
+          className="flex flex-wrap gap-3 items-end"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!salvando) void salvar();
+          }}
+        >
           <label className="text-sm">
             <span className="block mb-1 font-medium">Valor</span>
             <input
@@ -263,10 +269,10 @@ function ValorDaInscricao({
               <option value="atleta">atleta inscrito</option>
             </select>
           </label>
-          <Botao onClick={salvar} disabled={salvando}>
+          <Botao type="submit" disabled={salvando}>
             {salvando ? 'Salvando…' : 'Salvar'}
           </Botao>
-        </div>
+        </form>
 
         {erro && <Alerta tom="erro">{erro}</Alerta>}
 
@@ -512,6 +518,24 @@ function FormularioDeCobranca({
   const [telefone, setTelefone] = useState('');
   const [emitindo, setEmitindo] = useState(false);
 
+  async function cobrar() {
+    setEmitindo(true);
+    try {
+      const cobranca = await api.cobrarInscricao(categoriaId, equipe.timeId, {
+        nome,
+        email,
+        documento,
+        telefone,
+        metodo: 'pix',
+      });
+      await aoEmitir(cobranca);
+    } catch (e) {
+      aoErrar(e instanceof Error ? e.message : 'Falha ao cobrar.');
+    } finally {
+      setEmitindo(false);
+    }
+  }
+
   useEffect(() => {
     api
       .previaDaInscricao(categoriaId, equipe.timeId)
@@ -520,7 +544,13 @@ function FormularioDeCobranca({
   }, [categoriaId, equipe.timeId, aoErrar]);
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+    <form
+      className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!emitindo) void cobrar();
+      }}
+    >
       <p className="text-sm font-medium">Cobrar a inscrição de {equipe.nome}</p>
 
       {previa && (
@@ -580,31 +610,14 @@ function FormularioDeCobranca({
       </p>
 
       <div className="flex gap-2">
-        <Botao
-          disabled={emitindo}
-          onClick={async () => {
-            setEmitindo(true);
-            try {
-              const cobranca = await api.cobrarInscricao(
-                categoriaId,
-                equipe.timeId,
-                { nome, email, documento, telefone, metodo: 'pix' },
-              );
-              await aoEmitir(cobranca);
-            } catch (e) {
-              aoErrar(e instanceof Error ? e.message : 'Falha ao cobrar.');
-            } finally {
-              setEmitindo(false);
-            }
-          }}
-        >
+        <Botao type="submit" disabled={emitindo}>
           {emitindo ? 'Gerando Pix…' : 'Gerar cobrança Pix'}
         </Botao>
         <Botao variante="neutro" onClick={aoFechar}>
           Cancelar
         </Botao>
       </div>
-    </div>
+    </form>
   );
 }
 
@@ -625,7 +638,19 @@ function FormularioDeLiberacao({
   ];
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+    <form
+      className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (enviando || motivo.trim().length < 3) return;
+        setEnviando(true);
+        try {
+          await aoLiberar(motivo.trim());
+        } finally {
+          setEnviando(false);
+        }
+      }}
+    >
       <p className="text-sm font-medium">Liberar sem passar pela plataforma</p>
       <p className="text-xs text-slate-500">
         O valor não entra no relatório de repasse — a plataforma não recebeu
@@ -653,24 +678,14 @@ function FormularioDeLiberacao({
       />
 
       <div className="flex gap-2">
-        <Botao
-          disabled={enviando || motivo.trim().length < 3}
-          onClick={async () => {
-            setEnviando(true);
-            try {
-              await aoLiberar(motivo.trim());
-            } finally {
-              setEnviando(false);
-            }
-          }}
-        >
+        <Botao type="submit" disabled={enviando || motivo.trim().length < 3}>
           Liberar inscrição
         </Botao>
         <Botao variante="neutro" onClick={aoFechar}>
           Cancelar
         </Botao>
       </div>
-    </div>
+    </form>
   );
 }
 

@@ -476,23 +476,34 @@ function DecisaoDoEmpate({
           <Botao variante="neutro" onClick={aoFechar}>
             Cancelar
           </Botao>
+          {/* `form=` e não um `<form>` em volta: o botão de enviar mora
+              no RODAPÉ do `Modal`, fora de `children`, e é para isso que
+              o atributo existe. Envolver os dois exigiria um `<form>`
+              dentro do componente, que nem todo modal quer. */}
           <Botao
+            type="submit"
+            form="decisao-do-empate"
             variante="perigo"
             disabled={penaltis && !placarValido}
-            onClick={() =>
-              aoDecidir(
-                penaltis
-                  ? { penaltis: { mandante: m, visitante: v } }
-                  : { empateAceito: true },
-              )
-            }
           >
             ⏹ Encerrar partida
           </Botao>
         </>
       }
     >
-        <div className="p-5 space-y-3">
+        <form
+          id="decisao-do-empate"
+          className="p-5 space-y-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (penaltis && !placarValido) return;
+            aoDecidir(
+              penaltis
+                ? { penaltis: { mandante: m, visitante: v } }
+                : { empateAceito: true },
+            );
+          }}
+        >
           <label className="flex gap-3 items-start border border-slate-200 rounded-xl p-3 cursor-pointer has-[:checked]:border-marca has-[:checked]:bg-marca/5">
             <input
               type="radio"
@@ -560,7 +571,7 @@ function DecisaoDoEmpate({
               )}
             </div>
           )}
-        </div>
+        </form>
     </Modal>
   );
 }
@@ -596,6 +607,7 @@ function BotoesDeLance({
           const l = aparenciaDoLance(tipo);
           return (
             <button
+              type="button"
               key={tipo}
               onClick={() => aoEscolher(tipo)}
               className="min-h-[88px] flex flex-col items-center justify-center gap-1 rounded-xl border border-slate-300 bg-white px-2 text-center transition hover:border-marca hover:bg-slate-50"
@@ -830,6 +842,7 @@ function SeletorDeEquipe({
       <div className="grid grid-cols-2 gap-2">
         {[mandante, visitante].map((e) => (
           <button
+            type="button"
             key={e.id}
             onClick={() => aoMudar(e.id)}
             aria-pressed={valor === e.id}
@@ -930,6 +943,7 @@ function SeletorDeAtleta({
         <div className="grid grid-cols-3 gap-2">
           {opcional && (
             <button
+              type="button"
               onClick={() => aoMudar('')}
               aria-pressed={valor === ''}
               className={`min-h-[72px] flex items-center justify-center rounded-xl border-2 px-1 text-xs transition ${
@@ -943,6 +957,7 @@ function SeletorDeAtleta({
           )}
           {visiveis.map((a) => (
             <button
+              type="button"
               key={a.atletaId}
               onClick={() => aoMudar(a.atletaId)}
               aria-pressed={valor === a.atletaId}

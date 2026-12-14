@@ -215,6 +215,14 @@ function FormularioDeEquipe({
 
   return (
     <Cartao titulo={equipe ? `Editar ${equipe.nome}` : 'Nova equipe'}>
+      {/* o form envolve corpo e rodapé: o botão que envia precisa estar
+          dentro dele para o Enter alcançá-lo */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!salvando) void salvar();
+        }}
+      >
       <div className="p-5">
         {erro && (
           <div className="mb-4">
@@ -295,10 +303,11 @@ function FormularioDeEquipe({
         <Botao variante="neutro" onClick={aoFechar}>
           Cancelar
         </Botao>
-        <Botao onClick={salvar} disabled={salvando}>
+        <Botao type="submit" disabled={salvando}>
           {salvando ? 'Salvando…' : 'Salvar equipe'}
         </Botao>
       </footer>
+      </form>
     </Cartao>
   );
 }

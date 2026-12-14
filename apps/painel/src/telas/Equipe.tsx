@@ -163,7 +163,13 @@ export function Equipe() {
 
       {convidando && (
         <Cartao titulo="Convidar pessoa" sub="O acesso vale para todas as suas competições">
-          <div className="p-5 space-y-4">
+          <form
+            className="p-5 space-y-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!salvando) void convidar();
+            }}
+          >
             <div className="grid sm:grid-cols-2 gap-4">
               <Campo rotulo="Nome" dica="Como aparece na lista e na autoria dos lançamentos.">
                 <input
@@ -214,11 +220,11 @@ export function Equipe() {
               <Botao variante="neutro" onClick={() => setConvidando(false)}>
                 Cancelar
               </Botao>
-              <Botao onClick={() => void convidar()} disabled={salvando}>
+              <Botao type="submit" disabled={salvando}>
                 {salvando ? 'Convidando…' : 'Convidar'}
               </Botao>
             </div>
-          </div>
+          </form>
         </Cartao>
       )}
 

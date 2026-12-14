@@ -137,6 +137,14 @@ export function Wizard({
       {etapa === 1 && (
         <div className="grid md:grid-cols-[1fr_320px] gap-5">
           <Cartao titulo="Dados do campeonato" sub="RF003 — Cadastro de competição">
+            {/* o form envolve corpo e rodapé: "Continuar" precisa estar
+                dentro dele para o Enter alcançá-lo */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                avancarDaEtapa1();
+              }}
+            >
             <div className="p-5">
               <Campo rotulo="Nome do campeonato" obrigatorio>
                 <input
@@ -264,8 +272,9 @@ export function Wizard({
               </Campo>
             </div>
             <footer className="px-5 py-3 border-t border-slate-200 bg-slate-50 flex justify-end">
-              <Botao onClick={avancarDaEtapa1}>Continuar →</Botao>
+              <Botao type="submit">Continuar →</Botao>
             </footer>
+            </form>
           </Cartao>
 
           <div className="space-y-4">
@@ -315,6 +324,15 @@ export function Wizard({
             ))}
           </div>
 
+          {/* o form envolve corpo e rodapé: "Finalizar categorias"
+              precisa estar dentro dele para o Enter alcançá-lo. A tira de
+              abas fica FORA — trocar de categoria não é enviar. */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              setEtapa(3);
+            }}
+          >
           <div className="p-5">
             <div className="mb-4">
               <Alerta tom="aviso">
@@ -452,9 +470,10 @@ export function Wizard({
               <Botao variante="neutro" onClick={adicionarCategoria}>
                 ＋ Adicionar mais categorias
               </Botao>
-              <Botao onClick={() => setEtapa(3)}>Finalizar categorias →</Botao>
+              <Botao type="submit">Finalizar categorias →</Botao>
             </div>
           </footer>
+          </form>
         </Cartao>
       )}
 

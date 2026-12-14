@@ -486,7 +486,19 @@ export function Competicao({
           </Cartao>
 
           <Cartao titulo="Domínio próprio" sub="RF002 — white-label por CNAME">
-            <div className="p-5">
+            {/* um form por BLOCO de ação, não por tela: esta é uma das
+                três seções independentes da Visão geral, e o Enter aqui
+                não pode salvar o status nem o regulamento. Os outros dois
+                blocos não viraram form porque não têm campo de texto —
+                rádio não dispara envio implícito, e Enter dentro de
+                `<textarea>` é quebra de linha. */}
+            <form
+              className="p-5"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!salvandoDominio) void salvarDominio();
+              }}
+            >
               <p className="text-xs text-slate-500 mb-3">
                 Aponte um <b>CNAME</b> do seu domínio para o portal e a
                 competição passa a responder no endereço da sua federação, sem{' '}
@@ -521,7 +533,7 @@ export function Competicao({
               />
 
               <Botao
-                onClick={salvarDominio}
+                type="submit"
                 disabled={salvandoDominio}
                 variante="neutro"
                 className="w-full mt-3"
@@ -537,7 +549,7 @@ export function Competicao({
                   abre o portal.
                 </p>
               )}
-            </div>
+            </form>
           </Cartao>
 
           {/* Ocupa a largura inteira: regulamento é texto corrido, e numa

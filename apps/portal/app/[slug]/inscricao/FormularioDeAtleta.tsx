@@ -167,7 +167,18 @@ export default function FormularioDeAtleta({
           </p>
         </header>
 
-        <div className="corpo">
+        {/* `form=` no botão do rodapé em vez de um `<form>` em volta dos
+            dois: `.corpo` e `<footer>` são irmãos dentro de `.modal`, e o
+            CSS do portal estiliza `.modal > footer` */}
+        <form
+          className="corpo"
+          id="ficha-do-atleta"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (bloqueado) return;
+            void salvar(!!avisos);
+          }}
+        >
           {avisos && (
             <div className="alerta-caixa">
               <b>⚠️ Ano de nascimento fora da faixa da categoria</b>
@@ -272,13 +283,18 @@ export default function FormularioDeAtleta({
               Esta categoria pede apenas o nome do atleta.
             </p>
           )}
-        </div>
+        </form>
 
         <footer>
-          <button className="neutro" onClick={aoFechar} disabled={ocupado}>
+          <button
+            type="button"
+            className="neutro"
+            onClick={aoFechar}
+            disabled={ocupado}
+          >
             Cancelar
           </button>
-          <button disabled={bloqueado} onClick={() => void salvar(!!avisos)}>
+          <button type="submit" form="ficha-do-atleta" disabled={bloqueado}>
             {ocupado
               ? 'Salvando…'
               : avisos
@@ -464,7 +480,7 @@ function BuscaNaBase({
         <b>Atleta da base:</b> {escolhido.nome}
         {escolhido.competicoes && ` — já inscrito em ${escolhido.competicoes}`}
         <div style={{ marginTop: 8 }}>
-          <button className="neutro" onClick={aoLimpar}>
+          <button type="button" className="neutro" onClick={aoLimpar}>
             Cadastrar outro atleta
           </button>
         </div>
@@ -486,6 +502,10 @@ function BuscaNaBase({
           value={busca}
           placeholder="Nome do atleta"
           onChange={(e) => setBusca(e.target.value)}
+          /* o Enter fica no `onKeyDown`, e não vira submit: a busca mora
+             DENTRO da ficha, e `<form>` aninhado é HTML inválido. O
+             `preventDefault` é o que impede que procurar na base
+             inscreva o atleta pela metade. */
           onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), aoProcurar())}
         />
         <button type="button" className="neutro" onClick={aoProcurar}>

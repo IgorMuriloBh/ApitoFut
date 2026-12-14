@@ -134,7 +134,14 @@ export function Produtos() {
 
       {form && (
         <Cartao titulo={form.id ? 'Editar produto' : 'Novo produto'}>
-          <div className="p-5">
+          <form
+            className="p-5"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (ocupado || !form.grupo.trim() || !form.nome.trim()) return;
+              void salvar();
+            }}
+          >
             <div className="grid sm:grid-cols-[1fr_2fr] gap-3">
               <Campo
                 rotulo="Grupo"
@@ -202,7 +209,7 @@ export function Produtos() {
 
             <div className="flex gap-2 mt-4">
               <Botao
-                onClick={salvar}
+                type="submit"
                 disabled={ocupado || !form.grupo.trim() || !form.nome.trim()}
               >
                 Salvar produto
@@ -211,7 +218,7 @@ export function Produtos() {
                 Cancelar
               </Botao>
             </div>
-          </div>
+          </form>
         </Cartao>
       )}
 

@@ -62,6 +62,7 @@ export function Modal({
             {sub && <div className="text-xs text-slate-500">{sub}</div>}
           </div>
           <button
+            type="button"
             onClick={aoFechar}
             aria-label={`Fechar ${titulo}`}
             className={`${classeAcao} text-slate-400 hover:text-slate-700 text-lg leading-none`}

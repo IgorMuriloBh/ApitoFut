@@ -715,7 +715,13 @@ function LinhaDeJogo({
 
       {editandoRotulos && (
         <div className="mt-2 pl-2 border-l-2 border-sky-300 space-y-1.5">
-          <div className="flex flex-wrap items-end gap-2">
+          <form
+            className="flex flex-wrap items-end gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!salvandoRotulos) void salvarRotulos();
+            }}
+          >
             {j.mandante.id ? (
               <span className="text-xs text-slate-500 self-center pb-2">
                 {j.mandante.nome}
@@ -749,13 +755,13 @@ function LinhaDeJogo({
                 aria-label="Rótulo da vaga do visitante"
               />
             )}
-            <Botao onClick={() => void salvarRotulos()} disabled={salvandoRotulos}>
+            <Botao type="submit" disabled={salvandoRotulos}>
               {salvandoRotulos ? 'Salvando…' : 'Salvar'}
             </Botao>
             <Botao variante="neutro" onClick={() => setEditandoRotulos(false)}>
               {vagaManual.length ? 'Fechar' : 'Cancelar'}
             </Botao>
-          </div>
+          </form>
 
           {erro && <Alerta tom="erro">{erro}</Alerta>}
 
@@ -781,7 +787,13 @@ function LinhaDeJogo({
       )}
 
       {editando && (
-        <div className="flex flex-wrap items-end gap-2 mt-2 pl-2 border-l-2 border-slate-200">
+        <form
+          className="flex flex-wrap items-end gap-2 mt-2 pl-2 border-l-2 border-slate-200"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void salvar();
+          }}
+        >
           <input
             type="date"
             className={`${classeEntrada} max-w-44`}
@@ -815,14 +827,14 @@ function LinhaDeJogo({
               Nenhum campo cadastrado — cadastre em <b>Campos e árbitros</b>.
             </span>
           )}
-          <Botao onClick={salvar}>Salvar</Botao>
+          <Botao type="submit">Salvar</Botao>
           <Botao variante="neutro" onClick={() => setEditando(false)}>
             Cancelar
           </Botao>
           {/* o componente, como nas outras 30 telas: recusa que some no meio
               de uma barra de botões é recusa que ninguém lê */}
           {erro && <Alerta tom="erro">{erro}</Alerta>}
-        </div>
+        </form>
       )}
     </div>
   );
@@ -903,6 +915,16 @@ function FormularioDeGeracao({
 
   return (
     <Cartao titulo="Gerar tabela automaticamente" sub="RF015 — sorteio e chaveamento">
+      {/* o form envolve corpo e rodapé: o botão que envia precisa estar
+          dentro dele para o Enter alcançá-lo. Substituir a tabela
+          continua exigindo DOIS envios — o primeiro acende
+          `precisaConfirmar` e troca o rótulo do botão. */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!enviando && !grupoSemJogo) void gerar(precisaConfirmar);
+        }}
+      >
       <div className="p-5">
         {temJogos && !erro && (
           <div className="mb-4">
@@ -1023,8 +1045,8 @@ function FormularioDeGeracao({
           Cancelar
         </Botao>
         <Botao
+          type="submit"
           variante={precisaConfirmar ? 'perigo' : 'primario'}
-          onClick={() => gerar(precisaConfirmar)}
           disabled={enviando || grupoSemJogo}
         >
           {enviando
@@ -1034,6 +1056,7 @@ function FormularioDeGeracao({
               : 'Gerar tabela'}
         </Botao>
       </footer>
+      </form>
     </Cartao>
   );
 }

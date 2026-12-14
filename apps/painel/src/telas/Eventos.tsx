@@ -142,7 +142,14 @@ export function Eventos() {
 
       {criando && (
         <Cartao titulo="Novo evento">
-          <div className="p-5">
+          <form
+            className="p-5"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (ocupado || !novo.nome.trim()) return;
+              void criar();
+            }}
+          >
             <Campo rotulo="Nome do evento" obrigatorio>
               <input
                 className={classeEntrada}
@@ -247,10 +254,10 @@ export function Eventos() {
               />
             </Campo>
 
-            <Botao onClick={criar} disabled={ocupado || !novo.nome.trim()}>
+            <Botao type="submit" disabled={ocupado || !novo.nome.trim()}>
               {ocupado ? 'Criando…' : 'Criar evento'}
             </Botao>
-          </div>
+          </form>
         </Cartao>
       )}
 

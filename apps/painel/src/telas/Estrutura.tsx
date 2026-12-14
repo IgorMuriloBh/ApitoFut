@@ -120,7 +120,26 @@ export function Estrutura({ competicao }: { competicao: CompeticaoDoPainel }) {
             )}
           </div>
 
-          <div className="p-5 border-t border-slate-200 grid sm:grid-cols-[2fr_2fr_90px_auto] gap-2 items-end">
+          {/* a classe vai NO `<form>`, não num `<div>` dentro dele:
+              `<form>` é `display:block`, e inserir um nível entre a grade
+              e os campos desmontaria o layout */}
+          <form
+            className="p-5 border-t border-slate-200 grid sm:grid-cols-[2fr_2fr_90px_auto] gap-2 items-end"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (ocupado || !novoCampo.nome.trim()) return;
+              void agir(async () => {
+                await api.criarCampo(competicao.id, {
+                  nome: novoCampo.nome,
+                  endereco: novoCampo.endereco || null,
+                  capacidade: novoCampo.capacidade
+                    ? Number(novoCampo.capacidade)
+                    : null,
+                });
+                setNovoCampo({ nome: '', endereco: '', capacidade: '' });
+              });
+            }}
+          >
             <Campo rotulo="Nome">
               <input
                 className={classeEntrada}
@@ -149,24 +168,10 @@ export function Estrutura({ competicao }: { competicao: CompeticaoDoPainel }) {
                 }
               />
             </Campo>
-            <Botao
-              disabled={ocupado || !novoCampo.nome.trim()}
-              onClick={() =>
-                agir(async () => {
-                  await api.criarCampo(competicao.id, {
-                    nome: novoCampo.nome,
-                    endereco: novoCampo.endereco || null,
-                    capacidade: novoCampo.capacidade
-                      ? Number(novoCampo.capacidade)
-                      : null,
-                  });
-                  setNovoCampo({ nome: '', endereco: '', capacidade: '' });
-                })
-              }
-            >
+            <Botao type="submit" disabled={ocupado || !novoCampo.nome.trim()}>
               Adicionar
             </Botao>
-          </div>
+          </form>
         </Cartao>
 
         <Cartao
@@ -189,6 +194,7 @@ export function Estrutura({ competicao }: { competicao: CompeticaoDoPainel }) {
                   </p>
                 </div>
                 <button
+                  type="button"
                   disabled={ocupado}
                   onClick={() => agir(() => api.removerArbitro(a.id))}
                   className={`${classeAcao} text-sm text-slate-400 hover:text-red-600 disabled:opacity-40`}
@@ -210,7 +216,21 @@ export function Estrutura({ competicao }: { competicao: CompeticaoDoPainel }) {
             )}
           </div>
 
-          <div className="p-5 border-t border-slate-200 grid sm:grid-cols-[2fr_1.4fr_1.2fr_auto] gap-2 items-end">
+          <form
+            className="p-5 border-t border-slate-200 grid sm:grid-cols-[2fr_1.4fr_1.2fr_auto] gap-2 items-end"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (ocupado || !novoArbitro.nome.trim()) return;
+              void agir(async () => {
+                await api.criarArbitro(competicao.id, {
+                  nome: novoArbitro.nome,
+                  funcao: novoArbitro.funcao,
+                  federacao: novoArbitro.federacao || null,
+                });
+                setNovoArbitro({ nome: '', funcao: 'principal', federacao: '' });
+              });
+            }}
+          >
             <Campo rotulo="Nome">
               <input
                 className={classeEntrada}
@@ -244,22 +264,10 @@ export function Estrutura({ competicao }: { competicao: CompeticaoDoPainel }) {
                 }
               />
             </Campo>
-            <Botao
-              disabled={ocupado || !novoArbitro.nome.trim()}
-              onClick={() =>
-                agir(async () => {
-                  await api.criarArbitro(competicao.id, {
-                    nome: novoArbitro.nome,
-                    funcao: novoArbitro.funcao,
-                    federacao: novoArbitro.federacao || null,
-                  });
-                  setNovoArbitro({ nome: '', funcao: 'principal', federacao: '' });
-                })
-              }
-            >
+            <Botao type="submit" disabled={ocupado || !novoArbitro.nome.trim()}>
               Adicionar
             </Botao>
-          </div>
+          </form>
         </Cartao>
       </div>
     </div>
